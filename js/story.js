@@ -14,9 +14,9 @@ function boardMenu(town){
   const pool=BOARD_POOL[town];while(b.length<2){const c=pick(pool.filter(x=>!b.some(y=>y[0]===x[0])));b.push(c.slice())}
   let h=`<h2>${esc(town)} Help Wanted</h2><p class=sub>Folks around here trust ${esc(town)} people who help out. Your standing: <b>${repName(rep(town))}</b> (${rep(town)}/100)</p>`;
   b.forEach(([n,q,pay],i)=>{h+=`<div class=row><div><b>${esc(n)} x${q}</b><small>You have ${inv(n)} · pays $${pay} and goodwill</small></div><div class=r><button class=btn data-a=dl data-v=${i} ${inv(n)<q?'disabled':''}>Deliver</button></div></div>`});
-  const f=festToday();h+=`<div class=btns><button class=btn data-a=mk>Sell at the ${esc(town)} market</button>${act()!==1&&(!ST()||act()>=2)?'<button class=btn data-a=crew>Hire help</button>':''}${f&&f.town===town?`<button class="btn hot" data-a=fest>${esc(f.name)}!</button><button class=btn data-a=corn>Cornhole ($5)</button>`:''}</div>`;
+  const f=festToday();h+=`<div class=btns><button class=btn data-a=mk>Sell at the ${esc(town)} market</button>${act()!==1?'<button class=btn data-a=photo>Pioneer photo desk</button>':''}${act()!==1&&(!ST()||act()>=2)?'<button class=btn data-a=crew>Hire help</button>':''}${f&&f.town===town?`<button class="btn hot" data-a=fest>${esc(f.name)}!</button><button class=btn data-a=corn>Cornhole ($5)</button>`:''}</div>`;
   h+='<div class=btns><button class="btn hot" data-a=close>Done</button></div>';
-  openModal(h,{mk:()=>marketMenu(town),crew:()=>crewMenu(),fest:()=>festMenu(f),corn:()=>{closeModal();cornholeGame(f)},dl:i=>{const r=b[+i];if(!r||inv(r[0])<r[1])return;give(r[0],-r[1]);S.money+=r[2];addRep(town,15);sfx.goal();toast(`Delivered. +$${r[2]}. ${town} folks noticed.`);b.splice(+i,1);boardMenu(town)}});
+  openModal(h,{photo:()=>photoDesk(()=>boardMenu(town)),mk:()=>marketMenu(town),crew:()=>crewMenu(),fest:()=>festMenu(f),corn:()=>{closeModal();cornholeGame(f)},dl:i=>{const r=b[+i];if(!r||inv(r[0])<r[1])return;give(r[0],-r[1]);S.money+=r[2];addRep(town,15);sfx.goal();toast(`Delivered. +$${r[2]}. ${town} folks noticed.`);b.splice(+i,1);boardMenu(town)}});
 }
 /* ---------- painted story panels ---------- */
 function paintPanel(c,kind){

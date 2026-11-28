@@ -18,9 +18,10 @@ plus how you played up to that point, picks one of **three endgames**.
 | Endgame | Free roam | **New:** one of three endgames below, plus natural disasters |
 
 ### Morality tracking
-Add `S.shady` (0-100). Raise it for shady acts (poaching, bribes, trespass,
-selling out locals, cheating at bar games). Lower it for search and rescue,
-helping shop owners, leave-no-trace. It colors dialogue in Acts 2-4 and gates
+Built: `S.shady` (0-100, `js/shady.js`). Raised by running Cletus's packages,
+working with Rusty, letting Rusty's lab run once you know about it, poaching
+(no tag) and foraging. Turning in the lab lowers it. Later: search and rescue,
+helping shop owners and leave-no-trace should lower it. It colors dialogue in Acts 2-4 and gates
 which choices show up at the home.
 
 ### The three endgames
@@ -45,7 +46,7 @@ Today's "Fame" ending could fold into Oasis or Corrupt depending on `S.shady`.
 - As mayor/commissioner: zoning, budgets, roads, permits, events.
 - Fits into `js/towns.js` (towns and interiors) and the economy in `js/character.js`.
 
-## Photography
+## Photography (built for the 3 existing landmarks: `js/photography.js`)
 - New skill: **Photography** (add to `SKILLS` in `js/character.js`).
 - Photo quests: waterfalls, viewpoints, hikes, mountain summits, landmarks.
 - Higher skill = sharper, better-framed photos that sell for more and count for
