@@ -3,14 +3,14 @@ const $=s=>document.querySelector(s);
 const cv=$('#c'),ctx=cv.getContext('2d');
 const dk=document.createElement('canvas'),dctx=dk.getContext('2d');
 const W=230,H=190;
-const G=0,F=1,TR=2,LK=3,DP=4,RV=5,MD=6,RD=7,TL=8,RK=9,LV=10,SH=11,BR=12,BD=13,BU=14,DK=15,CV=16,CR=17,NTILE=18;
+const G=0,F=1,TR=2,LK=3,DP=4,RV=5,MD=6,RD=7,TL=8,RK=9,LV=10,SH=11,BR=12,BD=13,BU=14,DK=15,CV=16,CR=17,PZ=18,RL=19,NTILE=20;
 const map=new Uint8Array(W*H);
 const at=(x,y)=>(x<0||y<0||x>=W||y>=H)?TR:map[y*W+x];
 const set=(x,y,t)=>{if(x>=0&&y>=0&&x<W&&y<H)map[y*W+x]=t};
 const tAt=(x,y)=>at(Math.floor(x),Math.floor(y));
 const FB=new Set([TR,LK,DP,RV,RK,BD,BU,CR]);
 const footOK=t=>!FB.has(t);
-const TK=new Set([G,F,TL,RD,MD,BR,SH,LV,CV,DK,BU]);
+const TK=new Set([G,F,TL,RD,MD,BR,SH,LV,CV,DK,BU,PZ,RL]);
 const truckOK=t=>TK.has(t);
 const canoeOK=t=>t===LK||t===DP||t===RV||t===BR||t===CR;
 const sqOK=t=>!WATER(t)&&t!==RK&&t!==BD;
@@ -25,20 +25,33 @@ function line(pts,w,fn){const R=Math.ceil(w);for(let i=0;i<pts.length-1;i++){con
 const disc=(cx,cy,r,fn)=>{for(let y=Math.floor(cy-r-1);y<=Math.ceil(cy+r+1);y++)for(let x=Math.floor(cx-r-1);x<=Math.ceil(cx+r+1);x++){const d=Math.hypot(x+.5-cx,y+.5-cy)/r;if(d<=1.3)fn(x,y,d)}};
 
 /* ---------- world ---------- */
+// Stevenson and Carson come from js/town-maps.js; everything else is placed here.
+const TOWN_AT=Object.fromEntries(TOWN_MAPS.map(t=>[t.id,t]));
+// World position of a spot given in a town's own tile coordinates: inTown('carson',20,14)
+const inTown=(id,x,y)=>[TOWN_AT[id].x0+x,TOWN_AT[id].y0+y];
+// River center lines, shared by the map generator and the water-flow animation
+const WIND_RIVER=[[128,108],[127,118],[129,127],[131.5,133],[131.5,166],[131.5,178]];
+const ROCK_CREEK=[[35,128],[35,142],[35,176]];
 const BLDGS=[
   {x:75,y:94,w:6,h:4,name:'LAVA ROCK TAVERN',kind:'bar',scene:'bar_cougar',wall:'#5a4a3a',roof:'#2e2a26',sign:'#7a2a1e'},
-  {x:84,y:156,w:8,h:4,name:'GORGE GROCERY',kind:'grocery',scene:'grocery',wall:'#c8bfa8',roof:'#4a5a6a',sign:'#2a5a3a'},
-  {x:96,y:156,w:6,h:4,name:'RIVERSIDE DINER',kind:'diner',scene:'diner',wall:'#d8c8a0',roof:'#8a2a24',sign:'#2a3a5a'},
-  {x:126,y:143,w:6,h:4,name:'WIND RIVER SALOON',kind:'bar',scene:'bar_carson',wall:'#7a5a3a',roof:'#3a2a1e',sign:'#3a2a1a'},
-  {x:74,y:155,w:6,h:4,name:'SHERIFF',kind:'sheriff',scene:'jail',wall:'#c8c0a8',roof:'#3a4a3a',sign:'#3a3a3a'},
   {x:63,y:89,w:5,h:3,name:'COUGAR MOTEL',kind:'lodge',town:'Cougar',price:20,wall:'#b8a078',roof:'#3a5a3a',sign:'#2a4a2a'},
-  {x:86,y:151,w:6,h:3,name:'COLUMBIA GORGE INN',kind:'lodge',town:'Stevenson',price:35,wall:'#d8d0c0',roof:'#3a4a6a',sign:'#2a3a5a'},
-  {x:132,y:139,w:5,h:3,name:'HOT SPRINGS RESORT',kind:'lodge',town:'Carson',price:45,wall:'#c8b898',roof:'#6a3a2a',sign:'#5a2a1a'},
   {x:199,y:99,w:5,h:3,name:'MT. ADAMS LODGE',kind:'lodge',town:'Trout Lake',price:30,wall:'#8a6a4a',roof:'#2e3a2e',sign:'#3a2a1a'},
   {x:192,y:96,w:6,h:4,name:'HUCKLEBERRY CAFE',kind:'diner',scene:'cafe',wall:'#e0d6c0',roof:'#5b4a9c',sign:'#5b4a9c'},
+  // Beaver Campground: the camp host's booth sells a campsite for the night
+  {x:117,y:115,w:3,h:2,name:'CAMP HOST',kind:'lodge',camp:1,town:'Carson',price:12,style:'log',wall:'#7a5030',roof:'#3a2a1a',sign:'#5a4632'},
   ...[[57,93],[80,164],[102,164],[86,165],[124,152],[137,145],[186,107],[206,97],[76,88]].map(([x,y],i)=>({x,y,w:3,h:2,kind:'house',wall:['#c9b28a','#a8b8c0','#d8c8b0','#b89a7a'][i%4],roof:['#6a3a2a','#3a4a5a','#5a5a5a'][i%3]}))
+    .filter(b=>b.y<140),// the old Stevenson and Carson houses were replaced by the town maps
+  ...TOWN_MAPS.flatMap(t=>t.buildings.map(b=>({...b,x:t.x0+b.x,y:t.y0+b.y,town:t.name,style:t.style,
+    wall:b.wall||['#c9b28a','#a8b8c0','#d8c8b0','#b89a7a'][(b.x+b.y)%4],roof:b.roof||['#6a3a2a','#3a4a5a','#5a5a5a'][(b.x+b.y)%3],sign:b.sign||'#3a2a1a'})))
 ];
-const TOWNS=[[68,98],[92,163],[130,150],[197,102]];
+const TOWNS=[[68,98],[60,160],[116,150],[197,102]];
+// Turns a town's text rows into map tiles (see the legend in js/town-maps.js)
+function stampTown(t){
+  const TCH={'.':G,',':G,'T':TR,'Y':TR,'=':RD,':':RD,'p':RD,'-':TL,'s':SH,'o':G,'_':PZ,'x':RL,'B':BR,'d':DK,'r':RK,'^':RK,'h':LK,'u':BU,'W':CR};
+  t.rows.forEach((row,ry)=>{for(let rx=0;rx<row.length;rx++){const c=row[rx],x=t.x0+rx,y=t.y0+ry;let tt=TCH[c];
+    if(c==='~'){if(t.seaRow!==undefined&&ry>=t.seaRow)tt=CR;else{let run=0;for(let i=rx;i<row.length&&row[i]==='~';i++)run++;for(let i=rx-1;i>=0&&row[i]==='~';i--)run++;tt=run>=4?LK:RV}}
+    set(x,y,tt===undefined?G:tt)}});
+}
 function gen(){
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const n=fbm(x/9,y/9),m=fbm(x/13+40,y/13+40);let t=F;if(m>.64)t=G;else if(hash(x+999,y+31)<.2+.55*n)t=TR;if(x<3||y<3||x>=W-3||y>=H-3)t=TR;map[y*W+x]=t}
   const notW=(x,y)=>!WATER(at(x,y));
@@ -62,24 +75,31 @@ function gen(){
   trail([[97,43],[106,44],[114,40],[118,30],[117,20],[116,14]]);
   trail([[90,44],[104,49],[113,52]]);
   line([[150,76],[162,78],[172,74],[182,70]],3,(x,y)=>{if(at(x,y)===TR)set(x,y,F)});line([[150,76],[162,78],[172,74],[182,70]],1.4,(x,y)=>set(x,y,RV));
-  const WR=[[128,108],[126,122],[121,138],[118,150],[114,162],[110,179]];line(WR,2.6,(x,y)=>{if(at(x,y)===TR)set(x,y,F)});line(WR,1.2,(x,y)=>set(x,y,RV));
+  line(WIND_RIVER,2.6,(x,y)=>{if(at(x,y)===TR)set(x,y,F)});line(WIND_RIVER,1.2,(x,y)=>set(x,y,RV));
+  line(ROCK_CREEK.slice(0,2),1.8,(x,y)=>{if(at(x,y)===TR)set(x,y,F)});line(ROCK_CREEK.slice(0,2),.7,(x,y)=>set(x,y,RV));
   for(let x=0;x<W;x++){const e=175+vnoise(x/9,7)*3;for(let y=Math.floor(e)-2;y<H;y++){if(y>=e)set(x,y,CR);else if(y>=e-1.6&&at(x,y)!==RV)set(x,y,SH)}}
-  clear(68,98,11.5);clear(92,163,13);clear(80,159,8);road([[77,160],[80,161]]);clear(130,150,9.5);
+  clear(68,98,11.5);
   disc(198,100,24,(x,y,d)=>{if(d<1&&notW(x,y)&&fbm(x/12+9,y/12)>.4)set(x,y,G)});clear(197,102,11);
   for(let y=82;y<95;y++)for(let x=200;x<222;x++){const d=Math.hypot((x+.5-210)/5.5,(y+.5-88)/3.2);if(d<1)set(x,y,d<.5?DP:LK);else if(d<1.3)set(x,y,SH)}
-  road([[70,106],[72,118],[85,130],[100,138],[112,142],[121,147],[130,149],[134,153],[131,161],[124,167],[118,170]]);
   road([[3,171],[40,170],[80,169],[92,170],[110,169],[118,170],[150,170],[190,171],[227,171]]);
-  road([[92,170],[92,161]]);road([[79,161],[106,161]]);
+  for(const t of TOWN_MAPS)stampTown(t);
+  // Highway south from Cougar: one branch into Stevenson's main street, one into Carson,
+  // then the Wind River Highway on north from Carson to Beaver Campground
+  road([[70,106],[72,118],[85,130],[100,131],[113,131.5]]);
+  road([[72,118],[62,128],[49.5,138],[49.5,141.5]]);
+  road([[113,166.5],[113,171]]);
+  road([[113,131.5],[115,125],[118,121]]);
+  disc(120,119,7,(x,y,d)=>{if(d<1&&notW(x,y)&&at(x,y)!==RD)set(x,y,d>.8&&hash(x*5,y*3)<.5?TR:G)});
   road([[121,87],[140,92],[160,96],[180,100],[198,104]]);road([[186,104],[210,104]]);road([[198,104],[200,125],[205,150],[210,171]]);
   road([[71,99],[80,99]]);
-  trail([[133,147],[135,136],[134,126],[132,116],[131,112]]);clear(134,125,3);clear(131.5,111.5,2.4);clear(192.5,98.5,1.6);
+  trail([[140,147.5],[140.5,139],[137,131],[134.5,126.5],[132,116],[131,112]]);clear(134,125,3);clear(131.5,111.5,2.4);clear(192.5,98.5,1.6);
   for(const b of BLDGS)for(let x=b.x;x<b.x+b.w;x++)for(let y=b.y;y<b.y+b.h;y++)set(x,y,BD);
   for(let x=61;x<=67;x++)for(let y=97;y<=100;y++)set(x,y,BD);
   for(let y=37;y<=41;y++)set(96,y,DK);
   for(let x=95;x<=98;x++)for(let y=33;y<=36;y++)if(at(x,y)!==DP)set(x,y,LK);
   set(126,83,CV);set(127,83,CV);
 }
-const ZONES=[['Camp Hollow',60,67,8],['Cougar',68,98,12],['Stevenson',92,163,14],['Carson',130,150,11],['Trout Lake',197,101,16],['Wind River',122,128,6],['Takhlakh Lake',96,30,17],['Lower Lewis Falls',47,53,5],['Lewis River',78,62,9],['Lewis River',20,47,9],['Lewis River',118,72,9],['Mud Hole Flats',26,86,12],['Ape Cave Lava Flow',124,86,13],['Huckleberry Meadow',120,52,9],['Mt. Adams Viewpoint',116,13,7],['Mt. St. Helens Viewpoint',22,15,7]];
+const ZONES=[['Camp Hollow',60,67,8],['Cougar',68,98,12],['Beaver Campground',120,118,8],['Stevenson',60,159,25],['Carson',116,149,19],['Trout Lake',197,101,16],['Wind River',129,124,5],['Takhlakh Lake',96,30,17],['Lower Lewis Falls',47,53,5],['Lewis River',78,62,9],['Lewis River',20,47,9],['Lewis River',118,72,9],['Mud Hole Flats',26,86,12],['Ape Cave Lava Flow',124,86,13],['Huckleberry Meadow',120,52,9],['Mt. Adams Viewpoint',116,13,7],['Mt. St. Helens Viewpoint',22,15,7]];
 const OBJ=[
   {t:'tent',x:57.5,y:65.3,lab:'Sleep in the tent',fn:()=>sleepAsk()},
   {t:'fire',x:61,y:66.4,lab:'Campfire',fn:()=>fireMenu()},
@@ -87,12 +107,15 @@ const OBJ=[
   {t:'dale',x:64,y:65.6,lab:'Talk to Uncle Dale',fn:()=>talkDale()},
   {t:'sign',x:55.5,y:70.6,lab:'Read sign',text:'CAMP HOLLOW\nPack it in, pack it out. Fires in the ring only.\nTrail north: Lower Lewis Falls and the St. Helens Viewpoint.'},
   {t:'store',x:64.5,y:101},
-  ...BLDGS.filter(b=>b.kind==='lodge').map(b=>({t:'lodgedoor',b,x:b.x+b.w/2,y:b.y+b.h+.4,lab:`Rent a room at the ${b.name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())} ($${b.price})`,fn:()=>rentRoom(b)})),
-  ...BLDGS.map(b=>({t:'bldg',b,x:b.x+b.w/2,y:b.y+b.h,lab:b.scene?`Go into ${b.name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}`:null,fn:b.scene?()=>enterScene(b.scene):null})),
-  {t:'pump',x:136.5,y:151},{t:'pump',x:203.5,y:102},
-  ...[['Cougar',73.5,102],['Stevenson',104.5,160.4],['Carson',133.5,148.6],['Trout Lake',200.5,101.6]].map(([town,x,y])=>({t:'board',x,y,town,lab:`Read the ${town} Help Wanted board`,fn:()=>boardMenu(town)})),
-  {t:'sign',x:89.5,y:171.6,lab:'Read sign',text:'STEVENSON\nOn the Columbia River. Gorge Grocery and the Riverside Diner up Main Street.'},
-  {t:'sign',x:123.5,y:149.6,lab:'Read sign',text:'CARSON\nWind River Saloon. Gas. Hot springs up the road somewhere.'},
+  ...BLDGS.filter(b=>b.kind==='lodge').map(b=>({t:'lodgedoor',b,x:b.x+b.w/2,y:b.y+b.h+.4,lab:b.camp?`Pay for a campsite ($${b.price})`:`Rent a room at ${/^THE /.test(b.name)?'':'the '}${b.name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())} ($${b.price})`,fn:()=>rentRoom(b)})),
+  ...BLDGS.map(b=>({t:'bldg',b,x:b.x+b.w/2,y:b.y+b.h,lab:b.scene?`Go into ${b.name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}`:b.blurb?'Look in the window':null,fn:b.scene?()=>enterScene(b.scene):b.blurb?()=>say(b.name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()),b.blurb):null})),
+  {t:'pump',x:203.5,y:102},
+  ...[inTown('stevenson',15.6,26.2),inTown('carson',35.4,19.6)].map(([x,y])=>({t:'pump',x,y,lab:'Fill up the truck',fn:()=>pump()})),
+  ...[['Cougar',73.5,102],['Stevenson',...inTown('stevenson',23.4,25.7)],['Carson',...inTown('carson',22.6,20.4)],['Trout Lake',200.5,101.6]].map(([town,x,y])=>({t:'board',x,y,town,lab:`Read the ${town} Help Wanted board`,fn:()=>boardMenu(town)})),
+  {t:'sign',x:inTown('stevenson',58.5,29.6)[0],y:inTown('stevenson',58.5,29.6)[1],lab:'Read sign',text:'STEVENSON\nSkamania County seat, on the Columbia River. Gorge Grocery, the Riverside Diner and the sheriff on Highway 14. Museum and the Lodge up the hill.'},
+  {t:'sign',x:inTown('carson',22.5,32.6)[0],y:inTown('carson',22.5,32.6)[1],lab:'Read sign',text:'CARSON\nWind River Saloon, gas and the Carson Store. Hot springs across the Wind River bridge.\nWind River Highway north to Beaver Campground.'},
+  {t:'sign',x:115.5,y:121.6,lab:'Read sign',text:'BEAVER CAMPGROUND\nGifford Pinchot National Forest. Wind River.\nCampsites $12 a night at the camp host. Quiet hours at ten. Fires in the rings only.'},
+  {t:'firering',x:121.5,y:120.4},{t:'firering',x:123.6,y:117.2},{t:'firering',x:123.4,y:121.8},
   {t:'sign',x:185.5,y:102.6,lab:'Read sign',text:'TROUT LAKE\nGateway to Mt. Adams. Huckleberry Cafe on the left. Lake out back.'},
   {t:'sign',x:72.5,y:90.6,lab:'Read sign',text:'COUGAR\nCougar Store, Lava Rock Tavern. Highway south to Carson and Stevenson.'},
   {t:'darlene',x:64.5,y:101.9,lab:'Shop with Darlene',fn:()=>openShop()},
