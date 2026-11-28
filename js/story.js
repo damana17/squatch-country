@@ -14,9 +14,13 @@ const BOARD_POOL={Cougar:[['Rainbow Trout',3,30],['Firewood',4,25],['Venison',1,
   Underwood:[['Huckleberries',12,45],['Huckleberry Pie',1,25],['Firewood',6,35],['Venison',1,45],['Elk Meat',1,70]]};
 function boardMenu(town){
   S.boards=S.boards||{};let b=S.boards[town];if(!b){b=S.boards[town]=[];}
-  const pool=BOARD_POOL[town];while(b.length<2){const c=pick(pool.filter(x=>!b.some(y=>y[0]===x[0])));b.push(c.slice())}
+  for(const j of b)if(j[3]===undefined)j[3]=S.day+3+Math.floor(rnd()*3);
+  const gone=b.filter(j=>j[3]<S.day);if(gone.length)S.boards[town]=b=b.filter(j=>j[3]>=S.day);
+  const pool=BOARD_POOL[town];while(b.length<2){const c=pick(pool.filter(x=>!b.some(y=>y[0]===x[0]))),days=2+Math.floor(rnd()*5),rush=days<=3;b.push([c[0],c[1],rush?Math.round(c[2]*1.3):c[2],S.day+days,rush])}
   let h=`<h2>${esc(town)} Help Wanted</h2><p class=sub>Folks around here trust ${esc(town)} people who help out. Your standing: <b>${repName(rep(town))}</b> (${rep(town)}/100)</p>`;
-  b.forEach(([n,q,pay],i)=>{h+=`<div class=row><div><b>${esc(n)} x${q}</b><small>You have ${inv(n)} · pays $${pay} and goodwill</small></div><div class=r><button class=btn data-a=dl data-v=${i} ${inv(n)<q?'disabled':''}>Deliver</button></div></div>`});
+  if(gone.length)h+=`<p class=sub>Somebody else filled ${gone.map(j=>j[0]).join(' and ')} before you got here.</p>`;
+  const dueTxt=d=>{const k=d-S.day;return k<=0?'due today':k===1?'due tomorrow':`due in ${k} days`};
+  b.forEach(([n,q,pay,due,rush],i)=>{h+=`<div class=row><div><b>${esc(n)} x${q}${rush?' <span class=price>RUSH</span>':''}</b><small>You have ${inv(n)} · pays $${pay} and goodwill · ${dueTxt(due)}</small></div><div class=r><button class=btn data-a=dl data-v=${i} ${inv(n)<q?'disabled':''}>Deliver</button></div></div>`});
   const f=festToday();h+=`<div class=btns><button class=btn data-a=mk>Sell at the ${esc(town)} market</button>${act()!==1?'<button class=btn data-a=photo>Pioneer photo desk</button>':''}${act()!==1&&(!ST()||act()>=2)?'<button class=btn data-a=crew>Hire help</button>':''}${f&&f.town===town?`<button class="btn hot" data-a=fest>${esc(f.name)}!</button><button class=btn data-a=corn>Cornhole ($5)</button>`:''}</div>`;
   h+=wrenchRow();
   h+='<div class=btns><button class="btn hot" data-a=close>Done</button></div>';
