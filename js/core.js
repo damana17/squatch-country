@@ -46,7 +46,8 @@ const BLDGS=[
   ...TOWN_MAPS.flatMap(t=>t.buildings.map(b=>({...b,x:t.x0+b.x,y:t.y0+b.y,town:t.name,style:b.style||t.style,
     wall:b.wall||['#c9b28a','#a8b8c0','#d8c8b0','#b89a7a'][(b.x+b.y)%4],roof:b.roof||['#6a3a2a','#3a4a5a','#5a5a5a'][(b.x+b.y)%3],sign:b.sign||'#3a2a1a'})))
 ];
-const TOWNS=[[68,98],[60,160],[116,150],[197,102]];
+// Town centers, same order as TOWNS_N in js/world-extras.js
+const TOWNS=[[68,98],[60,160],[116,150],[197,102],[146,168],[188,168],[226,168]];
 // Turns a town's text rows into map tiles (see the legend in js/town-maps.js)
 function stampTown(t,earlier=[]){
   const inside=(o,x,y)=>x>=o.x0&&y>=o.y0&&x<o.x0+o.rows[0].length&&y<o.y0+o.rows.length;
@@ -115,7 +116,7 @@ const OBJ=[
   ...BLDGS.map(b=>({t:'bldg',b,x:b.x+b.w/2,y:b.y+b.h,lab:b.scene?`Go into ${b.name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}`:b.act?b.actLabel:b.blurb?'Look in the window':null,fn:b.scene?()=>enterScene(b.scene):b.act?()=>INTERIOR_ACTS[b.act](b):b.blurb?()=>say(b.name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()),b.blurb):null})),
   {t:'pump',x:203.5,y:102},
   ...[inTown('stevenson',15.6,26.2),inTown('carson',35.4,19.6)].map(([x,y])=>({t:'pump',x,y,lab:'Fill up the truck',fn:()=>pump()})),
-  ...[['Cougar',73.5,102],['Stevenson',...inTown('stevenson',23.4,25.7)],['Carson',...inTown('carson',22.6,20.4)],['Trout Lake',200.5,101.6]].map(([town,x,y])=>({t:'board',x,y,town,lab:`Read the ${town} Help Wanted board`,fn:()=>boardMenu(town)})),
+  ...[['Cougar',73.5,102],['Stevenson',...inTown('stevenson',23.4,25.7)],['Carson',...inTown('carson',22.6,20.4)],['Trout Lake',200.5,101.6],['Home Valley',...inTown('homevalley',20.5,11.6)],['Cook',...inTown('cook',16.5,8.4)],['Underwood',...inTown('underwood',17.5,15.4)]].map(([town,x,y])=>({t:'board',x,y,town,lab:`Read the ${town} Help Wanted board`,fn:()=>boardMenu(town)})),
   {t:'sign',x:inTown('stevenson',58.5,29.6)[0],y:inTown('stevenson',58.5,29.6)[1],lab:'Read sign',text:'STEVENSON\nSkamania County seat, on the Columbia River. Gorge Grocery, the Riverside Diner and the sheriff on Highway 14. Museum and the Lodge up the hill.'},
   {t:'sign',x:inTown('carson',22.5,32.6)[0],y:inTown('carson',22.5,32.6)[1],lab:'Read sign',text:'CARSON\nWind River Saloon, gas and the Carson Store. Hot springs across the Wind River bridge.\nWind River Highway north to Beaver Campground.'},
   {t:'sign',x:115.5,y:121.6,lab:'Read sign',text:'BEAVER CAMPGROUND\nGifford Pinchot National Forest. Wind River.\nCampsites $12 a night at the camp host. Quiet hours at ten. Fires in the rings only.'},
