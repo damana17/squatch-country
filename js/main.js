@@ -20,6 +20,11 @@ function loop(now){
   if(started){updHud();updHint();updBB()}
   requestAnimationFrame(loop);
 }
+// Saves from before a map change can leave you or the truck inside something solid; move to the nearest open spot
+function fixSavedSpots(){
+  if(mode==='foot'&&(!footOK(tAt(pl.x,pl.y))||tAt(pl.x,pl.y)===BD)){const sp=spotNear(pl.x,pl.y);pl.x=sp.x;pl.y=sp.y}
+  if(!truckFree(S.truck.x,S.truck.y)){let best=null,bd=1e9;for(let y=3;y<H-3;y++)for(let x=3;x<W-3;x++){if(at(x,y)!==RD)continue;const d=dist(x+.5,y+.5,S.truck.x,S.truck.y);if(d<bd&&truckFree(x+.5,y+.5)){bd=d;best=[x+.5,y+.5]}}if(best){S.truck.x=best[0];S.truck.y=best[1];if(mode==='truck'){pl.x=best[0];pl.y=best[1]}}}
+}
 function startGame(saved,smode){
   S=saved||newState();
   if(!S.chopped)S.chopped=[];gen();applyChopped();buildFlow();buildProps();chopT=null;buildMM();chunks.clear();groundPx=null;if(S.truck.h===undefined)S.truck.h=Math.atan2(S.truck.dy||0,S.truck.dx||1);exitFP();tv=0;
@@ -27,6 +32,7 @@ function startGame(saved,smode){
   mode=S.mode==='canoe'||S.mode==='truck'?S.mode:'foot';
   pl.x=S.player.x;pl.y=S.player.y;
   if(mode==='truck'){pl.x=S.truck.x;pl.y=S.truck.y}if(mode==='canoe'){pl.x=S.canoe.x;pl.y=S.canoe.y}
+  fixSavedSpots();
   if(!S.weather)pickWeather();spawnAnimals();spawnEvidence();spawnChains();spawnForage();buildNPCs();if(!S.rq&&questsOn())rqDay();buildRQMarks();FL=null;bait=null;sq=null;fishing=null;dayLog={fish:0,meat:0,money0:S.money};dogP.x=pl.x;dogP.y=pl.y;
   if(S.scene&&!SCN[S.scene])S.scene=null;
   started=true;$('#title').hidden=true;$('#title').style.display='none';hudCache='';lastZone='';updZone();buildHotbar();updHotbar();

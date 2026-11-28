@@ -101,8 +101,8 @@ function arrest(){
 function startAct2(){
   toastQ.length=0;
   const s=ST();s.act=2;s.step='';S.day=1;S.time=10*60;S.money=80;S.energy=100;S.inv={Worms:10,Jerky:3,Ammo:5,'Carved Tooth':0};delete S.inv['Carved Tooth'];
-  S.ev=0;S.up={};S.truck={x:86,y:162.6,dx:1,dy:0,h:0};S.canoe={x:96.5,y:36.5};S.canoeOnTruck=false;S.dirt=0;S.gas=80;
-  mode='foot';pl.x=80;pl.y=161.2;pl.dx=0;pl.dy=-1;S.scene=null;buzz=0;
+  S.ev=0;S.up={};{const[tx,ty]=inTown('stevenson',41,27.6);S.truck={x:tx,y:ty,dx:1,dy:0,h:0}}S.canoe={x:96.5,y:36.5};S.canoeOnTruck=false;S.dirt=0;S.gas=80;
+  mode='foot';[pl.x,pl.y]=inTown('stevenson',36,25.8);pl.dx=0;pl.dy=-1;S.scene=null;buzz=0;
   spawnAnimals();spawnEvidence();buildNPCs();hudCache='';lastZone='';updZone();save();
   if(!S.look||!S.look.name)creator('new');
   toast('Goal: '+storyGoal());toast('The sheriff\'s office is right here in Stevenson. Help Wanted boards in each town are a good way to earn trust.');

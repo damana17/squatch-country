@@ -42,12 +42,12 @@ function openMenu(tab){
   openModal(h,{ward:()=>creator('wardrobe'),tab:t=>openMenu(t),mute:()=>{muted=!muted;openMenu('help')},savenow:()=>{save();toast('Saved.');closeModal()},newg:()=>say('Start over?','This wipes your save.',[['Wipe it','wipe'],['Nope','close']],{wipe:()=>{try{localStorage.removeItem('squatchCountry1')}catch(e){}closeModal();startGame(null,ST()?'story':undefined)}})});
   if(tab==='map')drawMinimap($('#mm'));
 }
-const MMC={[CR]:'#2f6c8e',[G]:'#6f9a3c',[F]:'#3f5a2a',[TR]:'#1d452a',[LK]:'#3d7d99',[DP]:'#2b5e7c',[RV]:'#4a8fae',[MD]:'#6b4a2b',[RD]:'#c9bc9c',[TL]:'#b08050',[RK]:'#5a5a62',[LV]:'#3b3637',[SH]:'#a49879',[BR]:'#8a5a2e',[BD]:'#7a5232',[BU]:'#5b4a9c',[DK]:'#9a6a3a',[CV]:'#000'};
+const MMC={[PZ]:'#bdb6a2',[RL]:'#6a5a4a',[CR]:'#2f6c8e',[G]:'#6f9a3c',[F]:'#3f5a2a',[TR]:'#1d452a',[LK]:'#3d7d99',[DP]:'#2b5e7c',[RV]:'#4a8fae',[MD]:'#6b4a2b',[RD]:'#c9bc9c',[TL]:'#b08050',[RK]:'#5a5a62',[LV]:'#3b3637',[SH]:'#a49879',[BR]:'#8a5a2e',[BD]:'#7a5232',[BU]:'#5b4a9c',[DK]:'#9a6a3a',[CV]:'#000'};
 function drawMinimap(c){
   const g=c.getContext('2d'),sx=c.width/W,sy=c.height/H;
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){g.fillStyle=MMC[map[y*W+x]];g.fillRect(Math.floor(x*sx),Math.floor(y*sy),Math.ceil(sx),Math.ceil(sy))}
   g.font='600 13px "Pixelify Sans",sans-serif';g.textAlign='center';
-  const lab=[['Camp',60,62],['Cougar',66,92],['Stevenson',92,154],['Carson',130,141],['Trout Lake',197,93],['Columbia River',120,184],['Takhlakh Lake',96,30],['Lewis Falls',47,50],['Mud Hole',26,80],['Ape Cave',124,80],['Huckleberries',120,59],['Mt. Adams View',112,8],['St. Helens View',25,10]];
+  const lab=[['Camp',60,62],['Cougar',66,92],['Stevenson',52,140],['Carson',112,129],['Beaver Camp',114,112],['Trout Lake',197,93],['Columbia River',120,184],['Takhlakh Lake',96,30],['Lewis Falls',47,50],['Mud Hole',26,80],['Ape Cave',124,80],['Huckleberries',120,59],['Mt. Adams View',112,8],['St. Helens View',25,10]];
   for(const[t,x,y]of lab){g.lineWidth=3;g.strokeStyle='#1a0f06';g.strokeText(t,x*sx,y*sy);g.fillStyle='#f3dc8f';g.fillText(t,x*sx,y*sy)}
   if(S.rumor){g.strokeStyle='#e02020';g.lineWidth=3;const rx=S.rumor.x*sx,ry=S.rumor.y*sy;g.beginPath();g.moveTo(rx-6,ry-6);g.lineTo(rx+6,ry+6);g.moveTo(rx+6,ry-6);g.lineTo(rx-6,ry+6);g.stroke()}
   if(questsOn()){const mk=(x,y,c)=>{g.fillStyle='#1a0f06';g.beginPath();g.arc(x*sx,y*sy,6,0,7);g.fill();g.fillStyle=c;g.beginPath();g.arc(x*sx,y*sy,4.5,0,7);g.fill()};for(const n of npcs){const st=npcState(n);if(st==='avail'||st==='ready')mk(n.x,n.y,st==='ready'?'#8bc34a':'#ffd35a')}for(const m of qMarks)mk(m.x,m.y,'#ff9a20');for(const q of Object.values(S.rq||{})){if(q.s!=='active')continue;if(q.type==='visit'&&!q.ok)mk(q.visit.x,q.visit.y,'#ff9a20');if(q.type==='find'&&!q.find.t){g.strokeStyle='#ff9a20';g.lineWidth=2;g.beginPath();g.arc(q.find.cx*sx,q.find.cy*sy,7*sx,0,7);g.stroke()}if(q.type==='deliver'){const t=npcs.find(m=>m.id===q.deliver.to);if(t)mk(t.x,t.y,'#8bc34a')}}
