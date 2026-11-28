@@ -82,12 +82,12 @@ function updPlayer(dt){
   }
   pl.still=pl.moving?0:pl.still+dt;if(pl.swing>0)pl.swing-=dt;
 }
-function updZone(){if(S&&S.scene)return;let z=pl.y>174?'Columbia River':'Gifford Pinchot N.F.';for(const[n,x,y,r]of ZONES)if(dist(pl.x,pl.y,x,y)<r){z=n;break}if(z!==lastZone){if(lastZone&&z!=='Gifford Pinchot N.F.')toast(z);lastZone=z;heatStop()}}
+function updZone(){if(S&&S.scene)return;let z=pl.y>174?'Columbia River':'Gifford Pinchot N.F.';const tm=TOWN_MAPS.find(t=>pl.x>=t.x0&&pl.y>=t.y0&&pl.x<t.x0+t.rows[0].length&&pl.y<t.y0+(t.seaRow||t.rows.length));if(tm)z=tm.name;else for(const[n,x,y,r]of ZONES)if(dist(pl.x,pl.y,x,y)<r){z=n;break}if(z!==lastZone){if(lastZone&&z!=='Gifford Pinchot N.F.')toast(z);lastZone=z;heatStop()}}
 
 /* ---------- day cycle ---------- */
 function dark(){if(!S)return 0;const h=S.time/60;if(h<7)return .35*(7-h);if(h<18)return 0;if(h<20.5)return(h-18)/2.5*.86;return .86}
 let wakeAt=null;
-function rentRoom(b){if(act()===1)return;const cheap=b.price;say(b.name.replace(/\b(\w)(\w*)/g,(m,a,c)=>a+c.toLowerCase()),`${pick(['Clean sheets and a TV that gets two channels.','Ice machine works. Mostly.','Free coffee in the lobby at six.','No pets. Hounds count as pets. We pretend not to see.'])}\nA room for the night is $${cheap}. You wake up right here in ${b.town}.`,S.money>=cheap?[['Get a room','r'],['Not tonight','close']]:[['Can\'t afford it','close']],{r:()=>{S.money-=cheap;addRep(b.town,3);xp('Hospitality',4);wakeAt={x:b.x+b.w/2,y:b.y+b.h+1};closeModal();endDay(false)}})}
+function rentRoom(b){if(act()===1)return;const cheap=b.price;say(b.camp?'Camp host':b.name.replace(/\b(\w)(\w*)/g,(m,a,c)=>a+c.toLowerCase()),b.camp?`${pick(b.campLines||['Quiet hours at ten.'])}\nA campsite is $${cheap} a night. You wake up right here at ${b.campName||'the campground'}.`:`${pick(['Clean sheets and a TV that gets two channels.','Ice machine works. Mostly.','Free coffee in the lobby at six.','No pets. Hounds count as pets. We pretend not to see.'])}\nA room for the night is $${cheap}. You wake up right here in ${b.town}.`,S.money>=cheap?[[b.camp?'Pitch a tent':'Get a room','r'],['Not tonight','close']]:[['Can\'t afford it','close']],{r:()=>{S.money-=cheap;addRep(b.town,3);xp('Hospitality',4);wakeAt={x:b.x+b.w/2,y:b.y+b.h+1};closeModal();endDay(false)}})}
 function endDay(passout,inTruck){
   const earned=S.money-dayLog.money0;let msg='';
   if(passout){const loss=Math.min(50,Math.floor(S.money*.1));S.money-=loss;msg=`You passed out in the dirt. A ranger hauled you back to camp and wrote you a $${loss} ticket.`}

@@ -72,7 +72,7 @@ function drawDecor(g,k,x,y){
 }
 
 /* ---------- random side quests ---------- */
-const TOWNS_N=['Cougar','Stevenson','Carson','Trout Lake'];
+const TOWNS_N=['Cougar','Stevenson','Carson','Trout Lake','Home Valley','Cook','Underwood'];
 function npcTown(n){let bi=0,bd=1e9;TOWNS.forEach(([x,y],i)=>{const d=dist(n.hx||n.x,n.hy||n.y,x,y);if(d<bd){bd=d;bi=i}});return TOWNS_N[bi]}
 const RQ_WHY=['It\'s for the church potluck.','My freezer\'s plumb empty.','The grandkids are visitin\'.','I promised my sister.','It\'s for the VFW fundraiser.','My back\'s out again.','It\'s for the wife\'s birthday.','We\'re havin\' folks over Saturday.','I lost a bet.','Winter\'s comin\'.'];const RQ_BUSY=['my truck\'s in the shop','my knee\'s shot','I\'m watchin\' the grandkids','the store won\'t run itself','I can\'t stand that drive'];
 const RQ_FETCH=[['Firewood',8,15,4],['Huckleberries',10,20,3,()=>ripe()],['Rainbow Trout',2,4,12],['Steelhead',1,2,35],['Kokanee',2,3,20],['Venison',2,3,40],['Elk Meat',1,2,65],['Smoked Salmon',1,2,120],['Venison Jerky',1,2,90],['Deer Hide',1,2,20],['Chanterelle',3,6,15,()=>season()==='Fall'],['Morel',3,6,20,()=>season()==='Spring'],['King Bolete',2,4,22,()=>season()==='Fall'],['Christmas Tree',1,1,60,()=>season()==='Winter'],['Fried Mushrooms',2,3,15,()=>season()!=='Winter'],['Huckleberry Pie',1,1,14],['Coffee',3,5,6],['Bear Meat',1,2,55,()=>season()!=='Winter']];

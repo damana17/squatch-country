@@ -73,6 +73,7 @@ Keep the right version (or combine both), delete the marker lines, then `git add
 |---|---|
 | `index.html` | Page layout (HUD, title screen, buttons) and the list of scripts |
 | `style.css` | All styling |
+| `js/town-maps.js` | Town layouts drawn as text (Stevenson, Carson) and their buildings. Edit the rows to redesign a town; the legend is at the top of the file |
 | `js/core.js` | Helpers, world map generation, game data, save state |
 | `js/audio.js` | Sound |
 | `js/graphics.js` | Rendering setup, watercolor ground, painted sprites |
@@ -82,7 +83,7 @@ Keep the right version (or combine both), delete the marker lines, then `git add
 | `js/menus.js` | Shop and menu |
 | `js/activities.js` | Vistas, fishing, hunting and photos |
 | `js/squatch.js` | Squatch AI, player update, day cycle |
-| `js/towns.js` | Towns and interiors |
+| `js/towns.js` | Building interiors (grocery, diner, saloon, jail) and how buildings are drawn |
 | `js/story.js` | Story mode, story panels, goals, acts 1-4 |
 | `js/character.js` | Character & outfits, skills, calendar, economy, crew, cabin |
 | `js/wildlife.js` | Hound, bears, cougars, rival, Cletus & the creek |
@@ -95,6 +96,7 @@ Keep the right version (or combine both), delete the marker lines, then `git add
 | `js/photography.js` | Photography skill, painted landmark photos, Pioneer photo assignments, album |
 | `js/dev.js` | Developer mode (jump to any act, set money, skills, season) |
 | `js/render.js` | Main render |
+| `js/interiors.js` | Insides of the town storefronts (hardware, gas stations, Carson Store, Home Valley Store, museum, church, Forest Service, post office, hatcheries): room layouts, what you can do in each, and their shop stock |
 | `js/main.js` | Game loop and startup |
 
 ### Rules for the script files

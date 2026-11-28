@@ -2,13 +2,16 @@
 /* ---------- story mode ---------- */
 const CAMP={x:60,y:67};
 const TOWN_OF={bar_cougar:'Cougar',grocery:'Stevenson',diner:'Stevenson',jail:'Stevenson',bar_carson:'Carson',cafe:'Trout Lake'};
-const TOWNN=['Cougar','Carson','Stevenson','Trout Lake'];
+const TOWNN=['Cougar','Carson','Stevenson','Trout Lake','Home Valley','Cook','Underwood'];
 const ST=()=>S&&S.story;
 const act=()=>ST()?S.story.act:0;
 function rep(t){return Math.round((S.rep&&S.rep[t])||0)}
 function repName(v){return v>=75?'Trusted':v>=50?'Friendly':v>=25?'Tolerated':'Suspicious'}
 function addRep(t,n){if(!t)return;S.rep=S.rep||{};if(n>0){n*=1+.06*(lv('Charm')-1);xp('Charm',n*.6)}const o=S.rep[t]||0,v=clamp(o+n,0,100);S.rep[t]=v;for(const th of[25,50,75])if(o<th&&v>=th){sfx.goal();toast(`${t} now sees you as ${repName(v)}.`)}}
-const BOARD_POOL={Cougar:[['Rainbow Trout',3,30],['Firewood',4,25],['Venison',1,40],['Huckleberries',10,35],['Brook Trout',2,25]],Carson:[['Elk Meat',1,70],['Huckleberries',8,30],['Firewood',6,35],['Blobsquatch Photo',1,40],['Cutthroat Trout',2,30]],Stevenson:[['Steelhead',1,40],['Chinook Salmon',1,70],['Walleye',2,40],['Venison',2,80],['Smallmouth Bass',2,30]],'Trout Lake':[['Huckleberries',15,50],['Brook Trout',2,30],['Kokanee',2,40],['Elk Meat',1,70],['Firewood',5,30]]};
+const BOARD_POOL={Cougar:[['Rainbow Trout',3,30],['Firewood',4,25],['Venison',1,40],['Huckleberries',10,35],['Brook Trout',2,25]],Carson:[['Elk Meat',1,70],['Huckleberries',8,30],['Firewood',6,35],['Blobsquatch Photo',1,40],['Cutthroat Trout',2,30]],Stevenson:[['Steelhead',1,40],['Chinook Salmon',1,70],['Walleye',2,40],['Venison',2,80],['Smallmouth Bass',2,30]],'Trout Lake':[['Huckleberries',15,50],['Brook Trout',2,30],['Kokanee',2,40],['Elk Meat',1,70],['Firewood',5,30]],
+  'Home Valley':[['Firewood',6,40],['Steelhead',1,45],['Chinook Salmon',1,75],['Cutthroat Trout',2,30],['Smallmouth Bass',2,30]],
+  Cook:[['Steelhead',2,85],['Smoked Salmon',1,130],['Chinook Salmon',1,70],['Walleye',2,40],['Firewood',4,30]],
+  Underwood:[['Huckleberries',12,45],['Huckleberry Pie',1,25],['Firewood',6,35],['Venison',1,45],['Elk Meat',1,70]]};
 function boardMenu(town){
   S.boards=S.boards||{};let b=S.boards[town];if(!b){b=S.boards[town]=[];}
   const pool=BOARD_POOL[town];while(b.length<2){const c=pick(pool.filter(x=>!b.some(y=>y[0]===x[0])));b.push(c.slice())}
@@ -101,8 +104,8 @@ function arrest(){
 function startAct2(){
   toastQ.length=0;
   const s=ST();s.act=2;s.step='';S.day=1;S.time=10*60;S.money=80;S.energy=100;S.inv={Worms:10,Jerky:3,Ammo:5,'Carved Tooth':0};delete S.inv['Carved Tooth'];
-  S.ev=0;S.up={};S.truck={x:86,y:162.6,dx:1,dy:0,h:0};S.canoe={x:96.5,y:36.5};S.canoeOnTruck=false;S.dirt=0;S.gas=80;
-  mode='foot';pl.x=80;pl.y=161.2;pl.dx=0;pl.dy=-1;S.scene=null;buzz=0;
+  S.ev=0;S.up={};{const[tx,ty]=inTown('stevenson',41,27.6);S.truck={x:tx,y:ty,dx:1,dy:0,h:0}}S.canoe={x:96.5,y:36.5};S.canoeOnTruck=false;S.dirt=0;S.gas=80;
+  mode='foot';[pl.x,pl.y]=inTown('stevenson',36,25.8);pl.dx=0;pl.dy=-1;S.scene=null;buzz=0;
   spawnAnimals();spawnEvidence();buildNPCs();hudCache='';lastZone='';updZone();save();
   if(!S.look||!S.look.name)creator('new');
   toast('Goal: '+storyGoal());toast('The sheriff\'s office is right here in Stevenson. Help Wanted boards in each town are a good way to earn trust.');
