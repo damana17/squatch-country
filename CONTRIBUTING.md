@@ -1,0 +1,104 @@
+# Working on Squatch Country together
+
+Two of us work on this game. These rules keep us from overwriting each other.
+
+## The short version
+
+1. Say what you're working on (open an Issue, or just text).
+2. `git pull` on `main`, then make a branch.
+3. Make your changes, commit, push the branch.
+4. Open a pull request on GitHub. The other person looks it over.
+5. Merge it. The live site updates in a minute or two.
+
+Nobody pushes straight to `main`. GitHub blocks it, so every change goes through a pull request.
+
+## Step by step
+
+### 1. Claim the work
+Open an Issue on GitHub ("Add a second fishing spot", "Truck gets stuck in mud", whatever) and assign it to yourself. If the other person is already on something in the same area, talk first.
+
+### 2. Start from the latest code
+```bash
+git checkout main
+git pull
+git checkout -b your-name/short-description
+```
+Example branch name: `andrew/new-fishing-spot`.
+
+### 3. Work and commit
+Commit often with a message that says what changed:
+```bash
+git add .
+git commit -m "Add fishing spot at Merrill Lake"
+```
+
+### 4. Push and open a pull request
+```bash
+git push -u origin your-name/short-description
+```
+GitHub prints a link to open a pull request. Or, if you have the GitHub CLI:
+```bash
+gh pr create --fill
+```
+
+### 5. Review and merge
+The other person plays the change and reads the diff. Then click **Squash and merge** on GitHub and delete the branch. Back on your computer:
+```bash
+git checkout main
+git pull
+```
+
+### If you're working on something big
+Pull in the other person's merged work every so often so you don't drift too far apart:
+```bash
+git checkout main && git pull
+git checkout your-name/short-description
+git merge main
+```
+
+## Merge conflicts
+A conflict means you both changed the same lines. Git marks the spot in the file like this:
+```
+<<<<<<< HEAD
+your version
+=======
+their version
+>>>>>>> main
+```
+Keep the right version (or combine both), delete the marker lines, then `git add` the file and `git commit`. If you're not sure which version is right, ask the other person.
+
+## Where things live
+
+| File | What's in it |
+|---|---|
+| `index.html` | Page layout (HUD, title screen, buttons) and the list of scripts |
+| `style.css` | All styling |
+| `js/core.js` | Helpers, world map generation, game data, save state |
+| `js/audio.js` | Sound |
+| `js/graphics.js` | Rendering setup, watercolor ground, painted sprites |
+| `js/first-person.js` | First-person view |
+| `js/controls.js` | Map helpers, keyboard/touch input, hotbar, basic UI |
+| `js/actions.js` | Player actions |
+| `js/menus.js` | Shop and menu |
+| `js/activities.js` | Vistas, fishing, hunting and photos |
+| `js/squatch.js` | Squatch AI, player update, day cycle |
+| `js/towns.js` | Towns and interiors |
+| `js/story.js` | Story mode, story panels, goals, acts 1-4 |
+| `js/character.js` | Character & outfits, skills, calendar, economy, crew, cabin |
+| `js/wildlife.js` | Hound, bears, cougars, rival, Cletus & the creek |
+| `js/events.js` | 1980 flashback, festivals |
+| `js/extras.js` | Extra items and glue code |
+| `js/bar-games.js` | Bar games |
+| `js/npcs.js` | NPCs and side quests |
+| `js/world-extras.js` | Weather, mushrooms, sheds, Christmas tree, cabin decor, random side quests |
+| `js/render.js` | Main render |
+| `js/main.js` | Game loop and startup |
+
+### Rules for the script files
+- They are plain scripts that share one global scope, so anything defined at the top of one file can be used from any other file.
+- **Load order matters.** The `<script>` tags in `index.html` run top to bottom. Code that runs right away (not inside a function) can only use things from files above it. Code inside functions can use anything. `main.js` starts the game, so it must stay last.
+- To add a new file, put it in `js/` and add a `<script src="js/your-file.js"></script>` line in `index.html` above `main.js`.
+- Two top-level names can't be the same across files. If you add a `const` or `function` at the top of a file, make sure that name isn't already used elsewhere (search the `js/` folder).
+
+## Saves
+Saves are stored in each player's own browser (`localStorage`, key `squatchCountry1`). Pushing code never touches anyone's save. If you change what's stored in the save state (`newState()` in `js/core.js`), make sure older saves still load, or rename the key so old saves are ignored.
