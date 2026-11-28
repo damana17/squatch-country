@@ -16,6 +16,7 @@ const NPCDEF=[
   {id:'dot',name:'Lookout Dot',at:[115,17],o:{shirt:'#c8a040',plaid:null,pants:'#4a5030',hat:'cap',cap:'#2a4a2a',hair:'#6b4a2b',long:1,beard:null},q:'lookout',lines:['I can see three volcanoes from up here on a clear day.','Smoke on the horizon is my whole job.','I talk to the ravens. One of them talks back.']},
   {id:'brent',name:'Brent (lost hiker)',at:[33,34],hidden:1,o:{shirt:'#18b0a8',plaid:null,pants:'#2a2a2a',hat:'none',hair:'#d8b060',beard:null,skin:'#f2cfaa'},q:null,lines:['I am SO lost.']},
 ];
+const NPC_LOOK={'Pastor Glenn':{hair:'#5a3a22',beard:null,stache:'#4a2e1a',hat:'none'}};
 const AMB=[['Cougar',68,99,['#6a4a2a','#2a2a2a'],'Logger Dwight'],['Cougar',72,104,['#3a6a8a','#3a3a3a'],'Becky'],['Stevenson',...inTown('stevenson',44,16),['#a83a5a','#3a3a5a'],'Pastor Glenn'],['Stevenson',...inTown('stevenson',28,18),['#4a8a6a','#2a2a2a'],'Mayor Lund'],['Carson',...inTown('carson',44,8),['#8a6a3a','#3a3a3a'],'Hot springs guest'],['Carson',...inTown('carson',27,21),['#5a5a8a','#2a2a2a'],'Wade'],['Trout Lake',195,104,['#5b4a9c','#3a3a3a'],'Berry picker'],['Trout Lake',201,106,['#8a3a2a','#3a3a3a'],'Farmer Olsen'],
   ['Stevenson',...inTown('stevenson',27,33),['#2a9ab8','#2a2a2a'],'Kyle',['Bro, the wind out here is unreal. The Gorge is a wind tunnel.','Saw a big dark shape on the Oregon side last night. Probably a bear. Probably.']],
   ['Stevenson',...inTown('stevenson',16,31),['#7a6a5a','#3a3a3a'],'Old Hal',['Trains run right through town, day and night. You stop hearing \'em after a year or two.','Rock Creek floods every few springs. Stevenson just mops up and keeps goin\'.']],
@@ -45,7 +46,7 @@ function qs(id){S.q=S.q||{};return S.q[id]}
 function questsOn(){return S&&act()!==1&&!(ST()&&act()<2)}
 function buildNPCs(){npcs=[];if(!S)return;
   for(const d of NPCDEF){if(d.hidden&&!(qs('hiker')&&qs('hiker').s==='active'))continue;const sp=spotNear(d.at[0],d.at[1]);npcs.push({...d,x:sp.x,y:sp.y,hx:sp.x,hy:sp.y,fx:0,fy:1,anim:0,t:rnd()*3,tx:sp.x,ty:sp.y,wr:d.id==='dot'||d.id==='brent'?0:1.6})}
-  AMB.forEach(([town,x,y,c,name,lines],i)=>{const sp=spotNear(x,y);npcs.push({id:'amb'+i,name,amb:1,lines,x:sp.x,y:sp.y,hx:sp.x,hy:sp.y,fx:0,fy:1,anim:0,t:rnd()*3,tx:sp.x,ty:sp.y,wr:5,o:{shirt:c[0],plaid:i%2?sh(c[0],-.3):null,pants:c[1],hat:['cap','none','beanie','cowboy'][i%4],cap:['#2e5a2e','#000','#8a2a2a','#7a5a3a'][i%4],beard:i%3?null:'#5a3a2a',hair:['#2a1a10','#a8703a','#d8d8d8','#6b4a2b'][i%4],long:i%3===1,skin:SKINS[i%5]}})});
+  AMB.forEach(([town,x,y,c,name,lines],i)=>{const sp=spotNear(x,y);npcs.push({id:'amb'+i,name,amb:1,lines,x:sp.x,y:sp.y,hx:sp.x,hy:sp.y,fx:0,fy:1,anim:0,t:rnd()*3,tx:sp.x,ty:sp.y,wr:5,o:{shirt:c[0],plaid:i%2?sh(c[0],-.3):null,pants:c[1],hat:['cap','none','beanie','cowboy'][i%4],cap:['#2e5a2e','#000','#8a2a2a','#7a5a3a'][i%4],beard:i%3?null:'#5a3a2a',hair:['#2a1a10','#a8703a','#d8d8d8','#6b4a2b'][i%4],long:i%3===1,skin:SKINS[i%5],...(NPC_LOOK[name]||{})}})});
   buildQMarks();buildRQMarks();
 }
 function buildQMarks(){qMarks=[];biscuit=null;if(!S||!S.q)return;for(const[id,q]of Object.entries(S.q)){if(q.s!=='active')continue;if(q.items)q.items.forEach((it,i)=>{if(!it.t)qMarks.push({q:id,i,x:it.x,y:it.y,k:QDEF[id].itemK})});if(id==='biscuit'){if(!q.spot)q.spot=spotNear(rr(100,116),rr(119,129));biscuit={x:q.found?pl.x+1:q.spot.x,y:q.found?pl.y:q.spot.y,anim:0,fx:1}}}}
