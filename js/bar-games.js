@@ -1,0 +1,102 @@
+// Bar games
+/* ---------- bar games ---------- */
+function poolGame(){
+  if(S.money<5)return toast('Five bucks to play.');S.money-=5;S.time+=20;
+  const opp=pick(['Dusty','Old Earl','a trucker named Gus','Lou']),oppScore=2+Math.floor(rnd()*3);
+  openModal(`<h2>Eight-ball, sort of</h2><p class=sub>Sink more than ${esc(opp)} did (${oppScore}) in 6 shots. Drag back from anywhere to aim, let go to shoot.</p><canvas id=pool width=300 height=470 style="width:100%;max-width:330px;display:block;margin:0 auto;touch-action:none;border-radius:6px"></canvas><p id=pinfo class=sub></p><div class=btns><button class=btn data-a=quit>Quit</button></div>`,{_lock:1,quit:()=>{run=false;closeModal();toast('You walked away from the table.')}});
+  const c=$('#pool'),g=c.getContext('2d'),Wt=300,Ht=470,rl=18,br=8.5,P=[[rl,rl],[Wt-rl,rl],[rl,Ht/2],[Wt-rl,Ht/2],[rl,Ht-rl],[Wt-rl,Ht-rl]];
+  const cols=['#e8c030','#2a5ad8','#d8402a','#7a3aa8','#e8802a','#2a8a4a','#8a2a2a'];
+  const balls=[{x:Wt/2,y:Ht*.75,vx:0,vy:0,c:'#f8f6f0',cue:1}];let n=0;for(let r=0;r<4&&n<7;r++)for(let i=0;i<=r&&n<7;i++){balls.push({x:Wt/2+(i-r/2)*br*2.05,y:Ht*.28-r*br*1.8,vx:0,vy:0,c:cols[n++]})}
+  let shots=6,score=0,drag=null,moving=false,run=true,last=performance.now(),msg='';
+  const info=()=>{$('#pinfo').textContent=`Shots left: ${shots} · Sunk: ${score}${msg?' · '+msg:''}`};info();
+  const pos=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*Wt/r.width,y:(e.clientY-r.top)*Ht/r.height}};
+  c.addEventListener('pointerdown',e=>{if(moving||shots<=0)return;c.setPointerCapture(e.pointerId);drag={s:pos(e),e:pos(e)}});
+  c.addEventListener('pointermove',e=>{if(drag)drag.e=pos(e)});
+  c.addEventListener('pointerup',e=>{if(!drag)return;const dx=drag.s.x-drag.e.x,dy=drag.s.y-drag.e.y,L=Math.hypot(dx,dy);drag=null;if(L<6)return;const w=buzz>=2?(buzz-1)*.05:0,a=Math.atan2(dy,dx)+rr(-w,w),pw=Math.min(L,140)/140*22;const cb=balls[0];cb.vx=Math.cos(a)*pw;cb.vy=Math.sin(a)*pw;shots--;moving=true;msg='';sfx.click();info()});
+  const end=()=>{run=false;const win=score>oppScore,tie=score===oppScore;if(win){S.money+=10;addRep(TOWN_OF[S.scene],3);xp('Charm',6)}else if(tie)S.money+=5;closeModal();say('Pool',`You sank ${score}. ${opp} sank ${oppScore}. ${win?'You win $10!':tie?'Push. You get your five back.':'You lose your five bucks.'}`)};
+  const step=dt=>{const k=dt*60;for(const b of balls){if(b.out)continue;b.x+=b.vx*k*.5;b.y+=b.vy*k*.5;const f=Math.pow(.985,k);b.vx*=f;b.vy*=f;if(Math.hypot(b.vx,b.vy)<.05){b.vx=b.vy=0}
+      if(b.x<rl+br){b.x=rl+br;b.vx=-b.vx*.8}if(b.x>Wt-rl-br){b.x=Wt-rl-br;b.vx=-b.vx*.8}if(b.y<rl+br){b.y=rl+br;b.vy=-b.vy*.8}if(b.y>Ht-rl-br){b.y=Ht-rl-br;b.vy=-b.vy*.8}
+      for(const[px,py]of P)if(Math.hypot(b.x-px,b.y-py)<14){b.out=1;b.vx=b.vy=0;sfx.pick();if(b.cue){msg='Scratch!';score=Math.max(0,score-1)}else score++;info()}}
+    for(let i=0;i<balls.length;i++)for(let j=i+1;j<balls.length;j++){const a=balls[i],b=balls[j];if(a.out||b.out)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<br*2&&d>0){const nx=dx/d,ny=dy/d,ov=br*2-d;a.x-=nx*ov/2;a.y-=ny*ov/2;b.x+=nx*ov/2;b.y+=ny*ov/2;const rv=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(rv>0){a.vx-=rv*nx;a.vy-=rv*ny;b.vx+=rv*nx;b.vy+=rv*ny;if(rv>1)tone(900,.03,'triangle',.03)}}}};
+  const draw=()=>{g.fillStyle='#4a2e1a';g.fillRect(0,0,Wt,Ht);g.fillStyle='#2e7a4a';g.fillRect(rl,rl,Wt-rl*2,Ht-rl*2);g.fillStyle='rgba(255,255,255,.05)';g.fillRect(rl,rl,Wt-rl*2,(Ht-rl*2)/2);
+    g.fillStyle='#111';for(const[px,py]of P){g.beginPath();g.arc(px,py,12,0,6.3);g.fill()}
+    g.strokeStyle='rgba(255,255,255,.15)';g.beginPath();g.moveTo(rl,Ht*.75);g.lineTo(Wt-rl,Ht*.75);g.stroke();
+    const cb=balls[0];
+    if(drag&&!cb.out){const dx=drag.s.x-drag.e.x,dy=drag.s.y-drag.e.y,L=Math.min(Math.hypot(dx,dy),140),a=Math.atan2(dy,dx);g.setLineDash([4,5]);g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=1.5;g.beginPath();g.moveTo(cb.x,cb.y);g.lineTo(cb.x+Math.cos(a)*260,cb.y+Math.sin(a)*260);g.stroke();g.setLineDash([]);g.strokeStyle='#d8b070';g.lineWidth=5;g.beginPath();g.moveTo(cb.x-Math.cos(a)*(14+L*.5),cb.y-Math.sin(a)*(14+L*.5));g.lineTo(cb.x-Math.cos(a)*(150+L*.5),cb.y-Math.sin(a)*(150+L*.5));g.stroke();g.fillStyle='rgba(243,220,143,.9)';g.fillRect(10,Ht-8,(Wt-20)*L/140,4)}
+    for(const b of balls){if(b.out)continue;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.arc(b.x+1.5,b.y+2,br,0,6.3);g.fill();g.fillStyle=b.c;g.beginPath();g.arc(b.x,b.y,br,0,6.3);g.fill();g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc(b.x-2.5,b.y-2.5,2.4,0,6.3);g.fill()}};
+  const tick=now=>{if(!run)return;const dt=Math.min(.033,(now-last)/1000);last=now;for(let i=0;i<4;i++)step(dt/4);
+    if(moving&&balls.every(b=>b.out||(!b.vx&&!b.vy))){moving=false;const cb=balls[0];if(cb.out){cb.out=0;cb.x=Wt/2;cb.y=Ht*.75}if(shots<=0||balls.slice(1).every(b=>b.out)){draw();setTimeout(end,500);return}}
+    draw();requestAnimationFrame(tick)};requestAnimationFrame(tick);
+}
+function armGame(){
+  if(S.money<10)return toast('Ten bucks to play.');S.money-=10;
+  const opp=pick([['Dusty',1],['a guy named Moose',1.35],['a lady from the mill',1.15],['Old Earl',.8]]),str=opp[1];
+  openModal(`<h2>Arm wrestlin'</h2><p class=sub>Versus ${esc(opp[0])}. Tap PULL as fast as you can. Pin their arm to win $25.</p><canvas id=arm width=300 height=200 style="width:100%;max-width:330px;display:block;margin:0 auto;border-radius:6px"></canvas><div class=btns><button class="btn hot" id=pull style="font-size:22px;padding:16px 40px;touch-action:manipulation">PULL!</button></div>`,{_lock:1});
+  const c=$('#arm'),g=c.getContext('2d');let v=0,t=0,run=true,last=performance.now(),go=false,cd=2.2,surge=0;
+  const me=.11*(1+.04*(lv('Outdoors')+lv('Woodcraft')+lv('Hunting')-3))*(buzz>=3?.8:1);
+  const tap=()=>{if(!go)return;v+=me*(.8+rnd()*.4);tone(140+v*60,.04,'square',.03)};
+  $('#pull').addEventListener('pointerdown',e=>{e.preventDefault();tap()});
+  const kd=e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(!e.repeat)tap()}};addEventListener('keydown',kd);
+  const finish=win=>{run=false;removeEventListener('keydown',kd);if(win){S.money+=25;addRep(TOWN_OF[S.scene],4);xp('Charm',8);xp('Outdoors',6)}closeModal();say('Arm wrestlin\'',win?`You slam ${opp[0]}'s arm to the bar. The whole place hollers. +$25.`:'Your arm hits the bar like a dropped trout. -$10 and a sore elbow.')};
+  const draw=()=>{g.fillStyle='#5e4028';g.fillRect(0,0,300,200);g.fillStyle='#7a5434';g.fillRect(0,130,300,70);g.fillStyle='#3a2412';g.fillRect(0,128,300,4);
+    const ang=-v*1.15,px=150,py=128;
+    // forearms from elbows
+    const hx=px+Math.sin(ang)*70,hy=py-Math.cos(ang)*70;
+    g.lineCap='round';g.strokeStyle='#d8a07a';g.lineWidth=22;g.beginPath();g.moveTo(px-28,py+4);g.lineTo(hx-4,hy+6);g.stroke();
+    g.strokeStyle='#b8805a';g.beginPath();g.moveTo(px+28,py+4);g.lineTo(hx+4,hy+6);g.stroke();
+    g.strokeStyle='#b4352c';g.lineWidth=26;g.beginPath();g.moveTo(px-28,py+4);g.lineTo(px-60,py+40);g.stroke();g.strokeStyle='#3a5a8a';g.beginPath();g.moveTo(px+28,py+4);g.lineTo(px+60,py+40);g.stroke();
+    g.fillStyle='#c8906a';g.beginPath();g.arc(hx,hy,15,0,6.3);g.fill();
+    g.fillStyle='#f3dc8f';g.font="14px 'Pixelify Sans',sans-serif";g.textAlign='left';g.fillText('YOU',12,22);g.textAlign='right';g.fillText(opp[0].toUpperCase().slice(0,14),288,22);
+    g.fillStyle='#2e1c0d';g.fillRect(40,34,220,10);g.fillStyle=v>0?'#8bc34a':'#e05030';const m=150+v*110;g.fillRect(Math.min(150,m),34,Math.abs(m-150),10);g.fillStyle='#f3dc8f';g.fillRect(149,31,2,16);
+    if(!go){g.textAlign='center';g.font="28px 'Alfa Slab One',serif";g.fillStyle='#fff3c0';g.fillText(cd>1.4?'Ready...':cd>.6?'Set...':'GO!',150,95)}};
+  const tick=now=>{if(!run)return;const dt=Math.min(.05,(now-last)/1000);last=now;
+    if(!go){cd-=dt;if(cd<=0)go=true}else{t+=dt;surge-=dt;if(surge<-rr(1,2.5))surge=rr(.3,.7);v-=dt*(.34+(surge>0?.4:0))*str*(1+t*.03);if(v>=1)return finish(true);if(v<=-1)return finish(false)}
+    draw();requestAnimationFrame(tick)};requestAnimationFrame(tick);
+}
+
+const DARTN=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+function dartsGame(){
+  if(S.money<3)return toast('Three bucks for darts.');S.money-=3;S.time+=15;
+  const opp=pick(['Hank','Old Earl','Lou','a trucker named Gus']),target=Math.round(rr(110,190));
+  openModal(`<h2>Darts</h2><p class=sub>Nine darts. Beat ${esc(opp)}'s ${target}. Touch and drag anywhere on the board to steer the sight and fight the drift. Let go to throw.${buzz>=2?' You\'ve had a few. It drifts more.':''}</p><canvas id=dart width=300 height=300 style="width:100%;max-width:320px;display:block;margin:0 auto;touch-action:none;border-radius:6px"></canvas><p id=dinfo class=sub></p>`,{_lock:1});
+  const c=$('#dart'),g=c.getContext('2d'),C=150,Rb=120;let darts=[],t=0,run=true,last=performance.now(),total=0,lastMsg='',cool=0;
+  const wob=1+(buzz>=2?buzz*.35:0)-Math.min(.35,(lv('Hunting')-1)*.04);
+  const info=()=>{$('#dinfo').textContent=`Darts left: ${9-darts.length} · Score: ${total}${lastMsg?' · '+lastMsg:''}`};info();
+  const scoreAt=(x,y)=>{const dx=x-C,dy=y-C,r=Math.hypot(dx,dy)/Rb;if(r<.05)return[50,'Bullseye!'];if(r<.12)return[25,'Outer bull'];if(r>1)return[0,'Missed the board'];let a=Math.atan2(dx,-dy)*180/Math.PI;a=(a+360+9)%360;const n=DARTN[Math.floor(a/18)];if(r>.58&&r<.65)return[n*3,'Triple '+n];if(r>.93)return[n*2,'Double '+n];return[n,''+n]};
+  let ax=C,ay=C+60,hold=false,tgt=null;const aim=()=>({x:ax+(Math.sin(t*1.7)*16+Math.sin(t*4.3)*6)*wob,y:ay+(Math.cos(t*1.3)*14+Math.sin(t*3.1)*5)*wob});const bpos=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*300/r.width,y:(e.clientY-r.top)*300/r.height}};
+  const throwD=()=>{if(!run||cool>0||darts.length>=9)return;const p_=aim(),x=p_.x+rr(-4,4),y=p_.y+rr(-4,4),[sc,m]=scoreAt(x,y);darts.push({x,y});total+=sc;lastMsg=m;cool=.35;tone(sc?600:200,.05,'triangle',.05);info();if(darts.length>=9)setTimeout(()=>{run=false;const win=total>target;if(win){S.money+=8;addRep(TOWN_OF[S.scene],3);xp('Charm',5)}closeModal();say('Darts',`You scored ${total}. ${opp} had ${target}. ${win?'You win $8!':'Pay up. You\'re out three bucks.'}`)},700)};
+  let f0=null,a0=null;c.addEventListener('pointerdown',e=>{e.preventDefault();c.setPointerCapture(e.pointerId);hold=true;f0=bpos(e);a0={x:ax,y:ay};tgt={x:ax,y:ay}});c.addEventListener('pointermove',e=>{if(hold){const q=bpos(e);tgt={x:a0.x+(q.x-f0.x)*1.2,y:a0.y+(q.y-f0.y)*1.2}}});c.addEventListener('pointerup',()=>{if(hold){hold=false;tgt=null;throwD()}});
+  const ks={};const kd=e=>{ks[e.code]=e.type==='keydown';if(e.type==='keydown'&&(e.code==='Space'||e.code==='Enter')&&!e.repeat){e.preventDefault();throwD()}};addEventListener('keyup',kd);addEventListener('keydown',kd);
+  const draw=()=>{g.fillStyle='#3a2a1c';g.fillRect(0,0,300,300);g.fillStyle='#111';g.beginPath();g.arc(C,C,Rb+18,0,6.3);g.fill();
+    for(let i=0;i<20;i++){const a0=(i*18-9-90)*Math.PI/180,a1=a0+Math.PI/10;const ring=(r0,r1,col)=>{g.fillStyle=col;g.beginPath();g.arc(C,C,r1,a0,a1);g.arc(C,C,r0,a1,a0,true);g.closePath();g.fill()};const dk=i%2===0;ring(0,Rb,dk?'#1a1a1a':'#efe6c8');ring(Rb*.58,Rb*.65,dk?'#c8302a':'#2a8a4a');ring(Rb*.93,Rb,dk?'#c8302a':'#2a8a4a');g.fillStyle='#f3dc8f';g.font='bold 12px sans-serif';g.textAlign='center';g.textBaseline='middle';const am=a0+Math.PI/20;g.fillText(DARTN[i],C+Math.cos(am)*(Rb+10),C+Math.sin(am)*(Rb+10))}
+    g.fillStyle='#2a8a4a';g.beginPath();g.arc(C,C,Rb*.12,0,6.3);g.fill();g.fillStyle='#c8302a';g.beginPath();g.arc(C,C,Rb*.05,0,6.3);g.fill();
+    for(const d of darts){g.strokeStyle='#e8e8e8';g.lineWidth=2;g.beginPath();g.moveTo(d.x,d.y);g.lineTo(d.x+7,d.y+10);g.stroke();g.fillStyle='#e05030';g.beginPath();g.moveTo(d.x+7,d.y+10);g.lineTo(d.x+12,d.y+11);g.lineTo(d.x+8,d.y+15);g.fill();g.fillStyle='#222';g.beginPath();g.arc(d.x,d.y,1.6,0,6.3);g.fill()}
+    if(run&&darts.length<9){const p_=aim();g.strokeStyle='rgba(255,240,180,.9)';g.lineWidth=2;g.beginPath();g.arc(p_.x,p_.y,9,0,6.3);g.moveTo(p_.x-14,p_.y);g.lineTo(p_.x+14,p_.y);g.moveTo(p_.x,p_.y-14);g.lineTo(p_.x,p_.y+14);g.stroke()}};
+  const tick=now=>{if(!run){removeEventListener('keydown',kd);removeEventListener('keyup',kd);return}const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;cool-=dt;if(tgt){ax+=(tgt.x-ax)*Math.min(1,dt*5);ay+=(tgt.y-ay)*Math.min(1,dt*5)}const kv=140*dt;if(ks.ArrowLeft||ks.KeyA)ax-=kv;if(ks.ArrowRight||ks.KeyD)ax+=kv;if(ks.ArrowUp||ks.KeyW)ay-=kv;if(ks.ArrowDown||ks.KeyS)ay+=kv;ax=clamp(ax,10,290);ay=clamp(ay,10,290);draw();requestAnimationFrame(tick)};requestAnimationFrame(tick);
+}
+function cornholeGame(f){
+  if(S.money<5)return toast('Five bucks for cornhole.');S.money-=5;
+  const opp=pick(['a retired logger named Phyllis','the Carson fire chief','two kids from Trout Lake','Darlene']),target=4+Math.floor(rnd()*7),wind=rr(-.6,.6);
+  openModal(`<h2>Cornhole</h2><p class=sub>8 bags. Board = 1, in the hole = 3. Beat ${esc(opp)}'s ${target}. Drag back and let go to toss. Wind: ${wind>.15?'pushin\' right':wind<-.15?'pushin\' left':'calm'}.</p><canvas id=corn width=300 height=470 style="width:100%;max-width:320px;display:block;margin:0 auto;touch-action:none;border-radius:6px"></canvas><p id=cinfo class=sub></p>`,{_lock:1});
+  const c=$('#corn'),g=c.getContext('2d'),Wc=300,Hc=470,B={x:150,y:110,w:70,h:130},H={x:150,y:80,r:11};
+  let bags=[],fly=null,drag=null,score=0,run=true,last=performance.now(),msg='';const start={x:150,y:420};
+  const info=()=>{$('#cinfo').textContent=`Bags left: ${8-bags.length-(fly?1:0)} · Score: ${score}${msg?' · '+msg:''}`};info();
+  const pos=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*Wc/r.width,y:(e.clientY-r.top)*Hc/r.height}};
+  c.addEventListener('pointerdown',e=>{if(fly||bags.length>=8)return;c.setPointerCapture(e.pointerId);drag={s:pos(e),e:pos(e)}});
+  c.addEventListener('pointermove',e=>{if(drag)drag.e=pos(e)});
+  c.addEventListener('pointerup',()=>{if(!drag)return;const dx=drag.s.x-drag.e.x,dy=drag.s.y-drag.e.y,L=Math.min(Math.hypot(dx,dy),160);drag=null;if(L<8)return;const a=Math.atan2(dy,dx),w=buzz>=2?(buzz-1)*.04:0,a2=a+rr(-w,w)+rr(-.02,.02),dist_=L/160*420*rr(.96,1.04);fly={t:0,dur:.9,x0:start.x,y0:start.y,x1:start.x+Math.cos(a2)*dist_+wind*30,y1:start.y+Math.sin(a2)*dist_}});
+  const land=b=>{const onB=b.x>B.x-B.w/2&&b.x<B.x+B.w/2&&b.y>B.y-B.h/2&&b.y<B.y+B.h/2;if(Math.hypot(b.x-H.x,b.y-H.y)<H.r+2){b.inHole=1;score+=3;msg='In the hole!';tone(700,.15,'triangle',.06)}else if(onB){b.vy=-1.6;b.slide=.5;score+=1;msg='On the board';tone(300,.08,'square',.05)}else{msg=pick(['In the grass.','Short.','Long.','Hit a lawn chair.'])}info()};
+  const draw=()=>{g.fillStyle='#6f9142';g.fillRect(0,0,Wc,Hc);for(let i=0;i<60;i++){g.fillStyle=i%2?'#7c9e4a':'#5e8238';g.fillRect((i*53)%Wc,(i*97)%Hc,3,6)}
+    g.fillStyle='rgba(0,0,0,.25)';g.fillRect(B.x-B.w/2+5,B.y-B.h/2+6,B.w,B.h);g.fillStyle='#c89a5a';g.fillRect(B.x-B.w/2,B.y-B.h/2,B.w,B.h);g.strokeStyle='#8a6a3a';g.lineWidth=3;g.strokeRect(B.x-B.w/2,B.y-B.h/2,B.w,B.h);g.fillStyle='#2a3a6a';g.fillRect(B.x-B.w/2+6,B.y-B.h/2+40,B.w-12,8);
+    g.fillStyle='#1a1208';g.beginPath();g.arc(H.x,H.y,H.r,0,6.3);g.fill();
+    const bag=(x,y,s,col)=>{g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x-7*s+2,y-7*s+3,14*s,14*s);g.fillStyle=col;g.fillRect(x-7*s,y-7*s,14*s,14*s);g.strokeStyle=sh(col,-.3);g.lineWidth=1;g.strokeRect(x-7*s,y-7*s,14*s,14*s)};
+    for(const b of bags)if(!b.inHole)bag(b.x,b.y,1,'#c8302a');
+    if(fly){const u=fly.t/fly.dur,x=fly.x0+(fly.x1-fly.x0)*u,y=fly.y0+(fly.y1-fly.y0)*u,hgt=Math.sin(u*Math.PI)*90;g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(x,y,7,4,0,0,6.3);g.fill();bag(x,y-hgt,1+hgt/180,'#c8302a')}
+    if(drag){const dx=drag.s.x-drag.e.x,dy=drag.s.y-drag.e.y,L=Math.min(Math.hypot(dx,dy),160),a=Math.atan2(dy,dx);g.setLineDash([5,6]);g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=2;g.beginPath();g.moveTo(start.x,start.y);g.lineTo(start.x+Math.cos(a)*L/160*420,start.y+Math.sin(a)*L/160*420);g.stroke();g.setLineDash([])}
+    if(!fly&&bags.length<8)bag(start.x,start.y,1.1,'#c8302a')};
+  const tick=now=>{if(!run)return;const dt=Math.min(.05,(now-last)/1000);last=now;
+    if(fly){fly.t+=dt;if(fly.t>=fly.dur){const b={x:fly.x1,y:fly.y1};fly=null;bags.push(b);land(b);if(bags.length>=8)setTimeout(()=>{run=false;const win=score>target;if(win){S.money+=20;addRep(f.town,6);xp('Charm',8)}closeModal();say('Cornhole',`You scored ${score}. ${opp} had ${target}. ${win?'You win $20 and a koozie!':'No prize this time.'}`)},700)}}
+    for(const b of bags)if(b.slide>0){b.slide-=dt;b.y+=b.vy*dt*60;b.vy*=.9;if(!b.inHole&&b.slide>0&&Math.hypot(b.x-H.x,b.y-H.y)<H.r){b.inHole=1;score+=2;msg='Slid in! +3';info()}}
+    draw();requestAnimationFrame(tick)};requestAnimationFrame(tick);
+}
+
