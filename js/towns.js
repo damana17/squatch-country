@@ -87,7 +87,7 @@ function rumor(){
 }
 function playPool(){if(S.money<5)return toast('Need five bucks to play.');S.time+=20;if(rnd()<.5){S.money+=5;sfx.goal();toast(pick(['Sank the eight ball. +$5','Earl says you got lucky. +$5','Ran the table. +$5']))}else{S.money-=5;sfx.miss();toast(pick(['Scratched on the eight. -$5','Got hustled by a guy named Dusty. -$5','Ball jumped the table. -$5']))}}
 function jukebox(){if(S.money<1)return toast('Need a buck.');S.money-=1;const n=[392,440,494,523,494,440,392,330,392,440,392];n.forEach((f,i)=>tone(f,.22,'triangle',.05,0,i*.24));toast(pick(['Somethin\' with a steel guitar.','A song about a truck. And a dog.','Earl starts two-steppin\' by himself.']))}
-const TSTYLE=['log','river','west','alpine'];
+const TSTYLE=['log','river','west','alpine','west','log','river'];
 function bStyle(b){if(b.style)return b.style;let bi=0,bd=1e9;TOWNS.forEach(([x,y],i)=>{const d=dist(b.x+b.w/2,b.y+b.h/2,x,y);if(d<bd){bd=d;bi=i}});return b.style=TSTYLE[bi]}
 const STY={log:{wall:'#7a5434',roof:'#3e5a40',trim:'#4a2e1a'},river:{roof:'#3e4a5e',trim:'#f2ede0'},west:{wall:'#9a7a52',roof:'#5a4632',trim:'#5a3c22'},alpine:{wall:'#e4dac6',roof:'#3a3a40',trim:'#5a3a24'}};
 function signText(txt,cx,cy,maxW,maxH){let fs=maxH*.72;pc.font=`${fs}px 'Alfa Slab One',serif`;let w=pc.measureText(txt).width;if(w>maxW){fs*=maxW/w;pc.font=`${fs}px 'Alfa Slab One',serif`}pc.fillStyle='#f3dc8f';pc.textAlign='center';pc.textBaseline='middle';pc.fillText(txt,cx,cy+fs*.04)}

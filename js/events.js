@@ -18,7 +18,7 @@ function flashGoal(){return FL?(FL.stage==='warn'?'Reach the family near the St.
 function flashClock(){return'May 18, 1980'}
 /* ---------- festivals ---------- */
 function festMenu(f){
-  if(f.kind==='market')return say(f.name,`Bluegrass on the waterfront stage and folks with money in their pockets. Everything sells for half again as much in ${f.town} today.`,[['Open the market','m'],['Dance a while (+20 energy)','d'],['Later','close']],{m:()=>marketMenu(f.town),d:()=>{closeModal();S.energy=Math.min(100,S.energy+20);S.time+=45;addRep(f.town,5);toast('You two-step with a retired logger named Phyllis. She leads.')}});
+  if(f.kind==='market')return say(f.name,`${f.blurb||'Bluegrass on the waterfront stage'} and folks with money in their pockets. Everything sells for half again as much in ${f.town} today.`,[['Open the market','m'],['Dance a while (+20 energy)','d'],['Later','close']],{m:()=>marketMenu(f.town),d:()=>{closeModal();S.energy=Math.min(100,S.energy+20);S.time+=45;addRep(f.town,5);toast('You two-step with a retired logger named Phyllis. She leads.')}});
   if(f.kind==='derby'){const best=(S.fishLog||[]).filter(x=>x.day===S.day&&x.name===f.fish).reduce((m,x)=>Math.max(m,x.len),0);return say(f.name,`Biggest ${f.fish} caught today wins $250. Weigh-in at dark.\nYour best today: ${best?best+' inches':'nothin\' yet'}.`)}
   if(f.kind==='pie'||f.kind==='chili'){const need=f.kind==='pie'?(inv('Huckleberry Pie')?'Huckleberry Pie':inv('Huckleberries')>=20?'Huckleberries':null):(inv('Canned Chili')&&['Venison','Elk Meat','Bear Meat','Ribeye'].some(m=>inv(m))?'chili':null);
     if(S.fest&&S.fest[f.name+S.day])return say(f.name,'You already entered. Ribbon\'s on your truck mirror.');

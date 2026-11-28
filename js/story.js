@@ -2,13 +2,16 @@
 /* ---------- story mode ---------- */
 const CAMP={x:60,y:67};
 const TOWN_OF={bar_cougar:'Cougar',grocery:'Stevenson',diner:'Stevenson',jail:'Stevenson',bar_carson:'Carson',cafe:'Trout Lake'};
-const TOWNN=['Cougar','Carson','Stevenson','Trout Lake'];
+const TOWNN=['Cougar','Carson','Stevenson','Trout Lake','Home Valley','Cook','Underwood'];
 const ST=()=>S&&S.story;
 const act=()=>ST()?S.story.act:0;
 function rep(t){return Math.round((S.rep&&S.rep[t])||0)}
 function repName(v){return v>=75?'Trusted':v>=50?'Friendly':v>=25?'Tolerated':'Suspicious'}
 function addRep(t,n){if(!t)return;S.rep=S.rep||{};if(n>0){n*=1+.06*(lv('Charm')-1);xp('Charm',n*.6)}const o=S.rep[t]||0,v=clamp(o+n,0,100);S.rep[t]=v;for(const th of[25,50,75])if(o<th&&v>=th){sfx.goal();toast(`${t} now sees you as ${repName(v)}.`)}}
-const BOARD_POOL={Cougar:[['Rainbow Trout',3,30],['Firewood',4,25],['Venison',1,40],['Huckleberries',10,35],['Brook Trout',2,25]],Carson:[['Elk Meat',1,70],['Huckleberries',8,30],['Firewood',6,35],['Blobsquatch Photo',1,40],['Cutthroat Trout',2,30]],Stevenson:[['Steelhead',1,40],['Chinook Salmon',1,70],['Walleye',2,40],['Venison',2,80],['Smallmouth Bass',2,30]],'Trout Lake':[['Huckleberries',15,50],['Brook Trout',2,30],['Kokanee',2,40],['Elk Meat',1,70],['Firewood',5,30]]};
+const BOARD_POOL={Cougar:[['Rainbow Trout',3,30],['Firewood',4,25],['Venison',1,40],['Huckleberries',10,35],['Brook Trout',2,25]],Carson:[['Elk Meat',1,70],['Huckleberries',8,30],['Firewood',6,35],['Blobsquatch Photo',1,40],['Cutthroat Trout',2,30]],Stevenson:[['Steelhead',1,40],['Chinook Salmon',1,70],['Walleye',2,40],['Venison',2,80],['Smallmouth Bass',2,30]],'Trout Lake':[['Huckleberries',15,50],['Brook Trout',2,30],['Kokanee',2,40],['Elk Meat',1,70],['Firewood',5,30]],
+  'Home Valley':[['Firewood',6,40],['Steelhead',1,45],['Chinook Salmon',1,75],['Cutthroat Trout',2,30],['Smallmouth Bass',2,30]],
+  Cook:[['Steelhead',2,85],['Smoked Salmon',1,130],['Chinook Salmon',1,70],['Walleye',2,40],['Firewood',4,30]],
+  Underwood:[['Huckleberries',12,45],['Huckleberry Pie',1,25],['Firewood',6,35],['Venison',1,45],['Elk Meat',1,70]]};
 function boardMenu(town){
   S.boards=S.boards||{};let b=S.boards[town];if(!b){b=S.boards[town]=[];}
   const pool=BOARD_POOL[town];while(b.length<2){const c=pick(pool.filter(x=>!b.some(y=>y[0]===x[0])));b.push(c.slice())}
