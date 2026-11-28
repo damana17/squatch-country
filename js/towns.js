@@ -68,14 +68,14 @@ function barMenu(){const sc=sc_(),b=sc.npc.find(n=>n.bartender);
   let h=`<h2>${esc(sc.name)}</h2><p class=sub>${esc(b.name)}: "${esc(pick(b.lines))}"</p><p><b>You've got $${S.money}</b>${buzz>=2?' · You\'re feelin\' it':''}</p>`;
   for(const[k,n,pr,d]of opts)h+=`<div class=row><div><b>${n}</b><small>${d}</small></div><div class=r>${pr?`<span class=price>$${pr}</span>`:''}<button class=btn data-a=${k} ${S.money<pr?'disabled':''}>${pr?'Order':'Ask'}</button></div></div>`;
   h+=`<div class=row><div><b>Work a shift</b><small>3 hours behind the bar. Hospitality ${lv('Hospitality')}</small></div><div class=r><button class=btn data-a=shift>Work</button></div></div><div class=row><div><b>Darts</b><small>$3, nine darts, beat the house to win $8</small></div><div class=r><button class=btn data-a=darts ${S.money<3?'disabled':''}>Play</button></div></div><div class=row><div><b>Arm wrestle</b><small>$10 bet, pays $25</small></div><div class=r><button class=btn data-a=arm ${S.money<10?'disabled':''}>Go</button></div></div>`;
-  if(S.scene==='bar_cougar')h+=clueRow('Cougar');
+  if(S.scene==='bar_cougar')h+=clueRow('Cougar')+bizRow('tavern');
   h+='<div class=btns><button class="btn hot" data-a=close>Close my tab</button></div>';
   const pay=n=>{if(S.money<n)return false;S.money-=n;return true};
   openModal(h,{draft:()=>{if(!pay(4))return;closeModal();addRep(TOWN_OF[S.scene],1);buzz+=1;S.energy=Math.min(100,S.energy+5);S.time+=15;pl.sip=2.5;noiz(.15,.2,7000);toast(BEERL[Math.min(BEERL.length-1,Math.ceil(buzz)-1)])},
     shot:()=>{if(!pay(5))return;closeModal();buzz+=1.6;S.energy=Math.min(100,S.energy+3);S.time+=5;toast(pick(['Whoo. That\'ll put hair on your chest.','Tastes like a campfire. In a good way.','Earl slaps the bar. "Atta boy!"']))},
     six:()=>{if(!pay(9))return;give('Beer',6);sfx.pick();barMenu()},
     round:()=>{if(!pay(20))return;closeModal();addRep(TOWN_OF[S.scene],6);rumor()},clue:()=>askClue(TOWN_OF[S.scene]),
-    ask:()=>{closeModal();say('Old timer at the bar',pick(LORE))},darts:()=>{closeModal();dartsGame()},shift:barShift,arm:()=>{closeModal();armGame()}});
+    ask:()=>{closeModal();say('Old timer at the bar',pick(LORE))},darts:()=>{closeModal();dartsGame()},shift:barShift,biz:()=>bizMenu('tavern'),arm:()=>{closeModal();armGame()}});
 }
 function zoneAt(x,y){if(y>174)return'the Columbia';for(const[n,zx,zy,r]of ZONES)if(dist(x,y,zx,zy)<r)return n;return'the deep timber'}
 function rumor(){
