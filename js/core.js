@@ -112,7 +112,7 @@ const OBJ=[
   {t:'sign',x:55.5,y:70.6,lab:'Read sign',text:'CAMP HOLLOW\nPack it in, pack it out. Fires in the ring only.\nTrail north: Lower Lewis Falls and the St. Helens Viewpoint.'},
   {t:'store',x:64.5,y:101},
   ...BLDGS.filter(b=>b.kind==='lodge').map(b=>({t:'lodgedoor',b,x:b.x+b.w/2,y:b.y+b.h+.4,lab:b.camp?`Pay for a campsite ($${b.price})`:`Rent a room at ${/^THE /.test(b.name)?'':'the '}${b.name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())} ($${b.price})`,fn:()=>rentRoom(b)})),
-  ...BLDGS.map(b=>({t:'bldg',b,x:b.x+b.w/2,y:b.y+b.h,lab:b.scene?`Go into ${b.name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}`:b.blurb?'Look in the window':null,fn:b.scene?()=>enterScene(b.scene):b.blurb?()=>say(b.name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()),b.blurb):null})),
+  ...BLDGS.map(b=>({t:'bldg',b,x:b.x+b.w/2,y:b.y+b.h,lab:b.scene?`Go into ${b.name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}`:b.act?b.actLabel:b.blurb?'Look in the window':null,fn:b.scene?()=>enterScene(b.scene):b.act?()=>INTERIOR_ACTS[b.act](b):b.blurb?()=>say(b.name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()),b.blurb):null})),
   {t:'pump',x:203.5,y:102},
   ...[inTown('stevenson',15.6,26.2),inTown('carson',35.4,19.6)].map(([x,y])=>({t:'pump',x,y,lab:'Fill up the truck',fn:()=>pump()})),
   ...[['Cougar',73.5,102],['Stevenson',...inTown('stevenson',23.4,25.7)],['Carson',...inTown('carson',22.6,20.4)],['Trout Lake',200.5,101.6]].map(([town,x,y])=>({t:'board',x,y,town,lab:`Read the ${town} Help Wanted board`,fn:()=>boardMenu(town)})),

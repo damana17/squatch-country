@@ -40,8 +40,9 @@ function sceneAction(){
     else if(c==='D')cand(d,'Talk to Sheriff Pruitt',sheriffTalk);
     else if(c==='|'&&sc.kind==='jail')cand(d+.2,act()>=3?'Talk to Uncle Dale':'Talk to Uncle Dale through the bars',cellTalk);
     else if(c==='T'&&sc.kind==='diner')cand(d+.3,'Grab a table and order',()=>dinerMenu());
+    else interiorCands(sc,c,d,cand);
   }
-  for(const n of sc.npc||[])if(n.marla)cand(dist(pl.x,pl.y,n.x,n.y),'Talk to Doc Marla',marlaMenu);else if(n.quiet){if(!n.cell)cand(dist(pl.x,pl.y,n.x,n.y)+.2,'Talk to Sheriff Pruitt',sheriffTalk)}else if(!n.bartender){const d=dist(pl.x,pl.y,n.x,n.y);if(sc.kind==='diner')cand(d,`Order from ${n.name}`,()=>dinerMenu());else if(n.lines)cand(d,`Talk to ${n.name}`,()=>chatNPC(n));else cand(d,`Talk to ${n.name}`,()=>say(n.name,pick(LORE)))}
+  for(const n of sc.npc||[])if(n.act)cand(dist(pl.x,pl.y,n.x,n.y),n.cat?'Pet the cat':`Talk to ${n.name}`,()=>INTERIOR_ACTS[n.act]());else if(n.marla)cand(dist(pl.x,pl.y,n.x,n.y),'Talk to Doc Marla',marlaMenu);else if(n.quiet){if(!n.cell)cand(dist(pl.x,pl.y,n.x,n.y)+.2,'Talk to Sheriff Pruitt',sheriffTalk)}else if(!n.bartender){const d=dist(pl.x,pl.y,n.x,n.y);if(sc.kind==='diner')cand(d,`Order from ${n.name}`,()=>dinerMenu());else if(n.lines)cand(d,`Talk to ${n.name}`,()=>chatNPC(n));else cand(d,`Talk to ${n.name}`,()=>say(n.name,pick(LORE)))}
   return best;
 }
 const LORE=["Back in 1924, miners up Ape Canyon swore a bunch of hairy apes chucked rocks at their cabin all night. Been called Ape Canyon ever since.","Skamania County passed a law in 1969 makin' it illegal to kill a Sasquatch. Law's still on the books, more or less.","I heard 'em knockin' on trees up the Wind River one night. Wood knocks. Ain't no woodpecker does that at midnight.","Fella found a footprint by Ape Cave, seventeen inches. Plaster cast's in somebody's garage.","You want to see him, you gotta sit still. Real still. And bring food. He likes sweets."];
@@ -136,7 +137,7 @@ function renderScene(){
   }
   const L=[],seen={};
   for(let y=0;y<shh;y++)for(let x=0;x<sw;x++){const c=rows[y][x];if('#.E'.includes(c))continue;L.push({y:y+1,f:()=>drawFurn(sc,c,x,y,x*ts+ox,y*ts+oy)});if(sc.kind==='grocery'&&GROC[c]&&!seen[c]){seen[c]=1;L.push({y:999,f:()=>{const X0=x*ts+ox,Y0=y*ts+oy-ts*.55,t=GROC[c][0];ctx.font=`${Math.round(ts*.26)}px 'Pixelify Sans',sans-serif`;const w=ctx.measureText(t).width+ts*.3;ctx.fillStyle='#2a5a3a';ctx.fillRect(X0,Y0,w,ts*.42);ctx.fillStyle='#f3dc8f';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(t,X0+ts*.15,Y0+ts*.22)}})}}
-  for(const n of sc.npc||[])L.push({y:n.y,f:()=>drawPerson(n.x*ts+ox,n.y*ts+oy,n.d,0,n.o)});
+  for(const n of sc.npc||[])L.push({y:n.y,f:()=>n.cat?drawCat(n.x*ts+ox,n.y*ts+oy):drawPerson(n.x*ts+ox,n.y*ts+oy,n.d,0,n.o)});
   L.push({y:pl.y,f:()=>drawPlayer(pl.x*ts+ox,pl.y*ts+oy)});
   L.sort((a,b)=>a.y-b.y);for(const it of L)it.f();
   paperOverlay(vw,vh);
@@ -159,6 +160,7 @@ function drawFurn(sc,c,x,y,X0,Y0){
     case'D':RR('#6b4423',0,2,16,12,.8);if(x===10){RR('#2a2a2a',3,3,7,5,.5);E('#e8e0c8',12,6,1.6,1.2)}break;
     case'f':RR('#7a8a7a',2,1,12,14,.6);LN('#5a6a5a',.4,[[2,6],[14,6]]);LN('#5a6a5a',.4,[[2,10],[14,10]]);break;
     case'J':RR('#c0602a',2,0,12,15,4);E('#ffd060',8,5,4,3);E('#ff5a8a',8,5,2.2,1.6,0,0);break;
+    default:drawFurnX(sc,c,x,y,r);
   }
 }
 

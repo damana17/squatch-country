@@ -16,9 +16,11 @@
 
    Buildings use the town's own tile coordinates (0,0 is the top-left of the
    rows). The door is the tile just below the bottom-middle; keep it walkable.
-     kind   house | grocery | diner | bar | sheriff | lodge | gas | (anything
-            else is a plain storefront you can't go into yet)
-     scene  interior to enter (see SCN in js/towns.js)
+     kind   house | grocery | diner | bar | sheriff | lodge | gas | shop ...
+     scene  interior to enter (SCN in js/towns.js and js/interiors.js)
+     act    instead of an interior, an action at the door (INTERIOR_ACTS in
+            js/interiors.js), with actLabel as the button text
+     blurb  no interior yet: a look-in-the-window line
      price  for lodges: cost of a night
    People and signs that belong to a town are set up in js/core.js (OBJ)
    and js/npcs.js (NPCDEF, AMB).
@@ -76,15 +78,15 @@ const TOWN_MAPS=[
       'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW'
     ],
     buildings:[
-      {x:11,y:21,w:5,h:4,name:'GAS',kind:'gas',wall:'#e2ded2',blurb:"The attendant's asleep in a lawn chair behind the counter. The pump out front works on the honor system.",roof:'#8a2a24',sign:'#b8322a'},
+      {x:11,y:21,w:5,h:4,name:'GAS',kind:'gas',wall:'#e2ded2',scene:'gas_stevenson',roof:'#8a2a24',sign:'#b8322a'},
       {x:17,y:21,w:6,h:4,name:'GORGE GROCERY',kind:'grocery',scene:'grocery',wall:'#c8bfa8',roof:'#4a5a6a',sign:'#2a5a3a'},
       {x:26,y:21,w:5,h:4,name:'RIVERSIDE DINER',kind:'diner',scene:'diner',wall:'#d8c8a0',roof:'#8a2a24',sign:'#2a3a5a'},
       {x:32,y:20,w:8,h:5,name:'SHERIFF',kind:'sheriff',scene:'jail',wall:'#c8c0a8',roof:'#3a4a3a',sign:'#3a3a3a'},
-      {x:40,y:21,w:4,h:4,name:'HARDWARE',kind:'shop',blurb:'Nails, rope, a stuffed bobcat and a hand-lettered sign: BACK IN 10 MIN. The dust says otherwise.',wall:'#b8a888',roof:'#5a4a3a',sign:'#6a3a22'},
+      {x:40,y:21,w:4,h:4,name:'HARDWARE',scene:'hardware',kind:'shop',wall:'#b8a888',roof:'#5a4a3a',sign:'#6a3a22'},
       {x:47,y:21,w:8,h:4,name:'COLUMBIA GORGE INN',kind:'lodge',price:35,wall:'#d8d0c0',roof:'#3a4a6a',sign:'#2a3a5a'},
-      {x:21,y:5,w:7,h:4,name:'GORGE MUSEUM',kind:'museum',blurb:'Displays on the Ice Age floods, the old fish wheels and the steamboats that ran the Columbia. Closed Mondays, and today feels like a Monday.',wall:'#d0c8b4',roof:'#4a3a2e',sign:'#3a2a1a'},
+      {x:21,y:5,w:7,h:4,name:'GORGE MUSEUM',scene:'museum',kind:'museum',wall:'#d0c8b4',roof:'#4a3a2e',sign:'#3a2a1a'},
       {x:8,y:3,w:9,h:5,name:'THE LODGE',kind:'lodge',price:90,wall:'#8a6a4a',roof:'#2e3a2e',sign:'#3a2a1a'},
-      {x:41,y:11,w:4,h:4,name:'CHURCH',kind:'church',blurb:'The reader board out front says: BIGFOOT IS REAL. SO IS SIN. Sunday 10 AM.',wall:'#ece6d6',roof:'#5a3a2a',sign:'#4a4a4a'},
+      {x:41,y:11,w:4,h:4,name:'CHURCH',scene:'church',kind:'church',wall:'#ece6d6',roof:'#5a3a2a',sign:'#4a4a4a'},
       {x:26,y:12,w:4,h:3,kind:'house',wall:'#c9b28a',roof:'#6a3a2a'},
       {x:31,y:12,w:4,h:3,kind:'house',wall:'#a8b8c0',roof:'#3a4a5a'},
       {x:36,y:12,w:4,h:3,kind:'house',wall:'#d8c8b0',roof:'#5a5a5a'},
@@ -132,10 +134,10 @@ const TOWN_MAPS=[
     buildings:[
       {x:12,y:16,w:5,h:3,name:'WIND RIVER SALOON',kind:'bar',scene:'bar_carson',wall:'#7a5a3a',roof:'#3a2a1e',sign:'#3a2a1a'},
       {x:41,y:3,w:6,h:4,name:'HOT SPRINGS RESORT',kind:'lodge',price:45,wall:'#c8b898',roof:'#6a3a2a',sign:'#5a2a1a'},
-      {x:24,y:16,w:6,h:4,name:'CARSON STORE',kind:'shop',blurb:'Shelves of jerky, ammo and canned chili. A note on the door: CLOSED FOR INVENTORY.',wall:'#a8753f',roof:'#6a2e22',sign:'#3a2a1a'},
-      {x:31,y:16,w:4,h:3,name:'GAS',kind:'gas',wall:'#e0e0e0',blurb:"One pump, one cat, no attendant. Pay inside if anybody's inside.",roof:'#c0392b',sign:'#b8322a'},
-      {x:12,y:8,w:6,h:4,name:'FOREST SERVICE',kind:'ranger',blurb:"Maps of the Wind River district pinned to a corkboard, a fire-danger sign set to HIGH, and nobody home. They're out on a fire.",wall:'#8a7a5a',roof:'#2f4a35',sign:'#2f4a35'},
-      {x:24,y:8,w:6,h:4,name:'POST OFFICE',kind:'shop',blurb:"A wall of brass mailboxes. Somebody taped a blurry photo of a hairy shape to the bulletin board. It's been there a while.",wall:'#c8c0a8',roof:'#3a4a5a',sign:'#2a3a5a'},
+      {x:24,y:16,w:6,h:4,name:'CARSON STORE',scene:'carson_store',kind:'shop',wall:'#a8753f',roof:'#6a2e22',sign:'#3a2a1a'},
+      {x:31,y:16,w:4,h:3,name:'GAS',kind:'gas',wall:'#e0e0e0',scene:'gas_carson',roof:'#c0392b',sign:'#b8322a'},
+      {x:12,y:8,w:6,h:4,name:'FOREST SERVICE',scene:'forest_service',kind:'ranger',wall:'#8a7a5a',roof:'#2f4a35',sign:'#2f4a35'},
+      {x:24,y:8,w:6,h:4,name:'POST OFFICE',scene:'post_office',kind:'shop',wall:'#c8c0a8',roof:'#3a4a5a',sign:'#2a3a5a'},
       {x:3,y:3,w:4,h:3,kind:'house'},
       {x:7,y:2,w:4,h:3,kind:'house'},
       {x:3,y:20,w:4,h:3,kind:'house'},
@@ -177,9 +179,9 @@ const TOWN_MAPS=[
       'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW'
     ],
     buildings:[
-      {x:13,y:7,w:6,h:4,name:'HOME VALLEY STORE',kind:'shop',blurb:'Store, cafe and bait shop in one room. The pie case is empty and the bait fridge is full.',wall:'#b89a6a',roof:'#4a3a2a',sign:'#3a2a1a'},
+      {x:13,y:7,w:6,h:4,name:'HOME VALLEY STORE',scene:'hv_store',kind:'shop',wall:'#b89a6a',roof:'#4a3a2a',sign:'#3a2a1a'},
       {x:21,y:7,w:6,h:4,name:'MOTEL',kind:'lodge',price:40,wall:'#d8cfb8',roof:'#5a7a5a',sign:'#3f5a3f'},
-      {x:22,y:17,w:5,h:2,name:'PICNIC SHELTER',kind:'shop',blurb:'Picnic tables, a horseshoe pit and a sign: NO FISH CLEANING AT TABLES. Somebody cleaned fish at the tables.'},
+      {x:22,y:17,w:5,h:2,name:'PICNIC SHELTER',kind:'shop',act:'horseshoes',actLabel:'Toss horseshoes'},
       {x:33,y:17,w:3,h:2,name:'CAMP HOST',kind:'lodge',camp:1,price:15,style:'log',campName:'Home Valley Park',
         campLines:['County campground, right where the Wind River meets the Columbia.','Quiet hours at ten. The trains don\'t care about quiet hours.','Folks fish the mouth of the Wind at dawn. You didn\'t hear it from me.'],
         wall:'#7a5030',roof:'#3a2a1a',sign:'#5a4632'}
@@ -214,7 +216,7 @@ const TOWN_MAPS=[
       'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW'
     ],
     buildings:[
-      {x:27,y:2,w:6,h:4,name:'FISH HATCHERY',kind:'hatchery',blurb:"Little White Salmon National Fish Hatchery. Concrete raceways full of young Chinook, and a heron pretending it isn't interested.",wall:'#a8b0a0',roof:'#3f5a3f',sign:'#3f5a3f'},
+      {x:27,y:2,w:6,h:4,name:'FISH HATCHERY',scene:'hatchery_lws',kind:'hatchery',wall:'#a8b0a0',roof:'#3f5a3f',sign:'#3f5a3f'},
       {x:3,y:3,w:4,h:3,kind:'house'},
       {x:8,y:3,w:4,h:3,kind:'house'},
       {x:3,y:15,w:4,h:3,kind:'house'},
@@ -252,7 +254,7 @@ const TOWN_MAPS=[
       'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW'
     ],
     buildings:[
-      {x:20,y:12,w:6,h:3,name:'SPRING CREEK HATCHERY',kind:'hatchery',blurb:'Spring Creek National Fish Hatchery, right on the river. Tule fall Chinook by the millions, and every gull in the Gorge knows it.',wall:'#c8c4b8',roof:'#2f5a6a',sign:'#2f5a6a'},
+      {x:20,y:12,w:6,h:3,name:'SPRING CREEK HATCHERY',scene:'hatchery_sc',kind:'hatchery',wall:'#c8c4b8',roof:'#2f5a6a',sign:'#2f5a6a'},
       {x:27,y:0,w:4,h:3,kind:'house',wall:'#e0d8c0',roof:'#6a3a2a'},
       {x:10,y:12,w:4,h:3,kind:'house',wall:'#a8b8c0',roof:'#3a4a5a'},
       {x:2,y:12,w:4,h:3,kind:'house',wall:'#c9b28a',roof:'#5a5a5a'}
