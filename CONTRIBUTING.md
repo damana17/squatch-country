@@ -95,6 +95,7 @@ Keep the right version (or combine both), delete the marker lines, then `git add
 | `js/skill-perks.js` | Perks for every skill level 2-10, workbench crafts, recipes, wrench jobs, snowmobile |
 | `js/shady.js` | Shady score (drugs, Rusty's lab, poaching, foraging) |
 | `js/photography.js` | Photography skill, painted landmark photos, Pioneer photo assignments, album |
+| `js/photo-spots.js` | More photo spots (Columbia Gorge, Beaver, Wind Mountain, Drano Lake, Mt. Hood from Underwood, Ape Cave): their viewpoints, paintings and photo jobs. Add new spots here |
 | `js/dev.js` | Developer mode (jump to any act, set money, skills, season) |
 | `js/render.js` | Main render |
 | `js/interiors.js` | Insides of the town storefronts (hardware, gas stations, Carson Store, Home Valley Store, museum, church, Forest Service, post office, hatcheries): room layouts, what you can do in each, and their shop stock |

@@ -299,7 +299,7 @@ function photoDesk(back){
   openModal(h,{turn:id=>{const qq=PH_QUESTS.find(x=>x.id===id),m=phQuestMatch(qq);if(!m)return;for(const p of m)P.album.splice(P.album.indexOf(p),1);P.done[id]=1;S.money+=qq.pay;xp('Photography',30+qq.lv*8);addRep('Stevenson',6);sfx.goal();toast(`The Pioneer bought it. +$${qq.pay}.`);if(id==='gallery')toast('Your photos hang in a Trout Lake gallery now. Folks drive up from Portland to see \'em.');photoDesk(back)},album:()=>photoAlbum(true,back),back:()=>back&&back()});
 }
 function photoAlbum(selling,back){
-  const P=phState();let h=`<h2>Photo album</h2><p class=sub>${selling?'Marge buys prints. Better photos pay more.':'Take photos at the Mt. Adams and Mt. St. Helens viewpoints and Lower Lewis Falls. Pick the camera at a viewpoint, or use "Take a photo" there.'}</p>`;
+  const P=phState();let h=`<h2>Photo album</h2><p class=sub>${selling?'Marge buys prints. Better photos pay more.':'Take photos at viewpoints around the county: look for the binocular signs. Pick the camera at a viewpoint, or use "Take a photo" there.'}</p>`;
   if(!P.album.length)h+='<p class=sub>Nothin\' in here yet.</p>';
   P.album.forEach((p,i)=>{h+=`<div class=row><div><b>${esc(LANDMARKS[p.id].name)} · ${phGrade(p.q)}</b><small>${p.q}/10 · ${PH_LTNAME[p.lt]}${p.wx!=='clear'?', '+p.wx:''} · ${p.se}, day ${p.day}</small></div><div class=r><button class=btn data-a=view data-v=${i}>Look</button>${selling?`<span class=price>$${phPrice(p.q)}</span><button class=btn data-a=sell data-v=${i}>Sell</button>`:''}</div></div>`});
   h+=`<div class=btns>${selling?'<button class=btn data-a=desk>Back to Marge</button>':''}<button class="btn hot" data-a=close>Done</button></div>`;
