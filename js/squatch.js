@@ -57,7 +57,7 @@ function updPlayer(dt){
     if(tAt(pl.x,pl.y)===TL){S.st.trail+=moved;xp('Outdoors',moved*.25);if(S.st.trail>=480)award('miles')}
   }else if(mode==='truck'){
     const t=tAt(pl.x,pl.y),mud=t===MD,road=t===RD||t===BR,rough=t===F||t===TL||t===BU;
-    const wint=act()!==1&&season()==='Winter',grip=mud?1.3:road?6:4,max=(mud?(S.up.lift?8.5:6):road?10.5:rough?(wint?3.6:4.5):6.5)*(1+.02*(lv('Mechanics')-1));
+    const wint=act()!==1&&season()==='Winter',grip=mud?1.3:road?6:4,max=truckMax((mud?(S.up.lift?8.5:6):road?10.5:rough?(wint?3.6:4.5):6.5)*(1+.02*(lv('Mechanics')-1)),mud,road);
     if(S.gas<=0&&inv('Gas Can'))pourCan();
     if(S.gas<=0&&!gasWarn){gasWarn=true;toast("Outta gas! Walk to the Cougar Store or sleep it off. Dale brings a can come mornin'.")}
     const gx=S.gas>0?m.x*m.m*max:0,gy=S.gas>0?m.y*m.m*max:0,k=Math.min(1,grip*dt);truckV.x+=(gx-truckV.x)*k;truckV.y+=(gy-truckV.y)*k;
@@ -66,10 +66,10 @@ function updPlayer(dt){
     if(hx||hy){if(sp0>4){sfx.thud();bumpMsg(pl.x+truckV.x/sp0*.9,pl.y+truckV.y/sp0*.9)}if(hx)truckV.x*=-.2;if(hy)truckV.y*=-.2}
     if(sp0>.6)S.truck.h=Math.atan2(truckV.y,truckV.x);
     const hdx=Math.cos(S.truck.h),hdy=Math.sin(S.truck.h);tv=sp0;
-    const sp=sp0,moved=dist(ox,oy,pl.x,pl.y);S.gas=Math.max(0,S.gas-moved*.2*(1-.04*(lv('Mechanics')-1)));
+    const sp=sp0,moved=dist(ox,oy,pl.x,pl.y);S.gas=Math.max(0,S.gas-moved*.2*(1-.04*(lv('Mechanics')-1))*gasMult());
     S.truck.dx=hdx;S.truck.dy=hdy;pl.dx=hdx;pl.dy=hdy;
     if(mud&&sp>2.5){S.st.mud+=dt*sp*(S.up.lift?3.5:2.5);S.dirt=Math.min(1,S.dirt+dt*.25);if(rnd()<.7)parts.push({x:pl.x-hdx*.8+rr(-.4,.4),y:pl.y-hdy*.8,vx:-hdx*rr(2,5)+rr(-2,2),vy:-hdy*rr(2,5)-rr(1,4),life:rr(.4,.8),c:pick(['#5a3d22','#6b4a2b','#4a321d']),s:rr(1.5,3)})}
-    while(S.st.mud>=S.mudPaid+50){S.mudPaid+=50;S.money+=10;xp('Mechanics',8);toast('Somebody filmed that. +$10 in views.')}
+    while(S.st.mud>=S.mudPaid+50){S.mudPaid+=50;S.money+=mudPay();xp('Mechanics',8);toast(`Somebody filmed that. +$${mudPay()} in views.`)}
     if(S.st.mud>=100)award('mud100');if(S.st.mud>=500)award('mud500');
     if(!mud&&road)S.dirt=Math.max(0,S.dirt-dt*.004);
     S.truck.x=pl.x;S.truck.y=pl.y;pl.moving=moved>.001;

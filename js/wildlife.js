@@ -24,7 +24,7 @@ function drawDog(sx,sy){bx=sx-7*p;by=sy-9*p;fl=(dogP.fx||1)<0;fw=14;const st=Mat
 let chains=[];
 const CHAIN_KINDS=[['deer',1],['elk',2],['bear',4],['cougar',6]];
 function spawnChains(){chains=[];if(act()===1)return;const tl=lv('Tracking'),kinds=CHAIN_KINDS.filter(k=>tl>=k[1]).map(k=>k[0]);
-  for(let i=0;i<3;i++){const k=pick(kinds);let a=animals.find(x=>!x.dead&&x.k===k&&!chains.some(c=>c.a===x));if(!a)continue;const ang=rnd()*6.28,st={x:a.x+Math.cos(ang)*14,y:a.y+Math.sin(ang)*14},m=[];
+  for(let i=0;i<trackChains();i++){const k=pick(kinds);let a=animals.find(x=>!x.dead&&x.k===k&&!chains.some(c=>c.a===x));if(!a)continue;trackTrophy(a);const ang=rnd()*6.28,st={x:a.x+Math.cos(ang)*14,y:a.y+Math.sin(ang)*14},m=[];
     for(let j=0;j<4;j++){const x=st.x+(a.x-st.x)*j/4,y=st.y+(a.y-st.y)*j/4;let best=null,bd=9;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const tx=Math.floor(x)+dx,ty=Math.floor(y)+dy;if(footOK(at(tx,ty))){const d=Math.hypot(dx,dy);if(d<bd){bd=d;best=[tx+.5,ty+.6]}}}if(best)m.push(best)}
     if(m.length)chains.push({k,a,m})}}
 function updChains(){if(mode!=='foot')return;for(const c of chains)for(let i=c.m.length-1;i>=0;i--){if(dist(pl.x,pl.y,c.m[i][0],c.m[i][1])<.9){c.m.splice(i,1);xp('Tracking',8);sfx.pick();if(!c.m.length){c.a.tame=0;c.a.hold=25;toast(`Fresh ${c.k} sign, real fresh. It\'s close. ${dirTo(c.a.x,c.a.y)}.`);qEvent('chain');xp('Tracking',25);if(S.dog)dogXp(8)}else toast(`${CH_TXT[c.k]} (${4-c.m.length}/4)`)}}chains=chains.filter(c=>c.m.length)}
