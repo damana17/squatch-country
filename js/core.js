@@ -30,9 +30,24 @@ const TOWN_AT=Object.fromEntries(TOWN_MAPS.map(t=>[t.id,t]));
 // World position of a spot given in a town's own tile coordinates: inTown('carson',20,14)
 const inTown=(id,x,y)=>[TOWN_AT[id].x0+x,TOWN_AT[id].y0+y];
 // River center lines, shared by the map generator and the water-flow animation
-const WIND_RIVER=[[128,108],[127,118],[129,127],[131.5,133],[131.5,166],[131.5,178]];
+const WIND_RIVER=[[147,85],[141,90],[137,97],[132,103],[128,108],[127,118],[129,127],[131.5,133],[131.5,166],[131.5,178]];
+const PANTHER_CREEK=[[163,110],[155,107.5],[146,106],[138,104.5],[132.5,103.5]];
+const FALLS_CREEK=[[91,95],[92,101],[92,104],[90,108],[88,114]];
 const ROCK_CREEK=[[35,128],[35,142],[35,176]];
 const LITTLE_WHITE_SALMON=[[193,126],[197,150],[197,174]];
+// Wind River valley campgrounds past Beaver. Each gets a clearing, a camp host booth (campsite for the
+// night), fire rings and a sign. Their camp hosts stand in js/npcs.js (AMB).
+const CAMPS=[
+  {name:'Government Mineral Springs',x:104,y:103,r:5.5,oldGrowth:1,host:[101,99],price:10,rings:[[106.4,105.6],[102.6,106.8]],sign:[107.6,100.8],
+    text:'GOVERNMENT MINERAL SPRINGS\nTrapper Creek old growth, some of these trees 500 years old. Mineral spring by the guard station.\nTrail west to Falls Creek Falls.',
+    lines:['These cedars were old when Lewis and Clark came through.','Spring water tastes like a rusty nail. Folks swear by it.','Trapper Creek trail goes up into the wilderness. Go light, go early.']},
+  {name:'Panther Creek Campground',x:147.5,y:111,r:5,host:[144,108],price:12,rings:[[149.6,112.6],[146.4,113.6]],sign:[142.6,112.8],
+    text:'PANTHER CREEK CAMPGROUND\nPacific Crest Trail crossing. Thru-hikers welcome.\nPanther Creek Falls upstream to the east.',
+    lines:['PCT hikers roll through all summer. They\'ll trade you a story for a soda.','Panther Creek Falls is just upstream. Wide as a barn, lacy as a doily.','Bear came through camp Tuesday. Ate a hiker\'s whole bag of oatmeal. Hiker was fine.']},
+  {name:'Paradise Creek Campground',x:149.5,y:88,r:4.5,host:[148,84],price:12,rings:[[151.4,89.6],[147.8,90.6]],sign:[152.6,91.6],
+    text:'PARADISE CREEK CAMPGROUND\nWhere Paradise Creek meets the upper Wind River. End of the road.\nOld growth on all sides.',
+    lines:['End of the road. Quietest camp on the Wind.','Old-timers say the big fella walks the creek bottom up here. I just say the mice are bad.','Bring a jacket. The cold settles in this hollow every night.']}
+];
 const BLDGS=[
   {x:75,y:94,w:6,h:4,name:'LAVA ROCK TAVERN',kind:'bar',scene:'bar_cougar',wall:'#5a4a3a',roof:'#2e2a26',sign:'#7a2a1e'},
   {x:63,y:89,w:5,h:3,name:'COUGAR MOTEL',kind:'lodge',town:'Cougar',price:20,wall:'#b8a078',roof:'#3a5a3a',sign:'#2a4a2a'},
@@ -41,6 +56,9 @@ const BLDGS=[
   // Beaver Campground: the camp host's booth sells a campsite for the night
   {x:117,y:115,w:3,h:2,name:'CAMP HOST',kind:'lodge',camp:1,town:'Carson',price:12,style:'log',campName:'Beaver Campground',
     campLines:['Big leaf maples, the Wind River right there, and the hatchery just up the road.','Fires in the rings only. Don\'t feed the bears. Or anything bigger.','Had a fella last week swear something walked through camp on two legs. He left early.'],wall:'#7a5030',roof:'#3a2a1a',sign:'#5a4632'},
+  // Carson National Fish Hatchery, just up the Wind River Highway from Beaver
+  {x:113,y:103,w:6,h:3,name:'FISH HATCHERY',kind:'hatchery',scene:'hatchery_carson',town:'Carson',style:'log',wall:'#a8b0a0',roof:'#3f5a3f',sign:'#3f5a3f'},
+  ...CAMPS.map(c=>({x:c.host[0],y:c.host[1],w:3,h:2,name:'CAMP HOST',kind:'lodge',camp:1,town:'Carson',price:c.price,style:'log',campName:c.name,campLines:c.lines,wall:'#7a5030',roof:'#3a2a1a',sign:'#5a4632'})),
   ...[[57,93],[80,164],[102,164],[86,165],[124,152],[137,145],[186,107],[206,97],[76,88]].map(([x,y],i)=>({x,y,w:3,h:2,kind:'house',wall:['#c9b28a','#a8b8c0','#d8c8b0','#b89a7a'][i%4],roof:['#6a3a2a','#3a4a5a','#5a5a5a'][i%3]}))
     .filter(b=>b.y<140),// the old Stevenson and Carson houses were replaced by the town maps
   ...TOWN_MAPS.flatMap(t=>t.buildings.map(b=>({...b,x:t.x0+b.x,y:t.y0+b.y,town:t.name,style:b.style||t.style,
@@ -80,6 +98,8 @@ function gen(){
   trail([[90,44],[104,49],[113,52]]);
   line([[150,76],[162,78],[172,74],[182,70]],3,(x,y)=>{if(at(x,y)===TR)set(x,y,F)});line([[150,76],[162,78],[172,74],[182,70]],1.4,(x,y)=>set(x,y,RV));
   line(WIND_RIVER,2.6,(x,y)=>{if(at(x,y)===TR)set(x,y,F)});line(WIND_RIVER,1.2,(x,y)=>set(x,y,RV));
+  for(const cr of[PANTHER_CREEK,FALLS_CREEK]){line(cr,1.8,(x,y)=>{if(at(x,y)===TR)set(x,y,F)});line(cr,.6,(x,y)=>set(x,y,RV))}
+  disc(92,102.6,1.8,(x,y,d)=>{if(d<1)set(x,y,LK)});
   line(LITTLE_WHITE_SALMON,2.4,(x,y)=>{if(at(x,y)===TR)set(x,y,F)});line(LITTLE_WHITE_SALMON,.8,(x,y)=>set(x,y,RV));
   line(ROCK_CREEK.slice(0,2),1.8,(x,y)=>{if(at(x,y)===TR)set(x,y,F)});line(ROCK_CREEK.slice(0,2),.7,(x,y)=>set(x,y,RV));
   for(let x=0;x<W;x++){const e=175+vnoise(x/9,7)*3;for(let y=Math.floor(e)-2;y<H;y++){if(y>=e)set(x,y,CR);else if(y>=e-1.6&&at(x,y)!==RV)set(x,y,SH)}}
@@ -93,8 +113,18 @@ function gen(){
   road([[70,106],[72,118],[85,130],[100,131],[113,131.5]]);
   road([[72,118],[62,128],[49.5,138],[49.5,141.5]]);
   road([[113,166.5],[113,171]]);
+  road([[112.5,124.5],[115.4,124.5]]);
   road([[113,131.5],[115,125],[118,121]]);
   disc(120,119,7,(x,y,d)=>{if(d<1&&notW(x,y)&&at(x,y)!==RD)set(x,y,d>.8&&hash(x*5,y*3)<.5?TR:G)});
+  // Wind River valley: hatchery grounds with raceways, the campgrounds, and the roads and trails between them
+  disc(117,107,6.2,(x,y,d)=>{if(d<1&&notW(x,y))set(x,y,G)});for(const ry of[108,110])for(let x=112;x<=121;x++)set(x,ry,LK);
+  for(const c of CAMPS)disc(c.x,c.y,c.r,(x,y,d)=>{if(d<1&&notW(x,y))set(x,y,d>(c.oldGrowth?.7:.8)&&hash(x*5,y*3)<(c.oldGrowth?.75:.5)?TR:G)});
+  for(let x=100;x<=101;x++)for(let y=102;y<=103;y++)set(x,y,LK);
+  road([[118,121],[122,114],[123,108],[122.6,106.3],[110,105.6],[106,104.4]]);
+  road([[123,108],[129,106.6],[136,108],[143,110.6]]);
+  road([[150.5,94.6],[149.6,91],[149,89.6]]);
+  trail([[103,104.6],[98,104],[94.6,103.6]]);
+  trail([[147,95],[146.6,100],[146.2,105.8],[147.4,110],[150,117],[151,124]]);
   road([[121,87],[140,92],[160,96],[180,100],[198,104]]);road([[186,104],[210,104]]);road([[198,104],[200,125],[205,150],[214.5,158.6]]);road([[186.5,159.6],[188,150],[196,141],[202.2,136]]);
   road([[71,99],[80,99]]);
   trail([[140,147.5],[140.5,139],[137,131],[134.5,126.5],[132,116],[131,112]]);clear(134,125,3);clear(131.5,111.5,2.4);clear(192.5,98.5,1.6);
@@ -104,7 +134,7 @@ function gen(){
   for(let x=95;x<=98;x++)for(let y=33;y<=36;y++)if(at(x,y)!==DP)set(x,y,LK);
   set(126,83,CV);set(127,83,CV);
 }
-const ZONES=[['Camp Hollow',60,67,8],['Cougar',68,98,12],['Beaver Campground',120,118,8],['Stevenson',60,159,25],['Carson',116,149,19],['Trout Lake',197,101,16],['Wind River',129,124,5],['Takhlakh Lake',96,30,17],['Lower Lewis Falls',47,53,5],['Lewis River',78,62,9],['Lewis River',20,47,9],['Lewis River',118,72,9],['Mud Hole Flats',26,86,12],['Ape Cave Lava Flow',124,86,13],['Huckleberry Meadow',120,52,9],['Mt. Adams Viewpoint',116,13,7],['Mt. St. Helens Viewpoint',22,15,7]];
+const ZONES=[['Camp Hollow',60,67,8],['Cougar',68,98,12],['Beaver Campground',120,118,8],['Carson National Fish Hatchery',117,107,5.5],['Government Mineral Springs',104,103,6],['Falls Creek Falls',92.5,103,5.5],['Panther Creek Campground',147.5,111,6],['Panther Creek Falls',158,108,4],['Paradise Creek Campground',149.5,88,5.5],['Stevenson',60,159,25],['Carson',116,149,19],['Trout Lake',197,101,16],['Wind River',129,124,5],['Takhlakh Lake',96,30,17],['Lower Lewis Falls',47,53,5],['Lewis River',78,62,9],['Lewis River',20,47,9],['Lewis River',118,72,9],['Mud Hole Flats',26,86,12],['Ape Cave Lava Flow',124,86,13],['Huckleberry Meadow',120,52,9],['Mt. Adams Viewpoint',116,13,7],['Mt. St. Helens Viewpoint',22,15,7]];
 const OBJ=[
   {t:'tent',x:57.5,y:65.3,lab:'Sleep in the tent',fn:()=>sleepAsk()},
   {t:'fire',x:61,y:66.4,lab:'Campfire',fn:()=>fireMenu()},
@@ -124,6 +154,8 @@ const OBJ=[
       ['cook',2.5,11.6,'COOK\nAt the mouth of the Little White Salmon. Drano Lake next door, fish hatchery up the river.\nGravel road north toward Trout Lake.'],
       ['underwood',1.5,15.6,'UNDERWOOD\nOrchards up on the bluff, windsurfers down on the river.\nRoad up the bluff and north to Trout Lake.']]
     .map(([id,lx,ly,text])=>{const[x,y]=inTown(id,lx,ly);return{t:'sign',x,y,lab:'Read sign',text}}),
+  ...CAMPS.flatMap(c=>[{t:'sign',x:c.sign[0],y:c.sign[1],lab:'Read sign',text:c.text},...c.rings.map(([x,y])=>({t:'firering',x,y}))]),
+  {t:'sign',x:148.6,y:96.6,lab:'Read sign',text:'PACIFIC CREST TRAIL\nMexico 2,147 miles. Canada 505 miles.\nSouth to Panther Creek, north to Indian Heaven.'},
   {t:'firering',x:121.5,y:120.4},{t:'firering',x:123.6,y:117.2},{t:'firering',x:123.4,y:121.8},
   {t:'sign',x:185.5,y:102.6,lab:'Read sign',text:'TROUT LAKE\nGateway to Mt. Adams. Huckleberry Cafe on the left. Lake out back.'},
   {t:'sign',x:72.5,y:90.6,lab:'Read sign',text:'COUGAR\nCougar Store, Lava Rock Tavern. Highway south to Carson and Stevenson.'},
