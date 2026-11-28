@@ -259,5 +259,27 @@ const TOWN_MAPS=[
       {x:10,y:12,w:4,h:3,kind:'house',wall:'#a8b8c0',roof:'#3a4a5a'},
       {x:2,y:12,w:4,h:3,kind:'house',wall:'#c9b28a',roof:'#5a5a5a'}
     ]
+  },
+  {
+    id:'stabler',name:'Stabler',x0:97,y0:119,style:'log',
+    rows:[
+      'TTT.TTTTTT.TTTTT',
+      'T..........T...T',
+      '..oooo..ooooo...',
+      '..oooo..ooooo...',
+      '..oooo..ooooo...',
+      '================',
+      '................',
+      '.oooo..oooo..*..',
+      '.oooo..oooo.....',
+      '.oooo..oooo.....',
+      'TT...TT....T.TTT'
+    ],
+    buildings:[
+      {x:2,y:2,w:4,h:3,name:'STABLER STORE',kind:'shop',scene:'stabler_store',wall:'#8a6a4a',roof:'#3e5a40',sign:'#3a2a1a'},
+      {x:8,y:2,w:5,h:3,name:'CANOPY CRANE',kind:'research',blurb:'Field station for the Wind River Canopy Crane, a 250-foot construction crane parked in the old growth so scientists can ride a gondola up into the treetops. Charts of lichens and owls cover the walls.',wall:'#c8c0a8',roof:'#2f4a35',sign:'#2f4a35'},
+      {x:1,y:7,w:4,h:3,kind:'house'},
+      {x:7,y:7,w:4,h:3,kind:'house'}
+    ]
   }
 ];

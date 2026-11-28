@@ -25,7 +25,7 @@ function paintPaths(gc,lay,tx0,ty0,S_){
   gc.globalAlpha=1;
 }
 const FLOWX=new Float32Array(W*H),FLOWY=new Float32Array(W*H);
-function buildFlow(){const lines=[LITTLE_WHITE_SALMON,[[150,76],[130,75],[116,71],[102,70],[90,66],[78,63],[66,58],[56,55],[46,51],[36,47],[24,48],[12,45],[0,47]],[[182,70],[172,74],[162,78],[150,76]],WIND_RIVER,ROCK_CREEK];
+function buildFlow(){const lines=[LITTLE_WHITE_SALMON,PANTHER_CREEK,FALLS_CREEK,[[150,76],[130,75],[116,71],[102,70],[90,66],[78,63],[66,58],[56,55],[46,51],[36,47],[24,48],[12,45],[0,47]],[[182,70],[172,74],[162,78],[150,76]],WIND_RIVER,ROCK_CREEK];
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=map[y*W+x];if(t===CR){FLOWX[y*W+x]=-1;FLOWY[y*W+x]=0;continue}if(t!==RV&&!(t===BR))continue;let bd=1e9,dx=0,dy=0;for(const L of lines)for(let i=0;i<L.length-1;i++){const[ax,ay]=L[i],[bx_,by_]=L[i+1],vx=bx_-ax,vy=by_-ay,l2=vx*vx+vy*vy,u=clamp(((x+.5-ax)*vx+(y+.5-ay)*vy)/l2,0,1),d=Math.hypot(ax+vx*u-x-.5,ay+vy*u-y-.5);if(d<bd){bd=d;const l=Math.sqrt(l2);dx=vx/l;dy=vy/l}}FLOWX[y*W+x]=dx;FLOWY[y*W+x]=dy}}
 function drawFlow(x0,y0,x1,y1,ox,oy){
   ctx.lineCap='round';
