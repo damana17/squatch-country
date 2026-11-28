@@ -9,7 +9,8 @@ function free(x,y,r,ok){return ok(tAt(x-r,y-r*.5))&&ok(tAt(x+r,y-r*.5))&&ok(tAt(
 function tryMove(e,dx,dy,r,ok){if(!free(e.x,e.y,r,ok)){const nx=e.x+dx,ny=e.y+dy;if(ok(tAt(nx,ny))){e.x=nx;e.y=ny;return[false,false]}}let hx=false,hy=false;if(dx){if(free(e.x+dx,e.y,r,ok))e.x+=dx;else hx=true}if(dy){if(free(e.x,e.y+dy,r,ok))e.y+=dy;else hy=true}return[hx,hy]}
 function randTile(pred,tries=800){for(let i=0;i<tries;i++){const x=3+Math.floor(rnd()*(W-6)),y=3+Math.floor(rnd()*(H-6));if(pred(at(x,y),x,y))return{x:x+.5,y:y+.7}}return null}
 function farFromCamp(x,y){return dist(x,y,60,67)>15&&TOWNS.every(([a,b])=>dist(x,y,a,b)>16)&&y<172}
-function trophyStats(k){const m=rnd()<(k==='elk'?.55:.45);return k==='elk'?{buck:m,pts:m?4+Math.floor(rnd()*4):0,lb:Math.round(m?rr(620,950):rr(460,600))}:{buck:m,pts:m?1+Math.floor(rnd()*4):0,lb:Math.round(m?rr(120,215):rr(85,140))}}
+function trophyStats(k){return huntTrophy(k,trophyStats0(k))}
+function trophyStats0(k){const m=rnd()<(k==='elk'?.55:.45);return k==='elk'?{buck:m,pts:m?4+Math.floor(rnd()*4):0,lb:Math.round(m?rr(620,950):rr(460,600))}:{buck:m,pts:m?1+Math.floor(rnd()*4):0,lb:Math.round(m?rr(120,215):rr(85,140))}}
 function spawnAnimals(){
   animals=[];
   for(let i=0;i<10;i++){const t=randTile((t,x,y)=>(t===F||t===G)&&farFromCamp(x,y));if(t)animals.push({...trophyStats('deer'),k:'deer',x:t.x,y:t.y,vx:0,vy:0,fx:1,t:rnd()*3,flee:0,anim:0,sp:0,dead:false})}
@@ -17,7 +18,7 @@ function spawnAnimals(){
   for(let i=0;i<(act()!==1&&season()==='Fall'?6:4);i++){const t=randTile((t,x,y)=>t===G&&farFromCamp(x,y))||randTile((t,x,y)=>t===F&&farFromCamp(x,y));if(t)animals.push({...trophyStats('elk'),k:'elk',x:t.x,y:t.y,vx:0,vy:0,fx:1,t:rnd()*3,flee:0,anim:0,sp:0,dead:false})}
 }
 function spawnEvidence(){
-  evid=[];if(act()===1)return;const n=S.ev>=3?5:4;
+  evid=[];if(act()===1)return;const n=(S.ev>=3?5:4)+signExtra();
   for(let i=0;i<n;i++){const near=rnd()<.5;const t=randTile((t,x,y)=>(t===F||t===TL||t===MD||t===LV)&&farFromCamp(x,y)&&(!near||dist(x,y,ST()&&ST().f1980?150:124,ST()&&ST().f1980?80:86)<20));if(t)evid.push({x:t.x,y:t.y,k:pick(['print','hair','branch','scat']),ph:rnd()*3})}
 }
 

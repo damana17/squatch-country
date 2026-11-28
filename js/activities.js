@@ -24,12 +24,12 @@ function cast(){
   if(!spot)return toast('Face the water to cast.');
   if(!useEnergy(2))return;
   const bait=inv('Worms')>0;
-  fishing={phase:'wait',t:(bait?rr(1.5,5):rr(5,12))/(1+.06*(lv('Fishing')-1))*(act()!==1&&season()==='Winter'?1.4:1)*(wx()==='rain'||wx()==='storm'?.7:1),x:spot.x,y:spot.y,water:spot.t===RV?'river':spot.t===CR?'columbia':(spot.t===DP?'deep':'shore'),bait};
+  fishing={phase:'wait',t:(bait?rr(1.5,5):rr(5,12))/fishBiteMult()*(act()!==1&&season()==='Winter'?1.4:1)*(wx()==='rain'||wx()==='storm'?.7:1),x:spot.x,y:spot.y,water:spot.t===RV?'river':spot.t===CR?'columbia':(spot.t===DP?'deep':'shore'),bait};
   sfx.splash();
 }
 function hook(){
   const f=fishing;const wind=f.water==='river'&&pl.x>105&&pl.y>100;if(wind&&creekBad()&&rnd()<.4){endFish();sfx.miss();return toast('You reel in a dead trout, belly up and milky-eyed. Somethin\'s wrong upstream.')}
-  const SM={Spring:{Steelhead:2},Summer:{Kokanee:2,'Rainbow Trout':1.2},Fall:{'Chinook Salmon':2.5,Steelhead:1.3,'Brown Trout':1.5},Winter:{Steelhead:1.8,Kokanee:.5}}[act()===1?'Spring':season()]||{};const tbl=FISH[f.water].map(x=>[x[0],x[1]*(SM[x[0]]||1),x[2]]);let tot=0;for(const x of tbl)tot+=x[1];let r=rnd()*tot,ch=tbl[0];for(const x of tbl){r-=x[1];if(r<=0){ch=x;break}}
+  const SM={Spring:{Steelhead:2},Summer:{Kokanee:2,'Rainbow Trout':1.2},Fall:{'Chinook Salmon':2.5,Steelhead:1.3,'Brown Trout':1.5},Winter:{Steelhead:1.8,Kokanee:.5}}[act()===1?'Spring':season()]||{};const tbl=FISH[f.water].map(x=>[x[0],x[1]*(SM[x[0]]||1)*fishRareMult(x[2]),x[2]]);let tot=0;for(const x of tbl)tot+=x[1];let r=rnd()*tot,ch=tbl[0];for(const x of tbl){r-=x[1];if(r<=0){ch=x;break}}
   if(f.bait)give('Worms',-1);
   Object.assign(f,{phase:'reel',name:ch[0],diff:ch[2],fy:.5,ftar:rnd(),ft:0,zy:.3,zv:0,prog:.35,zs:(S.up.rod?.32:.24)+.012*(lv('Fishing')-1)});
 }
@@ -68,14 +68,14 @@ function paintFish(c,name){
 function caught(f){
   if(act()===1&&ST().step==='fish')setTimeout(()=>a1('cook'),50);
   endFish();sfx.catch();S.st.fish++;xp('Fishing',6+Math.round(f.diff*12));dayLog.fish++;award('fish1');if(S.st.fish>=10)award('fish10');
-  const sz=FSZ[f.name],k=Math.pow(rnd(),1.6),len=+(sz[0]+(sz[1]-sz[0])*k).toFixed(1),lb=Math.max(.2,len**3/sz[2]),wt=lb<1?`${Math.round(lb*16)} oz`:`${lb.toFixed(1)} lb`;
+  const sz=FSZ[f.name],k=fishSizeK(),len=+(sz[0]+(sz[1]-sz[0])*k).toFixed(1),lb=Math.max(.2,len**3/sz[2]),wt=lb<1?`${Math.round(lb*16)} oz`:`${lb.toFixed(1)} lb`;
   const rel=f.name==='Bull Trout'||f.name==='White Sturgeon',water=f.water==='columbia'?'Columbia River':f.water==='river'?(pl.x>105&&pl.y>100?'Wind River':'Lewis River'):f.water==='deep'?'Takhlakh Lake, deep water':'Takhlakh Lake, from shore',fight=Math.max(1,Math.round(f.fightT||1));
   const prev=(S.fishLog||[]).filter(x=>x.name===f.name).reduce((m,x)=>Math.max(m,x.len),0),pb=len>prev&&prev>0;
   (S.fishLog=S.fishLog||[]).push({name:f.name,len,wt,day:S.day,water,rel});qEvent('fish',{name:f.name,len});if(S.fishLog.length>200)S.fishLog.shift();
-  if(!rel){give(f.name);if(f.name==='Chinook Salmon')award('chinook')}
+  const prize=rel?{item:f.name,note:''}:fishPrize(f.name,k),dbl=!rel&&fishDouble();if(!rel){give(prize.item);if(dbl)give(f.name);if(f.name==='Chinook Salmon')award('chinook')}
   const big=k>.8?'That\'s a hog. Darlene\'s gonna want a picture.':k<.15?'Little fella. Still counts.':pick(['Nice fish.','Fryin\' size.','Dale\'s gonna say it was bigger when he caught it.']);
   const c=document.createElement('canvas');c.width=320;c.height=160;paintFish(c,f.name);
-  openModal(`<h2>${rel?(f.name==='White Sturgeon'?'White sturgeon! Released':'Bull trout! Released'):esc(f.name)+'!'}${pb?' <small class=price>New personal best</small>':''}</h2><img class=polaroid src="${c.toDataURL()}" alt="Painting of your ${esc(f.name)}"><dl class=stats><dt>Length</dt><dd>${len} in</dd><dt>Weight</dt><dd>${wt}</dd><dt>Fight</dt><dd>${fight} sec</dd><dt>Bait</dt><dd>${f.bait?'Worm':'Bare hook'}</dd><dt>Caught</dt><dd>Day ${S.day}, ${fmtTime(S.time)}</dd><dt>Where</dt><dd>${esc(water)}</dd><dt>Worth</dt><dd>${rel?'Protected, back in the river':'$'+ITEMS[f.name].sell+' at the store'}</dd></dl><p class=sub>${rel?(f.name==='White Sturgeon'?'A dinosaur with fins. Sturgeon go back in the river, so you ease him home.':'Bull trout are protected in the Lewis. You ease him back in and watch him swim off.'):esc(big)}</p><div class=btns><button class="btn hot" data-a=close>Keep fishin'</button></div>`);
+  openModal(`<h2>${rel?(f.name==='White Sturgeon'?'White sturgeon! Released':'Bull trout! Released'):esc(f.name)+'!'}${pb?' <small class=price>New personal best</small>':''}</h2><img class=polaroid src="${c.toDataURL()}" alt="Painting of your ${esc(f.name)}"><dl class=stats><dt>Length</dt><dd>${len} in</dd><dt>Weight</dt><dd>${wt}</dd><dt>Fight</dt><dd>${fight} sec</dd><dt>Bait</dt><dd>${f.bait?'Worm':'Bare hook'}</dd><dt>Caught</dt><dd>Day ${S.day}, ${fmtTime(S.time)}</dd><dt>Where</dt><dd>${esc(water)}</dd><dt>Worth</dt><dd>${rel?'Protected, back in the river':'$'+ITEMS[prize.item].sell+' at the store'+(prize.note?' · '+prize.note:'')+(dbl?' · Landed a second one too!':'')}</dd></dl><p class=sub>${rel?(f.name==='White Sturgeon'?'A dinosaur with fins. Sturgeon go back in the river, so you ease him home.':'Bull trout are protected in the Lewis. You ease him back in and watch him swim off.'):esc(big)}</p><div class=btns><button class="btn hot" data-a=close>Keep fishin'</button></div>`);
 }
 function drawFishUI(){
   const f=fishing,vw=cv.width,vh=cv.height,u=dpr;

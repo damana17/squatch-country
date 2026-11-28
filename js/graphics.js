@@ -161,6 +161,7 @@ function drawPlayer(sx,sy){
   fl=false;
 }
 function drawTruck(sx,sy,h,dirt){
+  if(sledOn())return drawSled(sx,sy,h);
   const dx=Math.cos(h),dy=Math.sin(h),side=Math.abs(dx)>=Math.abs(dy)*.8;
   const red='#a33a2e',dr='#83291f',prim='#9a988c',glass='#8fb6c8';
   if(side){bx=sx-16*p;by=sy-19*p;fl=dx<0;fw=32;
