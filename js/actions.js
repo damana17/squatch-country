@@ -45,14 +45,14 @@ function getAction(){
   for(const c_ of S.cams||[])cand(dist(pl.x,pl.y,c_.x,c_.y)-.3,'Take down this trail cam',()=>{S.cams.splice(S.cams.indexOf(c_),1);give('Trail Cam');sfx.pick();toast('Trail cam back in your pack.')});
   if(inv('Trail Cam')&&S.tool===0&&treeAhead())cand(1.5,'Strap a trail cam to this tree',placeCam);
   if(dogActive()&&S.tool===0)cand(1.65,`Tell ${S.dog.name} to sniff`,sniff);
-  if(S.cl&&S.cl.pkg&&dist(pl.x,pl.y,200.5,101.6)<2.2)cand(1,'Drop off Cletus\'s package',()=>{S.cl.pkg=0;give('Mystery Package',-1);S.money+=150;S.cl.heat+=15;sfx.pick();toast('A guy in a truck takes the box without a word. +$150.')});
+  if(S.cl&&S.cl.pkg&&dist(pl.x,pl.y,200.5,101.6)<2.2)cand(1,'Drop off Cletus\'s package',()=>{S.cl.pkg=0;give('Mystery Package',-1);S.money+=150;S.cl.heat+=15;addShady(3);sfx.pick();toast('A guy in a truck takes the box without a word. +$150.')});
   return best||toolAction();
 }
 function toolAction(){
   switch(TOOLS[S.tool]){
     case'Rod':return{label:'Cast',fn:cast};
     case'Rifle':return mode==='foot'?{label:'Raise the rifle',fn:()=>enterFP('aim')}:null;
-    case'Camera':return{label:'Look through the camera',fn:()=>enterFP('cam')};
+    case'Camera':{const lm=act()!==1&&nearLandmark();if(lm)return{label:`Frame a shot of ${LANDMARKS[lm].name}`,fn:()=>photoShoot(lm)};return{label:'Look through the camera',fn:()=>enterFP('cam')}}
     case'Eat':return{label:'Eat',fn:eat};
     case'Bait':return mode==='foot'?{label:'Set out donuts',fn:placeBait}:null;
     case'Axe':return mode==='foot'?(S.up.axe?{label:treeAhead()?'Chop':'Chop (face a tree)',fn:chop}:{label:'Axe (buy one at the Cougar Store)',fn:()=>toast('No axe yet. Darlene sells one for $25.')}):null;
@@ -90,7 +90,7 @@ function landSpot(){
   return null;
 }
 function ashore(l){S.canoe.x=pl.x;S.canoe.y=pl.y;mode='foot';pl.x=l.x;pl.y=l.y;hudCache=''}
-function pickBush(x,y){if(act()!==1&&season()==='Winter')return toast('Bushes are bare. Berries come back in summer.');if(!useEnergy(1))return;const n=ripe()?2+Math.floor(rnd()*3)+Math.floor((lv('Foraging')-1)/3):1;xp('Foraging',3*n);S.picked[x+','+y]=1;give('Huckleberries',n);S.st.berries+=n;sfx.pick();toast(`Picked ${n} huckleberries. Mmm, tart.`);if(S.st.berries>=20)award('berries')}
+function pickBush(x,y){if(act()!==1&&season()==='Winter')return toast('Bushes are bare. Berries come back in summer.');if(!useEnergy(1))return;const n=ripe()?2+Math.floor(rnd()*3)+Math.floor((lv('Foraging')-1)/3):1;xp('Foraging',3*n);addShady(.3);S.picked[x+','+y]=1;give('Huckleberries',n);S.st.berries+=n;sfx.pick();toast(`Picked ${n} huckleberries. Mmm, tart.`);if(S.st.berries>=20)award('berries')}
 function dress(a){if(!useEnergy(8))return;animals.splice(animals.indexOf(a),1);const ex=lv('Hunting')>=5?1:0;xp('Hunting',10);if(a.buck&&(a.k==='elk'||a.pts>=2)){give(a.k==='elk'?'Bull Elk Head':'Buck Head');setTimeout(()=>toast('You saved the head for a mount. Hang it in your cabin or sell it.'),1500)}if(a.k==='elk'){give('Elk Meat',4+ex);give('Elk Hide');toast(`${4+ex} packs of elk meat and a hide. Freezer\'s gonna be full.`);}else if(a.k==='bear'){give('Bear Meat',3+ex);give('Bear Hide');toast(`${3+ex} packs of bear meat and a bear hide. Smells like a wet couch.`)}else if(a.k==='cougar'){give('Cougar Pelt');toast('A cougar pelt. Carson pays best for hides.')}else{give('Venison',2+ex);give('Deer Hide');toast(`${2+ex} packs of venison and a hide. Good eatin\'.`)}dayLog.meat++;S.time+=20}
 function eat(){if(!Object.keys(S.inv).some(k=>ITEMS[k]&&ITEMS[k].en)&&inv('Beer'))return drinkBeer();const foods=Object.keys(S.inv).filter(k=>ITEMS[k]&&ITEMS[k].en).sort((a,b)=>ITEMS[b].en-ITEMS[a].en);if(!foods.length)return toast("Pack's empty. Darlene's got jerky.");if(S.energy>=99)return toast("You're stuffed.");const f=foods[0];give(f,-1);const en=Math.round(ITEMS[f].en*(1+.04*(lv('Cooking')-1)));S.energy=Math.min(100,S.energy+en);sfx.pick();toast(`Ate ${f}. +${en} energy`)}
 function placeBait(){if(!inv('Donuts'))return toast('No donuts. Darlene sells \'em, squatch-grade.');give('Donuts',-1);bait={x:pl.x+pl.dx*.6,y:pl.y+pl.dy*.6};toast(dark()>.3?'Box of donuts set out. Now hunker down and hush.':'Donuts are out. He only comes after dark.')}
@@ -119,7 +119,7 @@ function cave(){
 function vista(id){
   const names={adams:['Mt. Adams Viewpoint','Mount Adams, over 12,000 feet of snow and rock. Second-tallest in Washington. Big enough to make its own weather.'],helens:['Mt. St. Helens Viewpoint','Mount St. Helens blew her top May 18, 1980. Took 1,300 feet off the summit. Still steamin\' some days.'],falls:['Lower Lewis Falls','The Lewis River pours over a wide basalt shelf. Steelhead and Chinook run this water.']};
   const first=!S.st.views[id];S.st.views[id]=1;
-  openModal(`<h2>${names[id][0]}</h2><canvas class=vista id=vc width=320 height=150></canvas><p>${names[id][1]}</p>${first?'<p class=sub>Journal stamped.</p>':''}<div class=btns><button class="btn hot" data-a=close>Back to it</button></div>`);
+  openModal(`<h2>${names[id][0]}</h2><canvas class=vista id=vc width=320 height=150></canvas><p>${names[id][1]}</p>${first?'<p class=sub>Journal stamped.</p>':''}<div class=btns>${act()!==1?'<button class=btn data-a=shoot>Take a photo</button>':''}<button class="btn hot" data-a=close>Back to it</button></div>`,{shoot:()=>photoShoot(id)});
   paintVista($('#vc'),id);
   if(Object.keys(S.st.views).length>=3)award('views');
 }
