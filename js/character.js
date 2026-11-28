@@ -49,11 +49,22 @@ const TOWN_MULT={Cougar:{},Stevenson:{fish:1.3,meat:1.3,firewood:1.4,smoked:1.15
   'Home Valley':{firewood:1.45,fish:1.1,smoked:1.2,berries:1.1,xmas:1.1},
   Cook:{fish:.9,smoked:1.45,meat:1.1,firewood:1.15,hide:1.1},
   Underwood:{berries:1.3,meat:1.2,firewood:1.3,mushroom:1.25,xmas:1.3,fish:.95}};
-function sellPrice(n,town){const b=(ITEMS[n]&&ITEMS[n].sell)||0;const m=(TOWN_MULT[town]||{})[CAT(n)]||1;const fl=Math.max(.5,1-.04*(((S.sold||{})[town]||{})[n]||0));const tr=1+.03*(lv('Trade')-1);const f=festToday(),fest=f&&f.kind==='market'&&f.town===town?1.5:1;return Math.max(1,Math.round(b*m*fl*tr*fest*skillSellMult(n)))}
+// What things sell for, season by season (1 = normal). Out-of-season goods are scarce and pricey;
+// whatever everybody's bringing in that season is cheap.
+const SEASON_MULT={
+  Spring:{fish:.9,meat:1.15,berries:1.3,mushroom:1.2,smoked:1.05,hide:1.1},
+  Summer:{fish:1.1,berries:.85,firewood:.8,smoked:1.1,mushroom:1.1},
+  Fall:{meat:.85,hide:1.2,berries:.95,firewood:1.2,mushroom:.95},
+  Winter:{fish:1.25,meat:1.2,firewood:1.5,smoked:1.25,berries:1.4,mushroom:1.3}};
+// When each town is busiest: everything there sells for 15% more
+const TOWN_PEAK={Cougar:'Fall',Stevenson:'Summer',Carson:'Fall','Trout Lake':'Summer','Home Valley':'Summer',Cook:'Spring',Underwood:'Fall'};
+const PEAK_WHY={Cougar:'hunters in town',Stevenson:'summer tourists',Carson:'hunters and hot-springs crowds','Trout Lake':'huckleberry pickers and climbers','Home Valley':'the county park is full','Cook':'the steelhead crowd on Drano Lake','Underwood':'harvest crews in the orchards'};
+function seasonNote(town){const se=season(),m=SEASON_MULT[se],up=Object.keys(m).filter(k=>m[k]>1),dn=Object.keys(m).filter(k=>m[k]<1);return`${se}: ${up.length?up.join(', ')+' sell high':''}${up.length&&dn.length?'; ':''}${dn.length?dn.join(', ')+' sell low':''}.${TOWN_PEAK[town]===se?` Busy season in ${town} (${PEAK_WHY[town]}): everything here pays 15% more.`:''}`}
+function sellPrice(n,town){const b=(ITEMS[n]&&ITEMS[n].sell)||0;const m=(TOWN_MULT[town]||{})[CAT(n)]||1;const fl=Math.max(.5,1-.04*(((S.sold||{})[town]||{})[n]||0));const tr=1+.03*(lv('Trade')-1);const f=festToday(),fest=f&&f.kind==='market'&&f.town===town?1.5:1;const se=S&&act()!==1?((SEASON_MULT[season()]||{})[CAT(n)]||1)*(TOWN_PEAK[town]===season()?1.15:1):1;return Math.max(1,Math.round(b*m*fl*tr*fest*se*skillSellMult(n)))}
 function sellItem(n,town,count=1){let tot=0;for(let i=0;i<count&&inv(n);i++){const pr=sellPrice(n,town);give(n,-1);S.money+=pr;tot+=pr;S.sold=S.sold||{};const t=S.sold[town]=S.sold[town]||{};t[n]=(t[n]||0)+1}if(tot){addRep(town,Math.min(8,tot/25));xp('Trade',tot/10)}return tot}
 function marketMenu(town){
   const pn=$('#panel'),sc=$('#modal').hidden?0:pn.scrollTop;const items=Object.keys(S.inv).filter(k=>ITEMS[k]&&ITEMS[k].sell);
-  let h=`<h2>${esc(town)} market</h2><p class=sub>${esc(TOWN_BLURB[town])} Prices drop if you flood the market. They recover over a few days.</p>`;
+  let h=`<h2>${esc(town)} market</h2><p class=sub>${esc(TOWN_BLURB[town])} Prices drop if you flood the market. They recover over a few days.</p>${act()!==1?`<p class=sub><b>${esc(seasonNote(town))}</b></p>`:''}`;
   h+=items.length?items.map(k=>`<div class=row><div><b>${esc(k)}</b><small>Have ${inv(k)} · elsewhere ${TOWNN.filter(t=>t!==town).map(t=>`${t} $${sellPrice(k,t)}`).join(', ')}</small></div><div class=r><span class=price>$${sellPrice(k,town)}</span><button class=btn data-a=s1 data-v="${esc(k)}">Sell 1</button><button class=btn data-a=sa data-v="${esc(k)}">All</button></div></div>`).join(''):'<p class=sub>Nothin\' to sell.</p>';
   h+='<div class=btns><button class="btn hot" data-a=close>Done</button></div>';
   openModal(h,{s1:n=>{sellItem(n,town,1);sfx.pick();marketMenu(town)},sa:n=>{const t=sellItem(n,town,inv(n));sfx.pick();toast(`Sold for $${t}.`);marketMenu(town)}});pn.scrollTop=sc;
