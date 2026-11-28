@@ -93,6 +93,7 @@ Keep the right version (or combine both), delete the marker lines, then `git add
 | `js/npcs.js` | NPCs and side quests |
 | `js/world-extras.js` | Weather, mushrooms, sheds, Christmas tree, cabin decor, random side quests |
 | `js/render.js` | Main render |
+| `js/interiors.js` | Insides of the town storefronts (hardware, gas stations, Carson Store, Home Valley Store, museum, church, Forest Service, post office, hatcheries): room layouts, what you can do in each, and their shop stock |
 | `js/main.js` | Game loop and startup |
 
 ### Rules for the script files
