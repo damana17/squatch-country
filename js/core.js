@@ -137,6 +137,7 @@ let lastZone='',sqCheck=0,gasWarn=false,flash=0,dayLog={fish:0,meat:0,money0:0};
 function newState(){return{day:1,time:360,money:50,energy:100,gas:100,dirt:0,inv:{Worms:10,Ammo:5,Jerky:3},up:{},flags:{},st:{fish:0,deer:0,elk:0,mud:0,trail:0,paddle:0,berries:0,photos:0,views:{}},ev:0,picked:{},player:{x:60.5,y:69.5},truck:{x:62.5,y:71.5,dx:0,dy:1,h:Math.PI/2},canoe:{x:96.5,y:36.5},tool:1,chopped:[],caveDay:0,mudPaid:0,mode:'foot'}}
 const inv=n=>S.inv[n]||0;
 const give=(n,c=1)=>{S.inv[n]=inv(n)+c;if(S.inv[n]<=0)delete S.inv[n]};
-function save(){if(!started)return;S.player={x:pl.x,y:pl.y};S.mode=mode;try{localStorage.setItem('squatchCountry1',JSON.stringify(S))}catch(e){}}
-function loadSave(){try{const s=localStorage.getItem('squatchCountry1');return s?JSON.parse(s):null}catch(e){return null}}
+function saveKey(){return S&&S.dev?'squatchCountryDev':'squatchCountry1'}
+function save(){if(!started)return;S.player={x:pl.x,y:pl.y};S.mode=mode;try{localStorage.setItem(saveKey(),JSON.stringify(S))}catch(e){}}
+function loadSave(){try{const s=localStorage.getItem(saveKey());return s?JSON.parse(s):null}catch(e){return null}}
 

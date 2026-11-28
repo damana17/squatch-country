@@ -84,7 +84,7 @@ Today's "Fame" ending could fold into Oasis or Corrupt depending on `S.shady`.
   - Oasis: guided eco/scenic river tours
   - Sasquatch: you can't drive one, but you can raid or sink them
 
-## Developer mode
+## Developer mode (built: `js/dev.js`)
 For testing. Turn on from the title screen (hidden key combo or `?dev=1` in the URL).
 - Jump to **any act or endgame path** (Corrupt, Oasis, Sasquatch).
 - Money: **infinite** or a set amount.

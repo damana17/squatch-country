@@ -18,6 +18,9 @@ python3 -m http.server 8000
 ```
 Then open http://localhost:8000.
 
+## Developer mode
+For testing. Open the game with `?dev=1` on the URL (or press <kbd>`</kbd> on the title screen), then click **Developer**. Pick a start point (any act or ending), money (or infinite), skill levels, shady score, season, time and weather. In game, <kbd>`</kbd> or the menu's **Dev** tab changes them live. Dev games save to their own slot, so your real save is safe.
+
 ## Working on it
 Read [CONTRIBUTING.md](CONTRIBUTING.md) first. In short: branch, pull request, review, merge. Nobody pushes straight to `main`.
 

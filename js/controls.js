@@ -35,7 +35,7 @@ function toolBtn(){if(!started||paused)return;au();if(pov==='fp'&&fpKind!=='driv
 function actionDown(){au();if(inp.held)return;inp.held=true;if(paused||!started)return;if(fishing&&fishing.phase==='reel')return;const a=getAction();if(a)a.fn()}
 function actionUp(){inp.held=false}
 addEventListener('keydown',e=>{
-  if(e.target&&e.target.tagName==='INPUT'){if(e.code==='Enter')e.target.blur();return}
+  if(e.target&&/^(INPUT|SELECT)$/.test(e.target.tagName)){if(e.code==='Enter')e.target.blur();return}
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.code))e.preventDefault();
   if(e.code==='Escape'){if(modalH&&modalH._lock&&!$('#modal').hidden)return;if(!$('#modal').hidden&&started)closeModal();else if(started&&pov==='fp'&&fpKind!=='drive')exitFP();else if(started)openMenu('pack');return}
   if(!$('#modal').hidden||!started)return;
@@ -94,7 +94,7 @@ function fmtTime(m){let h=Math.floor(m/60)%24;const mm=String(Math.floor(m%60/10
 let hudCache='';
 function updHud(){
   const surf=mode==='truck'?(SURF[tAt(pl.x,pl.y)]||''):'';const s=[storyGoal(),FL?Math.round(FL.t):'',S.weather,S.day,fmtTime(S.time),S.money,Math.round(S.energy),mode,Math.round(S.gas),S.ev,lastZone,surf].join('|');if(s===hudCache)return;hudCache=s;
-  $('#hDay').textContent=act()===1?'Apr 1, 1969':FL?flashClock():`${season()} ${dom()} ${WXI[wx()]}`;$('#hGoal').textContent=storyGoal();$('#hGoal').hidden=!ST()&&!FL;$('#hTime').textContent=fmtTime(S.time);$('#hMoney').textContent='$'+S.money;$('#hEnT').textContent=mode==='truck'?`Gas ${Math.round(S.gas)}% · ${surf}`:`Energy ${Math.round(S.energy)}`;
+  $('#hDay').textContent=act()===1?'Apr 1, 1969':FL?flashClock():`${season()} ${dom()} ${WXI[wx()]}`;$('#hGoal').textContent=storyGoal();$('#hGoal').hidden=!ST()&&!FL;$('#hTime').textContent=fmtTime(S.time);$('#hMoney').textContent=S.dev&&S.dev.inf?'$∞':'$'+S.money;$('#hEnT').textContent=mode==='truck'?`Gas ${Math.round(S.gas)}% · ${surf}`:`Energy ${Math.round(S.energy)}`;
   $('#hEn').style.width=clamp(S.energy,0,100)+'%';$('#hEn').style.background=S.energy<25?'#e05030':'#8bc34a';
   $('#gasWrap').hidden=mode!=='truck';$('#hGas').style.width=clamp(S.gas,0,100)+'%';
   $('#hEv').textContent='Squatch sign: '+S.ev;$('#hZone').textContent=lastZone;updHotbar();miniTop=$('#hudR').getBoundingClientRect().bottom;

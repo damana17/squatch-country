@@ -17,7 +17,8 @@ function openShop(){
 /* ---------- menu ---------- */
 function openMenu(tab){
   if(tab==='crew')return crewMenu();
-  const tabs=[['pack','Pack'],['skills','Skills'],['journal','Journal'],['map','Map'],...(act()!==1&&(!ST()||act()>=2)?[['crew','Crew']]:[]),['help','Help']];
+  if(tab==='dev')return devPanel();
+  const tabs=[['pack','Pack'],['skills','Skills'],['journal','Journal'],['map','Map'],...(act()!==1&&(!ST()||act()>=2)?[['crew','Crew']]:[]),['help','Help'],...(S.dev?[['dev','Dev']]:[])];
   let h=`<div class=tabs>${tabs.map(t=>`<button class="btn${t[0]===tab?' on':''}" data-a=tab data-v=${t[0]}>${t[1]}</button>`).join('')}</div>`;
   if(tab==='pack'){
     const items=Object.keys(S.inv);
@@ -39,7 +40,7 @@ function openMenu(tab){
     h+=`<div class=btns><button class=btn data-a=mute>Sound: ${muted?'off':'on'}</button><button class=btn data-a=savenow>Save now</button><button class=btn data-a=newg>Start over</button></div>`;
   }
   h+='<div class=btns><button class="btn hot" data-a=close>Back to the woods</button></div>';
-  openModal(h,{ward:()=>creator('wardrobe'),tab:t=>openMenu(t),mute:()=>{muted=!muted;openMenu('help')},savenow:()=>{save();toast('Saved.');closeModal()},newg:()=>say('Start over?','This wipes your save.',[['Wipe it','wipe'],['Nope','close']],{wipe:()=>{try{localStorage.removeItem('squatchCountry1')}catch(e){}closeModal();startGame(null,ST()?'story':undefined)}})});
+  openModal(h,{ward:()=>creator('wardrobe'),tab:t=>openMenu(t),mute:()=>{muted=!muted;openMenu('help')},savenow:()=>{save();toast('Saved.');closeModal()},newg:()=>say('Start over?','This wipes your save.',[['Wipe it','wipe'],['Nope','close']],{wipe:()=>{try{localStorage.removeItem(saveKey())}catch(e){}if(S.dev)return devPanel();closeModal();startGame(null,ST()?'story':undefined)}})});
   if(tab==='map')drawMinimap($('#mm'));
 }
 const MMC={[CR]:'#2f6c8e',[G]:'#6f9a3c',[F]:'#3f5a2a',[TR]:'#1d452a',[LK]:'#3d7d99',[DP]:'#2b5e7c',[RV]:'#4a8fae',[MD]:'#6b4a2b',[RD]:'#c9bc9c',[TL]:'#b08050',[RK]:'#5a5a62',[LV]:'#3b3637',[SH]:'#a49879',[BR]:'#8a5a2e',[BD]:'#7a5232',[BU]:'#5b4a9c',[DK]:'#9a6a3a',[CV]:'#000'};
