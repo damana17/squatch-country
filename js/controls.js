@@ -108,9 +108,11 @@ function updHint(){const a=(!paused&&started)?getAction():null;const l=a&&a.labe
 // act on pointerdown, so cancelling the touch's default here costs nothing and stops the zoom.
 for(const id of['touch','hotbar'])$('#'+id).addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 addEventListener('dblclick',e=>e.preventDefault());
-addEventListener('gesturestart',e=>{if(!e.target.closest||!e.target.closest('#panel'))e.preventDefault()});
-// If the page still ends up zoomed in, snap it back to normal.
+// Pinch-zoom stays allowed outside the game view, so a zoomed-in page can always be pinched back out.
+// If the page is zoomed in, try to snap it back on load, on return to the tab and after any zoom change.
 {const vp=document.querySelector('meta[name=viewport]'),base=vp.content;let busy=0;
-  const unzoom=()=>{if(busy||!window.visualViewport||visualViewport.scale<=1.02)return;busy=1;vp.content=base.replace('maximum-scale=1','maximum-scale=1.01');setTimeout(()=>{vp.content=base;busy=0},60)};
-  if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(unzoom,250));
-  addEventListener('orientationchange',unzoom);}
+  const zoomed=()=>window.visualViewport&&visualViewport.scale>1.02;
+  const unzoom=()=>{if(busy||!zoomed())return;busy=1;vp.content='width=device-width,initial-scale=1.0001,maximum-scale=1.0001';setTimeout(()=>{vp.content=base;busy=0},80)};
+  if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(unzoom,300));
+  for(const ev of['load','pageshow','orientationchange'])addEventListener(ev,()=>setTimeout(unzoom,100));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(unzoom,100)});}
