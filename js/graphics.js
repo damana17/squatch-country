@@ -25,7 +25,7 @@ function paintPaths(gc,lay,tx0,ty0,S_){
   gc.globalAlpha=1;
 }
 const FLOWX=new Float32Array(W*H),FLOWY=new Float32Array(W*H);
-function buildFlow(){const lines=[[[150,76],[130,75],[116,71],[102,70],[90,66],[78,63],[66,58],[56,55],[46,51],[36,47],[24,48],[12,45],[0,47]],[[182,70],[172,74],[162,78],[150,76]],WIND_RIVER,ROCK_CREEK];
+function buildFlow(){const lines=[LITTLE_WHITE_SALMON,[[150,76],[130,75],[116,71],[102,70],[90,66],[78,63],[66,58],[56,55],[46,51],[36,47],[24,48],[12,45],[0,47]],[[182,70],[172,74],[162,78],[150,76]],WIND_RIVER,ROCK_CREEK];
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=map[y*W+x];if(t===CR){FLOWX[y*W+x]=-1;FLOWY[y*W+x]=0;continue}if(t!==RV&&!(t===BR))continue;let bd=1e9,dx=0,dy=0;for(const L of lines)for(let i=0;i<L.length-1;i++){const[ax,ay]=L[i],[bx_,by_]=L[i+1],vx=bx_-ax,vy=by_-ay,l2=vx*vx+vy*vy,u=clamp(((x+.5-ax)*vx+(y+.5-ay)*vy)/l2,0,1),d=Math.hypot(ax+vx*u-x-.5,ay+vy*u-y-.5);if(d<bd){bd=d;const l=Math.sqrt(l2);dx=vx/l;dy=vy/l}}FLOWX[y*W+x]=dx;FLOWY[y*W+x]=dy}}
 function drawFlow(x0,y0,x1,y1,ox,oy){
   ctx.lineCap='round';
@@ -42,7 +42,7 @@ const GA={[PZ]:.95,[RL]:.9,[F]:.6,[G]:.65,[SH]:.75,[LV]:.8,[MD]:.85,[TL]:.32,[RD
 const GF={[PZ]:.7,[RL]:.6,[F]:.55,[G]:.55,[SH]:.55,[LV]:.55,[MD]:.55,[RK]:.5,[CR]:.65,[LK]:.62,[DP]:.6,[RV]:.62,[BR]:.62,[DK]:.62,[RD]:.3,[TL]:.0};
 const LAYERS=[F,G,SH,LV,MD,LK,DP,RV,CR,BR,DK,TL,RD,RK,PZ,RL];
 const h3=(x,y,k)=>hash(x*7+k*131+3,y*13-k*71+5);
-const gT=t=>t===TR?F:t===BU||t===BD?G:t===CV?LV:t;
+const gT=t=>t===TR?F:t===BU||t===BD||t===OR?G:t===CV?LV:t;
 const rgbaS=(h,a)=>{const c=rgb(h);return`rgba(${c[0]},${c[1]},${c[2]},${a})`};
 function paintGround(c,tx0,ty0,tw,th,S_){
   const gc=c.getContext('2d');gc.globalAlpha=1;gc.fillStyle='#4f5d36';gc.fillRect(0,0,c.width,c.height);
@@ -69,6 +69,7 @@ function paintGround(c,tx0,ty0,tw,th,S_){
     else if(t===RL){const hz=at(x-1,y)===RL||at(x+1,y)===RL||at(x-1,y)===BR||at(x+1,y)===BR;for(let k=0;k<3;k++){const u=.17+k*.33;hz?st('#4a3320',u,.18,u,.82,.09,.9):st('#4a3320',.18,u,.82,u,.09,.9)}for(const v of[.33,.67])hz?st('#b8bcc0',-.02,v,1.02,v,.045,.95):st('#b8bcc0',v,-.02,v,1.02,.045,.95)}
     else if(t===BR||t===DK){for(let k=0;k<4;k++){const v=.12+k*.25;st('#5e3e22',.05,v,.95,v,.03,.45)}}
     if(raw===CV){gc.globalAlpha=1;gc.fillStyle='#0d0b0b';gc.beginPath();gc.ellipse(ox+.5*S_,oy+.6*S_,.42*S_,.36*S_,0,0,6.283);gc.fill()}
+    if(raw===OR){gc.globalAlpha=.26;gc.fillStyle='#1c2a40';gc.beginPath();gc.ellipse(ox+.55*S_,oy+.86*S_,.46*S_,.15*S_,0,0,6.283);gc.fill();gc.globalAlpha=1;gc.fillStyle='#5a3a22';gc.fillRect(ox+.46*S_,oy+.55*S_,.1*S_,.32*S_);for(let k=0;k<7;k++){gc.fillStyle=['#4f7e3c','#5f9046','#6a9a4a'][k%3];gc.beginPath();gc.arc(ox+(.28+hh(k)*.44)*S_,oy+(.22+hh(k+6)*.34)*S_,(.17+hh(k+12)*.08)*S_,0,6.283);gc.fill()}for(let k=0;k<4;k++){gc.fillStyle=hh(40)<.5?'#c8402a':'#d8c040';gc.beginPath();gc.arc(ox+(.3+hh(k+20)*.4)*S_,oy+(.25+hh(k+24)*.35)*S_,.045*S_,0,6.283);gc.fill()}}
     if(raw===BU){gc.globalAlpha=.24;gc.fillStyle='#1c2a40';gc.beginPath();gc.ellipse(ox+.55*S_,oy+.82*S_,.42*S_,.14*S_,0,0,6.283);gc.fill();for(let k=0;k<6;k++){gc.globalAlpha=.85;gc.fillStyle=['#3f6a32','#4f7e3c','#5f9046'][k%3];gc.beginPath();gc.arc(ox+(.25+hh(k)*.5)*S_,oy+(.3+hh(k+6)*.4)*S_,(.16+hh(k+12)*.08)*S_,0,6.283);gc.fill()}}
     gc.globalAlpha=.07;gc.fillStyle='#1a140c';for(let k=0;k<3;k++)gc.fillRect(ox+hh(50+k)*S_,oy+hh(60+k)*S_,Math.max(1,S_*.04),Math.max(1,S_*.04));
   }

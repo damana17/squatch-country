@@ -2,13 +2,13 @@
 const $=s=>document.querySelector(s);
 const cv=$('#c'),ctx=cv.getContext('2d');
 const dk=document.createElement('canvas'),dctx=dk.getContext('2d');
-const W=230,H=190;
-const G=0,F=1,TR=2,LK=3,DP=4,RV=5,MD=6,RD=7,TL=8,RK=9,LV=10,SH=11,BR=12,BD=13,BU=14,DK=15,CV=16,CR=17,PZ=18,RL=19,NTILE=20;
+const W=250,H=190;
+const G=0,F=1,TR=2,LK=3,DP=4,RV=5,MD=6,RD=7,TL=8,RK=9,LV=10,SH=11,BR=12,BD=13,BU=14,DK=15,CV=16,CR=17,PZ=18,RL=19,OR=20,NTILE=21;
 const map=new Uint8Array(W*H);
 const at=(x,y)=>(x<0||y<0||x>=W||y>=H)?TR:map[y*W+x];
 const set=(x,y,t)=>{if(x>=0&&y>=0&&x<W&&y<H)map[y*W+x]=t};
 const tAt=(x,y)=>at(Math.floor(x),Math.floor(y));
-const FB=new Set([TR,LK,DP,RV,RK,BD,BU,CR]);
+const FB=new Set([TR,LK,DP,RV,RK,BD,BU,CR,OR]);
 const footOK=t=>!FB.has(t);
 const TK=new Set([G,F,TL,RD,MD,BR,SH,LV,CV,DK,BU,PZ,RL]);
 const truckOK=t=>TK.has(t);
@@ -32,23 +32,26 @@ const inTown=(id,x,y)=>[TOWN_AT[id].x0+x,TOWN_AT[id].y0+y];
 // River center lines, shared by the map generator and the water-flow animation
 const WIND_RIVER=[[128,108],[127,118],[129,127],[131.5,133],[131.5,166],[131.5,178]];
 const ROCK_CREEK=[[35,128],[35,142],[35,176]];
+const LITTLE_WHITE_SALMON=[[193,126],[197,150],[197,174]];
 const BLDGS=[
   {x:75,y:94,w:6,h:4,name:'LAVA ROCK TAVERN',kind:'bar',scene:'bar_cougar',wall:'#5a4a3a',roof:'#2e2a26',sign:'#7a2a1e'},
   {x:63,y:89,w:5,h:3,name:'COUGAR MOTEL',kind:'lodge',town:'Cougar',price:20,wall:'#b8a078',roof:'#3a5a3a',sign:'#2a4a2a'},
   {x:199,y:99,w:5,h:3,name:'MT. ADAMS LODGE',kind:'lodge',town:'Trout Lake',price:30,wall:'#8a6a4a',roof:'#2e3a2e',sign:'#3a2a1a'},
   {x:192,y:96,w:6,h:4,name:'HUCKLEBERRY CAFE',kind:'diner',scene:'cafe',wall:'#e0d6c0',roof:'#5b4a9c',sign:'#5b4a9c'},
   // Beaver Campground: the camp host's booth sells a campsite for the night
-  {x:117,y:115,w:3,h:2,name:'CAMP HOST',kind:'lodge',camp:1,town:'Carson',price:12,style:'log',wall:'#7a5030',roof:'#3a2a1a',sign:'#5a4632'},
+  {x:117,y:115,w:3,h:2,name:'CAMP HOST',kind:'lodge',camp:1,town:'Carson',price:12,style:'log',campName:'Beaver Campground',
+    campLines:['Big leaf maples, the Wind River right there, and the hatchery just up the road.','Fires in the rings only. Don\'t feed the bears. Or anything bigger.','Had a fella last week swear something walked through camp on two legs. He left early.'],wall:'#7a5030',roof:'#3a2a1a',sign:'#5a4632'},
   ...[[57,93],[80,164],[102,164],[86,165],[124,152],[137,145],[186,107],[206,97],[76,88]].map(([x,y],i)=>({x,y,w:3,h:2,kind:'house',wall:['#c9b28a','#a8b8c0','#d8c8b0','#b89a7a'][i%4],roof:['#6a3a2a','#3a4a5a','#5a5a5a'][i%3]}))
     .filter(b=>b.y<140),// the old Stevenson and Carson houses were replaced by the town maps
-  ...TOWN_MAPS.flatMap(t=>t.buildings.map(b=>({...b,x:t.x0+b.x,y:t.y0+b.y,town:t.name,style:t.style,
+  ...TOWN_MAPS.flatMap(t=>t.buildings.map(b=>({...b,x:t.x0+b.x,y:t.y0+b.y,town:t.name,style:b.style||t.style,
     wall:b.wall||['#c9b28a','#a8b8c0','#d8c8b0','#b89a7a'][(b.x+b.y)%4],roof:b.roof||['#6a3a2a','#3a4a5a','#5a5a5a'][(b.x+b.y)%3],sign:b.sign||'#3a2a1a'})))
 ];
 const TOWNS=[[68,98],[60,160],[116,150],[197,102]];
 // Turns a town's text rows into map tiles (see the legend in js/town-maps.js)
-function stampTown(t){
-  const TCH={'.':G,',':G,'T':TR,'Y':TR,'=':RD,':':RD,'p':RD,'-':TL,'s':SH,'o':G,'_':PZ,'x':RL,'B':BR,'d':DK,'r':RK,'^':RK,'h':LK,'u':BU,'W':CR};
-  t.rows.forEach((row,ry)=>{for(let rx=0;rx<row.length;rx++){const c=row[rx],x=t.x0+rx,y=t.y0+ry;let tt=TCH[c];
+function stampTown(t,earlier=[]){
+  const inside=(o,x,y)=>x>=o.x0&&y>=o.y0&&x<o.x0+o.rows[0].length&&y<o.y0+o.rows.length;
+  const TCH={'g':OR,'.':G,',':G,'T':TR,'Y':TR,'=':RD,':':RD,'p':RD,'-':TL,'s':SH,'o':G,'_':PZ,'x':RL,'B':BR,'d':DK,'r':RK,'^':RK,'h':LK,'u':BU,'W':CR};
+  t.rows.forEach((row,ry)=>{for(let rx=0;rx<row.length;rx++){const c=row[rx],x=t.x0+rx,y=t.y0+ry;if(earlier.some(o=>inside(o,x,y)))continue;let tt=TCH[c];
     if(c==='~'){if(t.seaRow!==undefined&&ry>=t.seaRow)tt=CR;else{let run=0;for(let i=rx;i<row.length&&row[i]==='~';i++)run++;for(let i=rx-1;i>=0&&row[i]==='~';i--)run++;tt=run>=4?LK:RV}}
     set(x,y,tt===undefined?G:tt)}});
 }
@@ -76,13 +79,14 @@ function gen(){
   trail([[90,44],[104,49],[113,52]]);
   line([[150,76],[162,78],[172,74],[182,70]],3,(x,y)=>{if(at(x,y)===TR)set(x,y,F)});line([[150,76],[162,78],[172,74],[182,70]],1.4,(x,y)=>set(x,y,RV));
   line(WIND_RIVER,2.6,(x,y)=>{if(at(x,y)===TR)set(x,y,F)});line(WIND_RIVER,1.2,(x,y)=>set(x,y,RV));
+  line(LITTLE_WHITE_SALMON,2.4,(x,y)=>{if(at(x,y)===TR)set(x,y,F)});line(LITTLE_WHITE_SALMON,.8,(x,y)=>set(x,y,RV));
   line(ROCK_CREEK.slice(0,2),1.8,(x,y)=>{if(at(x,y)===TR)set(x,y,F)});line(ROCK_CREEK.slice(0,2),.7,(x,y)=>set(x,y,RV));
   for(let x=0;x<W;x++){const e=175+vnoise(x/9,7)*3;for(let y=Math.floor(e)-2;y<H;y++){if(y>=e)set(x,y,CR);else if(y>=e-1.6&&at(x,y)!==RV)set(x,y,SH)}}
   clear(68,98,11.5);
   disc(198,100,24,(x,y,d)=>{if(d<1&&notW(x,y)&&fbm(x/12+9,y/12)>.4)set(x,y,G)});clear(197,102,11);
   for(let y=82;y<95;y++)for(let x=200;x<222;x++){const d=Math.hypot((x+.5-210)/5.5,(y+.5-88)/3.2);if(d<1)set(x,y,d<.5?DP:LK);else if(d<1.3)set(x,y,SH)}
-  road([[3,171],[40,170],[80,169],[92,170],[110,169],[118,170],[150,170],[190,171],[227,171]]);
-  for(const t of TOWN_MAPS)stampTown(t);
+  road([[3,171],[40,170],[80,169],[92,170],[110,169],[118,170],[150,170],[190,171],[227,171],[247,171]]);
+  TOWN_MAPS.forEach((t,i)=>stampTown(t,TOWN_MAPS.slice(0,i)));
   // Highway south from Cougar: one branch into Stevenson's main street, one into Carson,
   // then the Wind River Highway on north from Carson to Beaver Campground
   road([[70,106],[72,118],[85,130],[100,131],[113,131.5]]);
@@ -90,7 +94,7 @@ function gen(){
   road([[113,166.5],[113,171]]);
   road([[113,131.5],[115,125],[118,121]]);
   disc(120,119,7,(x,y,d)=>{if(d<1&&notW(x,y)&&at(x,y)!==RD)set(x,y,d>.8&&hash(x*5,y*3)<.5?TR:G)});
-  road([[121,87],[140,92],[160,96],[180,100],[198,104]]);road([[186,104],[210,104]]);road([[198,104],[200,125],[205,150],[210,171]]);
+  road([[121,87],[140,92],[160,96],[180,100],[198,104]]);road([[186,104],[210,104]]);road([[198,104],[200,125],[205,150],[214.5,158.6]]);road([[186.5,159.6],[188,150],[196,141],[202.2,136]]);
   road([[71,99],[80,99]]);
   trail([[140,147.5],[140.5,139],[137,131],[134.5,126.5],[132,116],[131,112]]);clear(134,125,3);clear(131.5,111.5,2.4);clear(192.5,98.5,1.6);
   for(const b of BLDGS)for(let x=b.x;x<b.x+b.w;x++)for(let y=b.y;y<b.y+b.h;y++)set(x,y,BD);
@@ -115,6 +119,10 @@ const OBJ=[
   {t:'sign',x:inTown('stevenson',58.5,29.6)[0],y:inTown('stevenson',58.5,29.6)[1],lab:'Read sign',text:'STEVENSON\nSkamania County seat, on the Columbia River. Gorge Grocery, the Riverside Diner and the sheriff on Highway 14. Museum and the Lodge up the hill.'},
   {t:'sign',x:inTown('carson',22.5,32.6)[0],y:inTown('carson',22.5,32.6)[1],lab:'Read sign',text:'CARSON\nWind River Saloon, gas and the Carson Store. Hot springs across the Wind River bridge.\nWind River Highway north to Beaver Campground.'},
   {t:'sign',x:115.5,y:121.6,lab:'Read sign',text:'BEAVER CAMPGROUND\nGifford Pinchot National Forest. Wind River.\nCampsites $12 a night at the camp host. Quiet hours at ten. Fires in the rings only.'},
+  ...[['homevalley',38.5,14.6,'HOME VALLEY\nWhere the Wind River meets the Columbia. Store, cafe and bait, a motel, and the county park campground down by the river.'],
+      ['cook',2.5,11.6,'COOK\nAt the mouth of the Little White Salmon. Drano Lake next door, fish hatchery up the river.\nGravel road north toward Trout Lake.'],
+      ['underwood',1.5,15.6,'UNDERWOOD\nOrchards up on the bluff, windsurfers down on the river.\nRoad up the bluff and north to Trout Lake.']]
+    .map(([id,lx,ly,text])=>{const[x,y]=inTown(id,lx,ly);return{t:'sign',x,y,lab:'Read sign',text}}),
   {t:'firering',x:121.5,y:120.4},{t:'firering',x:123.6,y:117.2},{t:'firering',x:123.4,y:121.8},
   {t:'sign',x:185.5,y:102.6,lab:'Read sign',text:'TROUT LAKE\nGateway to Mt. Adams. Huckleberry Cafe on the left. Lake out back.'},
   {t:'sign',x:72.5,y:90.6,lab:'Read sign',text:'COUGAR\nCougar Store, Lava Rock Tavern. Highway south to Carson and Stevenson.'},
