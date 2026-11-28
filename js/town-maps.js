@@ -11,6 +11,7 @@
      x  railroad      B  bridge        d  dock         h  hot spring pool
      r  boulder       ^  cliff         u  huckleberry bush
      o  building floor (the building list below decides what stands there)
+     g  orchard tree
      l b * t f        lamp, bench, flowers, shrub, fence: drawn as grass for now
 
    Buildings use the town's own tile coordinates (0,0 is the top-left of the
@@ -22,7 +23,11 @@
    People and signs that belong to a town are set up in js/core.js (OBJ)
    and js/npcs.js (NPCDEF, AMB).
 
-   Stevenson and Carson are adapted from the Skamania County town maps in the
+   Towns listed earlier win where two towns' rectangles overlap (Home Valley
+   tucks under Carson's corner at the Wind River mouth).
+   Camp hosts are lodges with camp:1, plus campName and campLines.
+
+   All five towns are adapted from the Skamania County town maps in the
    earlier "Sasquatch Country" prototype.
 */
 const TOWN_MAPS=[
@@ -137,6 +142,120 @@ const TOWN_MAPS=[
       {x:3,y:26,w:4,h:3,kind:'house'},
       {x:9,y:26,w:4,h:3,kind:'house'},
       {x:14,y:26,w:4,h:3,kind:'house'}
+    ]
+  },
+  {
+    id:'homevalley',name:'Home Valley',x0:126,y0:157,style:'west',seaRow:22,
+    rows:[
+      'TTT.~~~.TT.T.T.T..T..T..TT.T....T.T..TTT',
+      '.T.T~~~........T.....T..TT..T.TTT..T.T.T',
+      '..T.~~~TTT.TT.T..TTT.....TT.TT.TTTT.T..T',
+      '.T.T~~~T..TT.TTTT.TT.T..TT.TTT.TTT.T.TT.',
+      '.TTT~~~.TT...TTT.TTTTT.TT...T..T...TTTTT',
+      '.T.T~~~...T.TT.TT..TT.T.TTT.T....T..TTTT',
+      '...T~~~T..T.........T...T.....pppppppp..',
+      '..T.~~~.....Toooooo.TooooooT..pppppppp.T',
+      '...T~~~......oooooo.Toooooo...pppppppp..',
+      '....~~~......oooooo..oooooo...pppppppp..',
+      '....~~~......oooooo..oooooo...pppppppp..',
+      '....~~~....T...........T.T........T.....',
+      '====BBB=================================',
+      '====BBB=================================',
+      '....~~~.................................',
+      '....~~~.................................',
+      'xxxxBBBxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+      '....~~~.....l.......,,ooooo,,.l..ooo....',
+      '....~~~.......b...b.,,ooooo,,.b..ooo....',
+      '....~~~dd...........,,,,,,,,,...........',
+      '....~~~dd...sssssssssssssssssssssss.....',
+      '....~~~dd...sssssssssssssssssssssss.....',
+      '~~~~~~~dd~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
+      '~~~~~~~dd~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
+      'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW',
+      'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW',
+      'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW',
+      'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW'
+    ],
+    buildings:[
+      {x:13,y:7,w:6,h:4,name:'HOME VALLEY STORE',kind:'shop',blurb:'Store, cafe and bait shop in one room. The pie case is empty and the bait fridge is full.',wall:'#b89a6a',roof:'#4a3a2a',sign:'#3a2a1a'},
+      {x:21,y:7,w:6,h:4,name:'MOTEL',kind:'lodge',price:40,wall:'#d8cfb8',roof:'#5a7a5a',sign:'#3f5a3f'},
+      {x:22,y:17,w:5,h:2,name:'PICNIC SHELTER',kind:'shop',blurb:'Picnic tables, a horseshoe pit and a sign: NO FISH CLEANING AT TABLES. Somebody cleaned fish at the tables.'},
+      {x:33,y:17,w:3,h:2,name:'CAMP HOST',kind:'lodge',camp:1,price:15,style:'log',campName:'Home Valley Park',
+        campLines:['County campground, right where the Wind River meets the Columbia.','Quiet hours at ten. The trains don\'t care about quiet hours.','Folks fish the mouth of the Wind at dawn. You didn\'t hear it from me.'],
+        wall:'#7a5030',roof:'#3a2a1a',sign:'#5a4632'}
+    ]
+  },
+  {
+    id:'cook',name:'Cook',x0:172,y0:160,style:'log',seaRow:19,
+    rows:[
+      'TTTT.TT.TTTTTT:TTTTTTTTT~~T.TT.T.T',
+      'TTT.T..TTTTTTT:T.T..TTT.~~.T.T.TT.',
+      '.TT....TT.T.TT:.TTT.T...~~TooooooT',
+      'TT.oooo.oooo.T:...TTT.TT~~TooooooT',
+      'TTToooo.ooooTT:TT..T.T..~~TooooooT',
+      'TT.oooo.ooooT.:....TTTTT~~.ooooooT',
+      'TTT.T..T...TTT:.T...T.TT~~.....TTT',
+      'TTT.T.T.......:T.TT.T...~~..T.T.TT',
+      'TT............:.........~~........',
+      '========================BB========',
+      '========================BB========',
+      '........................~~......TT',
+      '........................~~.......T',
+      'xxxxxxxxxxxxxxxxxxxxxxxxBBxxxxxxxx',
+      '....................~~~~~~~~~~~~~~',
+      '...oooo..oooo......dd~~~~~~~~~~~~~',
+      '...oooo..oooo......dd~~~~~~~~~~~~~',
+      '...oooo..oooo......dd~~~~~~~~~~~~~',
+      'TT..................~~~~~~~~~~~~~~',
+      '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
+      '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
+      'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW',
+      'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW',
+      'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW'
+    ],
+    buildings:[
+      {x:27,y:2,w:6,h:4,name:'FISH HATCHERY',kind:'hatchery',blurb:"Little White Salmon National Fish Hatchery. Concrete raceways full of young Chinook, and a heron pretending it isn't interested.",wall:'#a8b0a0',roof:'#3f5a3f',sign:'#3f5a3f'},
+      {x:3,y:3,w:4,h:3,kind:'house'},
+      {x:8,y:3,w:4,h:3,kind:'house'},
+      {x:3,y:15,w:4,h:3,kind:'house'},
+      {x:9,y:15,w:4,h:3,kind:'house'}
+    ]
+  },
+  {
+    id:'underwood',name:'Underwood',x0:208,y0:159,style:'river',seaRow:19,
+    rows:[
+      '......:....................oooo.....',
+      '..g.g.:.g.g.g.g.g.g.g.g.g..oooo.....',
+      '......:....................oooo.....',
+      '..g.g.:.g.g.g.g.g.g.g.g.g...........',
+      '......:.............................',
+      '^^^^^^::^^^^^^^^^^^^^^^^^^^^^^^^^^^^',
+      '^^^^^^::^^^^^^^^^^^^^^^^^^^^^^^^^^^^',
+      '......:.......Y.............YY......',
+      '..Y...:..Y..........................',
+      '....Y.:..Y..........Y...........YY.Y',
+      '====================================',
+      '====================================',
+      '..oooo....oooo......oooooo..........',
+      '..oooo....oooo......oooooo..........',
+      '..oooo....oooo......oooooo..........',
+      '....................................',
+      'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+      '........................ssssssssssss',
+      '........................ssssssssssss',
+      '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
+      '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
+      'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW',
+      'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW',
+      'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW',
+      'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW',
+      'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW'
+    ],
+    buildings:[
+      {x:20,y:12,w:6,h:3,name:'SPRING CREEK HATCHERY',kind:'hatchery',blurb:'Spring Creek National Fish Hatchery, right on the river. Tule fall Chinook by the millions, and every gull in the Gorge knows it.',wall:'#c8c4b8',roof:'#2f5a6a',sign:'#2f5a6a'},
+      {x:27,y:0,w:4,h:3,kind:'house',wall:'#e0d8c0',roof:'#6a3a2a'},
+      {x:10,y:12,w:4,h:3,kind:'house',wall:'#a8b8c0',roof:'#3a4a5a'},
+      {x:2,y:12,w:4,h:3,kind:'house',wall:'#c9b28a',roof:'#5a5a5a'}
     ]
   }
 ];
