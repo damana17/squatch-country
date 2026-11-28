@@ -116,3 +116,10 @@ addEventListener('dblclick',e=>e.preventDefault());
   if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(unzoom,300));
   for(const ev of['load','pageshow','orientationchange'])addEventListener(ev,()=>setTimeout(unzoom,100));
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(unzoom,100)});}
+// iPhones ignore the viewport zoom lock. Two thumbs at once (joystick + action button) reads as a pinch,
+// and fast taps as a double-tap, so block both while you're playing. On the title screen and in menus
+// pinch still works, so a zoomed page can always be pinched back out.
+{const playing=()=>started&&$('#modal').hidden;let lastEnd=0;
+  document.addEventListener('touchmove',e=>{if(e.touches.length>1&&playing()&&e.cancelable)e.preventDefault()},{passive:false});
+  for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>{if(playing())e.preventDefault()},{passive:false});
+  document.addEventListener('touchend',e=>{const now=Date.now(),onGame=e.target.closest&&e.target.closest('#c,#touch,#hotbar');if(onGame&&now-lastEnd<400&&playing()&&e.cancelable)e.preventDefault();lastEnd=onGame?now:0},{passive:false});}
