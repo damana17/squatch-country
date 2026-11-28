@@ -93,6 +93,7 @@ Keep the right version (or combine both), delete the marker lines, then `git add
 | `js/npcs.js` | NPCs and side quests |
 | `js/world-extras.js` | Weather, mushrooms, sheds, Christmas tree, cabin decor, random side quests |
 | `js/skill-perks.js` | Perks for every skill level 2-10, workbench crafts, recipes, wrench jobs, snowmobile |
+| `js/business.js` | Entrepreneur skill, owned businesses (tavern, general store, lodge) and their add-ons, cabin add-ons |
 | `js/shady.js` | Shady score (drugs, Rusty's lab, poaching, foraging) |
 | `js/photography.js` | Photography skill, painted landmark photos, Pioneer photo assignments, album |
 | `js/photo-spots.js` | More photo spots (Columbia Gorge, Beaver, Wind Mountain, Drano Lake, Mt. Hood from Underwood, Ape Cave, Panther Creek Falls, Falls Creek Falls): their viewpoints, paintings and photo jobs. Add new spots here |

@@ -32,7 +32,7 @@ for(const[n,v]of Object.entries({'Campfire Fish':10,'Venison Steak':18,'Elk Stea
 /* ---------- sell prices ---------- */
 function skillSellMult(n){const it=ITEMS[n]||{};let m=1;
   if(it.dish)m*=1+.05*(L_('Cooking')-1)+(L_('Cooking')>=6?.25:0);
-  if(it.craft)m*=1+.04*(L_('Woodcraft')-1);
+  if(it.craft)m*=(1+.04*(L_('Woodcraft')-1))*(cabinHas('shop')?1.15:1);
   if(/(Head|Hide|Pelt)$/.test(n)&&L_('Hunting')>=9)m*=2;
   return m}
 
@@ -58,7 +58,7 @@ function huntRecord(a){if(L_('Hunting')<10||!a.buck)return;if(a.pts>=(a.k==='elk
 function trackChains(){const l=L_('Tracking');return 3+(l>=3?1:0)+(l>=8?1:0)}
 function trackTrophy(a){if(L_('Tracking')<7||a.trophied)return;a.trophied=1;if(a.k==='deer'||a.k==='elk'){if(!a.buck){a.buck=true;a.pts=a.k==='elk'?5:2}a.pts=Math.min(a.k==='elk'?8:6,a.pts+1)}a.lb=Math.round(a.lb*1.15)}
 function signReach(){return L_('Tracking')>=5?1.35:.85}
-function signExtra(){return L_('Tracking')>=9?1:0}
+function signExtra(){return(L_('Tracking')>=9?1:0)+(cabinHas('tower')?1:0)}
 function signGain(){if(L_('Tracking')>=10&&rnd()<.25){setTimeout(()=>toast('Real fresh sign. That one counts double.'),900);return 2}return 1}
 function trackCam(){return L_('Tracking')>=10?.1:0}
 
@@ -83,7 +83,7 @@ function workbench(){
   if(!S.up.sled)h+=`<div class=row><div><b>Rebuild an old snowmobile</b><small>$400 in parts. In winter you ride it instead of the truck: fast over snow, through the woods and on the trails.${m<7?` Needs Mechanics 7 (you\'re ${m}).`:''}</small></div><div class=r><button class=btn data-a=sled ${m>=7&&S.money>=400?'':'disabled'}>Build it</button></div></div>`;
   else h+=`<div class=row><div><b>Snowmobile</b><small>${S.sledOff?'Parked. You\'ll drive the truck this winter.':'Ready. In winter you ride it instead of the truck.'}</small></div><div class=r><button class=btn data-a=sledt>${S.sledOff?'Ride it in winter':'Park it'}</button></div></div>`;
   h+='<div class=btns><button class="btn hot" data-a=close>Done</button></div>';
-  openModal(h,{craft:n=>{const c=CRAFTS.find(x=>x[0]===n);if(!c||l<c[1]||inv('Firewood')<c[2])return;if(!useEnergy(6))return;give('Firewood',-c[2]);give(n);xp('Woodcraft',8+c[2]*2);S.time+=30+c[2]*5;sfx.goal();toast(`You made a ${n}. Darlene and the town markets buy 'em.`);workbench()},
+  openModal(h,{craft:n=>{const c=CRAFTS.find(x=>x[0]===n);if(!c||l<c[1]||inv('Firewood')<c[2])return;if(!useEnergy(6))return;give('Firewood',-c[2]);give(n);xp('Woodcraft',8+c[2]*2);S.time+=(30+c[2]*5)*(cabinHas('shop')?.5:1);sfx.goal();toast(`You made a ${n}. Darlene and the town markets buy 'em.`);workbench()},
     sled:()=>{if(m<7||S.money<400)return;S.money-=400;S.up.sled=1;xp('Mechanics',40);sfx.goal();toast('She runs! Smokes like a tire fire, but she runs. You\'ll ride it come winter.');workbench()},
     sledt:()=>{S.sledOff=!S.sledOff;hudCache='';workbench()}});
 }
@@ -107,7 +107,7 @@ function cookFestBonus(){return L_('Cooking')>=9?30:0}
 /* ---------- mechanics ---------- */
 const sledOn=()=>!!(S&&S.up&&S.up.sled&&!S.sledOff&&act()!==1&&season()==='Winter');
 function truckMax(max,mud,road){const l=L_('Mechanics');if(sledOn())max=Math.max(max,road?11:9.5);if(mud&&l>=4)max*=1.2;if(l>=9)max*=1.1;return max}
-function gasMult(){return(L_('Mechanics')>=8?.85:1)*(sledOn()?.7:1)}
+function gasMult(){return(L_('Mechanics')>=8?.85:1)*(sledOn()?.7:1)*(cabinHas('garage')?.9:1)}
 function gasPriceMult(){return L_('Mechanics')>=5?.8:1}
 function mudPay(){return L_('Mechanics')>=6?20:10}
 function wrenchPay(){const l=L_('Mechanics');return(15+10*l)*(l>=10?2:1)}
