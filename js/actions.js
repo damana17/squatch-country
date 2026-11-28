@@ -120,6 +120,6 @@ function vista(id){
   const first=!S.st.views[id];S.st.views[id]=1;
   openModal(`<h2>${names[id][0]}</h2><canvas class=vista id=vc width=320 height=150></canvas><p>${names[id][1]}</p>${first?'<p class=sub>Journal stamped.</p>':''}<div class=btns>${act()!==1?'<button class=btn data-a=shoot>Take a photo</button>':''}<button class="btn hot" data-a=close>Back to it</button></div>`,{shoot:()=>photoShoot(id)});
   paintVista($('#vc'),id);
-  if(Object.keys(S.st.views).length>=3)award('views');
+  if(['adams','helens','falls'].every(k=>S.st.views[k]))award('views');
 }
 
