@@ -2,12 +2,24 @@
 
 A Sasquatch-hunting, fishing, camping and mudding game set in Washington's Gifford Pinchot National Forest.
 
-Everything is in one file: `index.html` (HTML, CSS and JavaScript, no build step, no dependencies).
+**Play it:** https://damana17.github.io/squatch-country/
+
+Plain HTML, CSS and JavaScript. No build step and no dependencies.
+
+## Project layout
+- `index.html`: the page and the list of scripts
+- `style.css`: styling
+- `js/`: the game code, split by feature (see [CONTRIBUTING.md](CONTRIBUTING.md) for what's in each file)
 
 ## Play locally
-Open `index.html` in any modern browser.
+Open `index.html` in any modern browser. If your browser blocks the scripts when the file is opened directly, run a local server from this folder instead:
+```bash
+python3 -m http.server 8000
+```
+Then open http://localhost:8000.
 
-## Host on GitHub Pages
-1. Put `index.html` in the root of the repo and push.
-2. In the repo, go to Settings > Pages, pick the `main` branch and the `/ (root)` folder, and save.
-3. The game will be live at `https://<your-username>.github.io/<repo-name>/`.
+## Working on it
+Read [CONTRIBUTING.md](CONTRIBUTING.md) first. In short: branch, pull request, review, merge. Nobody pushes straight to `main`.
+
+## Hosting
+GitHub Pages serves the `main` branch from the repo root. Anything merged into `main` goes live within a minute or two.
