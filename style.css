@@ -96,7 +96,7 @@ dl.stats{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;marg
 @media (max-width:640px){#xBtn{top:6px;right:6px;width:34px;height:34px;font-size:21px}#panel{padding-top:20px}}
 
 /* Header cards keep the same shape everywhere: fixed width, one line per item, long text trails off with an ellipsis */
-#hudL{width:clamp(160px,44vw,220px);box-sizing:border-box;grid-template-columns:minmax(0,1fr) auto;align-items:baseline}
+#hudL{width:clamp(160px,44vw,250px);box-sizing:border-box;grid-template-columns:minmax(0,1fr) auto;align-items:baseline}
 #hudL>b,#hudL>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #hTime,#hEnT{text-align:right}
 #hudR{width:clamp(118px,32vw,230px);box-sizing:border-box}

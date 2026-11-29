@@ -3,6 +3,7 @@
 function objOv(o){
   const s=ST();
   if(o.t==='dale'&&s)return null;
+  if(o.t==='garden'&&act()===1)return null;
   if(s&&s.act===1){
     if(o.t==='tent')return s.step==='tent'?{...o,lab:'Pitch the tent',fn:()=>{s.tentUp=true;sfx.thud();a1('sticks')}}:{...o,fn:()=>say('Bud','Sleep? We came out here to hunt Bigfoot!')};
     if(o.t==='fire'){if(!s.fireLit)return s.step==='fire'?{...o,lab:'Light the campfire',fn:()=>{s.fireLit=true;sfx.pick();a1('fish')}}:{...o,lab:'Fire pit (needs wood)',fn:()=>toast(s.tentUp?'Gather 3 armloads of firewood first.':'Pitch the tent first.')}}
