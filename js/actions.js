@@ -44,6 +44,7 @@ function getAction(){
   if(rivalOn()&&S.rival&&S.rival.away<=0)cand(dist(pl.x,pl.y,S.rival.x,S.rival.y)-.2,'Talk to SquatchBro',rivalMenu);
   for(const c_ of S.cams||[])cand(dist(pl.x,pl.y,c_.x,c_.y)-.3,'Take down this trail cam',()=>{S.cams.splice(S.cams.indexOf(c_),1);give('Trail Cam');sfx.pick();toast('Trail cam back in your pack.')});
   if(inv('Trail Cam')&&S.tool===0&&treeAhead())cand(1.5,'Strap a trail cam to this tree',placeCam);
+  goldCands(cand);
   if(dogActive()&&S.tool===0)cand(1.65,`Tell ${S.dog.name} to sniff`,sniff);
   if(S.cl&&S.cl.pkg&&dist(pl.x,pl.y,200.5,101.6)<2.2)cand(1,'Drop off Cletus\'s package',()=>{S.cl.pkg=0;give('Mystery Package',-1);S.money+=150;S.cl.heat+=15;addShady(3);sfx.pick();toast('A guy in a truck takes the box without a word. +$150.')});
   return best||toolAction();
