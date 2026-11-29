@@ -28,7 +28,7 @@ function fixSavedSpots(){
 }
 function startGame(saved,smode){
   S=saved||newState();
-  if(!S.chopped)S.chopped=[];gen();applyChopped();buildFlow();buildProps();chopT=null;buildMM();chunks.clear();groundPx=null;if(S.truck.h===undefined)S.truck.h=Math.atan2(S.truck.dy||0,S.truck.dx||1);exitFP();tv=0;
+  if(!S.chopped)S.chopped=[];gen();applyChopped();applyCamp();buildFlow();buildProps();chopT=null;buildMM();chunks.clear();groundPx=null;if(S.truck.h===undefined)S.truck.h=Math.atan2(S.truck.dy||0,S.truck.dx||1);exitFP();tv=0;
   if(!S.st.views)S.st.views={};
   mode=S.mode==='canoe'||S.mode==='truck'?S.mode:'foot';
   pl.x=S.player.x;pl.y=S.player.y;
