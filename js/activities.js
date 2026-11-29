@@ -31,8 +31,10 @@ function hook(){
   const f=fishing;const wind=f.water==='river'&&pl.x>105&&pl.y>100;if(wind&&creekBad()&&rnd()<.4){endFish();sfx.miss();return toast('You reel in a dead trout, belly up and milky-eyed. Somethin\'s wrong upstream.')}
   const SM={Spring:{Steelhead:2},Summer:{Kokanee:2,'Rainbow Trout':1.2},Fall:{'Chinook Salmon':2.5,Steelhead:1.3,'Brown Trout':1.5},Winter:{Steelhead:1.8,Kokanee:.5}}[act()===1?'Spring':season()]||{};const tbl=FISH[f.water].map(x=>[x[0],x[1]*(SM[x[0]]||1)*fishRareMult(x[2])*rodRare(x[2])*baitRare(f.bait,x[2]),x[2]]);let tot=0;for(const x of tbl)tot+=x[1];let r=rnd()*tot,ch=tbl[0];for(const x of tbl){r-=x[1];if(r<=0){ch=x;break}}
   if(f.bait)give(f.bait,-1);
-  Object.assign(f,{phase:'reel',name:ch[0],diff:ch[2],fy:.5,ftar:rnd(),ft:0,zy:.3,zv:0,prog:.35,zs:(rodZone())+.012*(lv('Fishing')-1)});
+  Object.assign(f,{phase:'reel',name:ch[0],diff:ch[2]*FISH_EASE,fy:.5,ftar:rnd(),ft:0,zy:.3,zv:0,prog:.35,zs:(rodZone())+.012*(lv('Fishing')-1)});
 }
+// Base fishing difficulty: 0.9 = every fish fights 10% less (moves slower, drains the line slower when you lose it)
+const FISH_EASE=.9;
 function endFish(){fishing=null}
 function updFish(dt){
   const f=fishing;if(!f)return;
@@ -67,7 +69,7 @@ function paintFish(c,name){
 }
 function caught(f){
   if(act()===1&&ST().step==='fish')setTimeout(()=>a1('cook'),50);
-  endFish();sfx.catch();S.st.fish++;xp('Fishing',6+Math.round(f.diff*12));dayLog.fish++;award('fish1');if(S.st.fish>=10)award('fish10');
+  endFish();sfx.catch();S.st.fish++;xp('Fishing',6+Math.round(f.diff/FISH_EASE*12));dayLog.fish++;award('fish1');if(S.st.fish>=10)award('fish10');
   const sz=FSZ[f.name],k=fishSizeK(),len=+(sz[0]+(sz[1]-sz[0])*k).toFixed(1),lb=Math.max(.2,len**3/sz[2]),wt=lb<1?`${Math.round(lb*16)} oz`:`${lb.toFixed(1)} lb`;
   const rel=f.name==='Bull Trout'||f.name==='White Sturgeon',water=f.water==='columbia'?'Columbia River':f.water==='river'?(pl.x>105&&pl.y>100?'Wind River':'Lewis River'):f.water==='deep'?'Takhlakh Lake, deep water':'Takhlakh Lake, from shore',fight=Math.max(1,Math.round(f.fightT||1));
   const prev=(S.fishLog||[]).filter(x=>x.name===f.name).reduce((m,x)=>Math.max(m,x.len),0),pb=len>prev&&prev>0;
