@@ -56,7 +56,7 @@ function aisle(c){
 }
 function eatOut(n,price,en){if(S.money<price)return toast("Can't cover that one, hon.");S.money-=price;addRep(TOWN_OF[S.scene],2);S.energy=Math.min(100,S.energy+en);S.time+=25;sfx.pick();toast(`${n}. ${pick(['Hits the spot.','Now that\'s good eatin\'.','You might need a nap.','Worth every penny.'])} +${en} energy`)}
 function dinerMenu(){const sc=sc_(),w=sc.npc[0];
-  let h=`<h2>${esc(sc.name)}</h2><p class=sub>${esc(w.name)}: "${esc(pick(w.lines))}"</p><p><b>You've got $${S.money}</b> · Energy ${Math.round(S.energy)}</p>`;
+  let h=`<h2>${esc(sc.name)}</h2><p class="sub quote">${esc(w.name)}: "${esc(keepPick('diner:'+w.name,w.lines))}"</p><p><b>You've got $${S.money}</b> · Energy ${Math.round(S.energy)}</p>`;
   for(const[n,pr,en]of sc.menu)h+=`<div class=row><div><b>${esc(n)}</b><small>+${en} energy, eat it here</small></div><div class=r><span class=price>$${pr}</span><button class=btn data-a=eat data-v="${esc(n)}" ${S.money<pr?'disabled':''}>Order</button></div></div>`;
   for(const[n,pr]of sc.togo||[])h+=`<div class=row><div><b>${esc(n)} to go</b><small>Whole pie for the road, +${ITEMS[n].en} energy</small></div><div class=r><span class=price>$${pr}</span><button class=btn data-a=togo data-v="${esc(n)}" ${S.money<pr?'disabled':''}>Box it</button></div></div>`;
   h+=clueRow(TOWN_OF[S.scene]);
@@ -65,7 +65,7 @@ function dinerMenu(){const sc=sc_(),w=sc.npc[0];
 }
 function barMenu(){const sc=sc_(),b=sc.npc.find(n=>n.bartender);
   const opts=[['draft','Draft beer',4,'Drink it here'],['shot','Shot of whiskey',5,'Burns goin\' down'],['six','Six-pack to go',9,'For the campfire'],['round','Buy the bar a round',20,'Loosens lips. Locals talk Squatch.'],['ask','Ask about Bigfoot',0,'Free, and worth every penny']];
-  let h=`<h2>${esc(sc.name)}</h2><p class=sub>${esc(b.name)}: "${esc(pick(b.lines))}"</p><p><b>You've got $${S.money}</b>${buzz>=2?' · You\'re feelin\' it':''}</p>`;
+  let h=`<h2>${esc(sc.name)}</h2><p class="sub quote">${esc(b.name)}: "${esc(keepPick('bar:'+b.name,b.lines))}"</p><p><b>You've got $${S.money}</b>${buzz>=2?' · You\'re feelin\' it':''}</p>`;
   for(const[k,n,pr,d]of opts)h+=`<div class=row><div><b>${n}</b><small>${d}</small></div><div class=r>${pr?`<span class=price>$${pr}</span>`:''}<button class=btn data-a=${k} ${S.money<pr?'disabled':''}>${pr?'Order':'Ask'}</button></div></div>`;
   h+=`<div class=row><div><b>Work a shift</b><small>3 hours behind the bar. Hospitality ${lv('Hospitality')}</small></div><div class=r><button class=btn data-a=shift>Work</button></div></div><div class=row><div><b>Darts</b><small>$3, nine darts, beat the house to win $8</small></div><div class=r><button class=btn data-a=darts ${S.money<3?'disabled':''}>Play</button></div></div><div class=row><div><b>Arm wrestle</b><small>$10 bet, pays $25</small></div><div class=r><button class=btn data-a=arm ${S.money<10?'disabled':''}>Go</button></div></div>`;
   if(S.scene==='bar_cougar')h+=clueRow('Cougar')+bizRow('tavern');
