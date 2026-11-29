@@ -174,6 +174,7 @@ function winterTick(dt){
   if(on!==lastSnow){lastSnow=on;if(on){FB.delete(LK);FB.delete(DP)}else{FB.add(LK);FB.add(DP)}chunks.clear();syncWinter(true)}
   syncWinter();
   if(!on||paused)return;
+  winterNightWarn();
   // footprints and snowshoe tracks behind you in the snow
   if(mode==='foot'&&pl.moving&&tAt(pl.x,pl.y)!==RD){const lp=snowPrints[snowPrints.length-1];if(!lp||dist(lp.x,lp.y,pl.x,pl.y)>.45){snowPrints.push({x:pl.x,y:pl.y+.1,a:Math.atan2(pl.dy,pl.dx),s:inv('Snowshoes')&&deepSnow(pl.x,pl.y)});if(snowPrints.length>80)snowPrints.shift()}}
   if(mode==='foot'&&pl.moving&&deepSnow(pl.x,pl.y)&&!inv('Snowshoes')&&!inv('Skis'))S.energy=Math.max(0,S.energy-dt*(WS()>=4?.25:.5));
