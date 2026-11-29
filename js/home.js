@@ -92,9 +92,43 @@ function paintRoom(c,room){const g=c.getContext('2d'),W_=c.width,H_=c.height,R=S
   if(R.corner)drawHomeItem(g,R.corner,L.corner[0],L.corner[1],room);
   pc=opc;p=op;
   const n=placedIn(R).length;g.font="12px 'Pixelify Sans',sans-serif";g.textAlign='left';g.lineWidth=3;g.strokeStyle='#2e1c0d';g.strokeText(n?`${L.name}: ${n} thing${n>1?'s':''} up`:`${L.name}: bare`,8,H_-6);g.fillStyle='#f3dc8f';g.fillText(n?`${L.name}: ${n} thing${n>1?'s':''} up`:`${L.name}: bare`,8,H_-6)}
+// A bearskin seen from above, laid flat on the floor: head and snout at one end, four splayed legs with claws.
+// The finished Bear Rug gets a scalloped red felt border; a raw Bear Hide is just the skin.
+function drawBearRug(g,x,y,felt){
+  const fur='#2a2018',hi='#3e3026',dk='#14100c',SY=.5;
+  // the skin, flattened for the floor: a broad body, four thick legs with round paws splayed to the corners, a stub tail
+  const legs=[[22,-1,40,-46],[22,1,40,46],[-24,-1,-44,-44],[-24,1,-44,44]];
+  // body, tail and neck as filled shapes; legs as thick rounded limbs ending in round paws
+  const skin=(grow,col)=>{g.fillStyle=col;g.strokeStyle=col;g.beginPath();g.ellipse(0,0,44+grow,30+grow,0,0,6.283);g.moveTo(-40,0);g.arc(-46,0,7+grow,0,6.283);g.moveTo(56+grow,0);g.ellipse(44,0,12+grow,13+grow,0,0,6.283);g.fill();
+    g.lineCap='round';g.lineWidth=20+grow*2;for(const[lx,s,px,py]of legs){g.beginPath();g.moveTo(lx,s*16);g.lineTo(px,py);g.stroke();g.beginPath();g.arc(px,py,11+grow,0,6.283);g.fill()}};
+  g.save();g.translate(x-8,y);g.scale(1,SY);
+  g.save();g.translate(4,8);skin(felt?6:0,'rgba(0,0,0,.28)');g.restore();
+  if(felt){skin(7,'#b8402e');skin(4,'#8a2a24')}
+  skin(0,fur);
+  // fur: lighter saddle down the back, tufts, dark claw-side paws
+  g.fillStyle=hi;g.beginPath();g.ellipse(-2,0,32,16,0,0,6.283);g.fill();
+  g.strokeStyle=dk;g.lineWidth=1.6;for(let i=0;i<40;i++){const a=i*2.4,r=8+(i*7)%30,px=Math.cos(a)*r*1.2,py=Math.sin(a)*r*.8;g.beginPath();g.moveTo(px,py);g.lineTo(px+4,py+3);g.stroke()}
+  g.strokeStyle='#e8e0d0';g.lineWidth=2;g.lineCap='round';
+  for(const[,s,px,py]of legs){const out=Math.sign(px);for(let c=-1;c<=1;c++){g.beginPath();g.moveTo(px+c*5,py+s*7);g.lineTo(px+c*5+out*2,py+s*14);g.stroke()}}
+  g.restore();
+  // the head, mounted with a snarl: broad and round, ears, glass eyes, tan muzzle, open mouth with fangs
+  const hx=x+44,hy=y;
+  g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(hx+4,hy+5,19,13,0,0,6.283);g.fill();
+  g.fillStyle=fur;g.beginPath();g.arc(hx-6,hy-11,6,0,6.283);g.arc(hx-6,hy+11,6,0,6.283);g.fill();
+  g.fillStyle='#5a4636';g.beginPath();g.arc(hx-6,hy-11,3,0,6.283);g.arc(hx-6,hy+11,3,0,6.283);g.fill();
+  g.fillStyle=fur;g.beginPath();g.ellipse(hx,hy,17,14,0,0,6.283);g.fill();
+  g.fillStyle=hi;g.beginPath();g.ellipse(hx-3,hy,9,8,0,0,6.283);g.fill();
+  g.fillStyle='#9a7650';g.beginPath();g.ellipse(hx+15,hy,10,8,0,0,6.283);g.fill();
+  g.fillStyle='#111';g.beginPath();g.ellipse(hx+23,hy,3.6,4.2,0,0,6.283);g.fill();
+  g.fillStyle='#6a1a18';g.beginPath();g.ellipse(hx+17,hy+6,6,2.8,0,0,6.283);g.fill();
+  g.fillStyle='#f4ecd8';g.beginPath();g.moveTo(hx+13,hy+4.5);g.lineTo(hx+14.5,hy+8.5);g.lineTo(hx+16,hy+4.5);g.moveTo(hx+18,hy+4.5);g.lineTo(hx+19.5,hy+8.5);g.lineTo(hx+21,hy+4.5);g.fill();
+  g.fillStyle='#e8d8a0';g.beginPath();g.arc(hx+6,hy-5,2.4,0,6.283);g.arc(hx+6,hy+5,2.4,0,6.283);g.fill();
+  g.fillStyle='#111';g.beginPath();g.arc(hx+6.6,hy-5,1.2,0,6.283);g.arc(hx+6.6,hy+5,1.2,0,6.283);g.fill();
+}
 function drawRug(g,k,x,y){
   if(k==='Braided Rug'){for(let i=0;i<5;i++){g.fillStyle=['#a83a3a','#d8b060','#3a6a9a','#6a8a3a','#a83a3a'][i];g.beginPath();g.ellipse(x,y,60-i*11,16-i*3,0,0,6.3);g.fill()}return}
-  const col=k==='Bear Hide'||k==='Bear Rug'?'#2a2220':'#a87c4c';g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(x,y,62,16,0,0,6.3);g.fill();g.fillStyle=col;g.beginPath();g.moveTo(x-58,y-4);g.quadraticCurveTo(x-50,y-16,x-30,y-12);g.lineTo(x-20,y-22);g.lineTo(x+20,y-22);g.lineTo(x+30,y-12);g.quadraticCurveTo(x+50,y-16,x+58,y-4);g.quadraticCurveTo(x+50,y+8,x+30,y+4);g.lineTo(x+20,y+14);g.lineTo(x-20,y+14);g.lineTo(x-30,y+4);g.quadraticCurveTo(x-50,y+8,x-58,y-4);g.fill();
+  if(k==='Bear Hide'||k==='Bear Rug')return drawBearRug(g,x,y,k==='Bear Rug');
+  const col='#a87c4c';g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(x,y,62,16,0,0,6.3);g.fill();g.fillStyle=col;g.beginPath();g.moveTo(x-58,y-4);g.quadraticCurveTo(x-50,y-16,x-30,y-12);g.lineTo(x-20,y-22);g.lineTo(x+20,y-22);g.lineTo(x+30,y-12);g.quadraticCurveTo(x+50,y-16,x+58,y-4);g.quadraticCurveTo(x+50,y+8,x+30,y+4);g.lineTo(x+20,y+14);g.lineTo(x-20,y+14);g.lineTo(x-30,y+4);g.quadraticCurveTo(x-50,y+8,x-58,y-4);g.fill();
   if(k==='Bear Hide'||k==='Bear Rug'){g.beginPath();g.ellipse(x+64,y-4,10,8,0,0,6.3);g.fill();g.fillStyle='#a07850';g.beginPath();g.ellipse(x+72,y-4,4,3,0,0,6.3);g.fill();if(k==='Bear Rug'){g.strokeStyle='#8a2a24';g.lineWidth=3;g.beginPath();g.ellipse(x,y-4,60,17,0,0,6.3);g.stroke()}}}
 function drawHomeItem(g,k,x,y,room){
   if(String(k).startsWith('frame:')){const i=+k.slice(6),im=frameImg(i,()=>{if(!$('#modal').hidden&&$('#cabv'))paintRoom($('#cabv'),room)});g.fillStyle='#3a2412';g.fillRect(x-17,y-13,34,27);g.fillStyle='#e8dcc0';g.fillRect(x-14,y-10,28,21);if(im)g.drawImage(im,x-12,y-8,24,17);return}
