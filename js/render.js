@@ -50,7 +50,7 @@ function render(){
   if(a>.01){
     dctx.globalCompositeOperation='source-over';dctx.clearRect(0,0,vw,vh);dctx.fillStyle=`rgba(8,12,35,${a})`;dctx.fillRect(0,0,vw,vh);dctx.globalCompositeOperation='destination-out';
     const light=(x,y,r)=>{const sx=x*ts+ox,sy=y*ts+oy,R=r*ts;if(sx<-R||sy<-R||sx>vw+R||sy>vh+R)return;const g=dctx.createRadialGradient(sx,sy,0,sx,sy,R);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.55,'rgba(0,0,0,.85)');g.addColorStop(1,'rgba(0,0,0,0)');dctx.fillStyle=g;dctx.fillRect(sx-R,sy-R,R*2,R*2)};
-    light(pl.x,pl.y-.6,mode==='truck'?3:(S.up.lantern?6.5:3.4));
+    light(pl.x,pl.y-.6,mode==='truck'?3:lightR(0));
     if(mode==='truck'){light(pl.x+S.truck.dx*4,pl.y+S.truck.dy*4-.3,4.5);light(pl.x+S.truck.dx*7,pl.y+S.truck.dy*7-.3,3.5)}
     light(61,66,(2.6+fireLv()*.5)+Math.sin(T*9)*.25);light(64.5,101,4.5);light(72.8,100,2.2);for(const b of BLDGS)light(b.x+b.w/2,b.y+b.h+.3,b.kind==='house'?2.6:4.2);
     ctx.drawImage(dk,0,0);

@@ -32,7 +32,7 @@ function devForm(){
 const DEV_QTY={Worms:50,Ammo:50,Firewood:200,Donuts:20,'Gas Can':5,'Trail Cam':5};
 function devAllItems(){
   for(const n of Object.keys(ITEMS))if(n!=='Mystery Package')S.inv[n]=Math.max(S.inv[n]||0,DEV_QTY[n]||10);
-  S.up=S.up||{};for(const g of GEAR)S.up[g.id]=1;S.up.sled=1;
+  S.up=S.up||{};for(const g of GEAR)S.up[g.id]=1;S.up.sled=1;S.gear={};for(const[id,G]of Object.entries(GEAR_TIERS))S.gear[id]=G.tiers.length-1;
   S.closet={outfits:Object.keys(OUTFITS),hats:Object.keys(HATS)};
   buildHotbar();updHotbar();
 }
@@ -82,7 +82,7 @@ function devPanel(){
   h+=`<h3>Money</h3><label class=lab><input type=checkbox id=dvInf ${cur.inf?'checked':''} style="display:inline;width:auto"> Infinite money</label><label class=lab>Amount<input id=dvMoney type=number min=0 value="${cur.money>=1e6&&cur.inf?5000:cur.money}"></label>`;
   h+=`<h3>Skills</h3><div class=btns>${[1,5,10].map(n=>`<button class=btn data-a=allsk data-v=${n}>All to ${n}</button>`).join('')}</div>`;
   h+='<div class=dvGrid>'+SKILLS.map(k=>`<label class=lab>${k}<input id="dvS_${k}" type=number min=1 max=10 value="${skl(k)}"></label>`).join('')+'</div>';
-  h+=`<h3>Items</h3><label class=lab><input type=checkbox id=dvItems style="display:inline;width:auto"> Start with every item, all gear, the snowmobile and every outfit and hat</label>`;
+  h+=`<h3>Items</h3><label class=lab><input type=checkbox id=dvItems style="display:inline;width:auto"> Start with every item, all gear at its best tier, the snowmobile and every outfit and hat</label>`;
   h+=`<h3>Businesses</h3><label class=lab><input type=checkbox id=dvOwn style="display:inline;width:auto"> Own every business, add-on and cabin add-on</label>`;
   h+=`<h3>World</h3><label class=lab>Shady score (0 good, 100 crooked)<input id=dvShady type=number min=0 max=100 value="${cur.shady}"></label>`;
   h+=`<div class=dvGrid><label class=lab>Season<select id=dvSeason class=dvIn>${opt(SEASONS.map(s=>[s,s]),cur.season)}</select></label><label class=lab>Day (1-28)<input id=dvDom type=number min=1 max=28 value="${cur.day}"></label><label class=lab>Hour (0-25)<input id=dvHour type=number min=0 max=25 value="${cur.hour}"></label><label class=lab>Weather<select id=dvWx class=dvIn>${opt(Object.keys(WXI).map(w=>[w,w]),cur.weather)}</select></label></div>`;

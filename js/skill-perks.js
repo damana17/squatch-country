@@ -34,7 +34,7 @@ function skillSellMult(n){const it=ITEMS[n]||{};let m=1;
   if(it.dish)m*=1+.05*(L_('Cooking')-1)+(L_('Cooking')>=6?.25:0);
   if(it.craft)m*=(1+.04*(L_('Woodcraft')-1))*(cabinHas('shop')?1.15:1);
   if(/(Head|Hide|Pelt)$/.test(n)&&L_('Hunting')>=9)m*=2;
-  return m}
+  return m*coolerMult(n)}
 
 /* ---------- fishing ---------- */
 function fishRareMult(diff){const l=L_('Fishing');return diff>=.6?1+.08*(l-1)+(l>=5?.3:0)+(l>=9?.6:0):1}
@@ -60,7 +60,7 @@ function trackTrophy(a){if(L_('Tracking')<7||a.trophied)return;a.trophied=1;if(a
 function signReach(){return L_('Tracking')>=5?1.35:.85}
 function signExtra(){return(L_('Tracking')>=9?1:0)+(cabinHas('tower')?1:0)}
 function signGain(){if(L_('Tracking')>=10&&rnd()<.25){setTimeout(()=>toast('Real fresh sign. That one counts double.'),900);return 2}return 1}
-function trackCam(){return L_('Tracking')>=10?.1:0}
+function trackCam(){return(L_('Tracking')>=10?.1:0)+camChance()}
 
 /* ---------- foraging ---------- */
 const RARE_MUSH=new Set(['Morel','King Bolete','Matsutake','Chanterelle']);
@@ -79,11 +79,11 @@ function workbench(){
   const l=L_('Woodcraft'),m=L_('Mechanics');
   let h=`<h2>Workbench</h2><p class=sub>Turn firewood into somethin\' folks'll pay for. Better Woodcraft, better prices. You have ${inv('Firewood')} firewood.</p><h3>Woodshop</h3>`;
   for(const[n,need,wood]of CRAFTS){const ok=l>=need&&inv('Firewood')>=wood;h+=`<div class=row><div><b>${esc(n)}</b><small>${wood} firewood · sells about $${sellPrice(n,'Cougar')}${l<need?` · needs Woodcraft ${need}`:''}</small></div><div class=r><button class=btn data-a=craft data-v="${esc(n)}" ${ok?'':'disabled'}>Make it</button></div></div>`}
-  h+='<h3>Garage</h3>';
+  h+='<div class=btns><button class=btn data-a=upg>Upgrades: gear, leather, lumber, bait</button></div><h3>Garage</h3>';
   if(!S.up.sled)h+=`<div class=row><div><b>Rebuild an old snowmobile</b><small>$400 in parts. In winter you ride it instead of the truck: fast over snow, through the woods and on the trails.${m<7?` Needs Mechanics 7 (you\'re ${m}).`:''}</small></div><div class=r><button class=btn data-a=sled ${m>=7&&S.money>=400?'':'disabled'}>Build it</button></div></div>`;
   else h+=`<div class=row><div><b>Snowmobile</b><small>${S.sledOff?'Parked. You\'ll drive the truck this winter.':'Ready. In winter you ride it instead of the truck.'}</small></div><div class=r><button class=btn data-a=sledt>${S.sledOff?'Ride it in winter':'Park it'}</button></div></div>`;
   h+='<div class=btns><button class="btn hot" data-a=close>Done</button></div>';
-  openModal(h,{craft:n=>{const c=CRAFTS.find(x=>x[0]===n);if(!c||l<c[1]||inv('Firewood')<c[2])return;if(!useEnergy(6))return;give('Firewood',-c[2]);give(n);xp('Woodcraft',8+c[2]*2);S.time+=(30+c[2]*5)*(cabinHas('shop')?.5:1);sfx.goal();toast(`You made a ${n}. Darlene and the town markets buy 'em.`);workbench()},
+  openModal(h,{upg:()=>upgradesTab(),craft:n=>{const c=CRAFTS.find(x=>x[0]===n);if(!c||l<c[1]||inv('Firewood')<c[2])return;if(!useEnergy(6))return;give('Firewood',-c[2]);give(n);xp('Woodcraft',8+c[2]*2);S.time+=(30+c[2]*5)*(cabinHas('shop')?.5:1);sfx.goal();toast(`You made a ${n}. Darlene and the town markets buy 'em.`);workbench()},
     sled:()=>{if(m<7||S.money<400)return;S.money-=400;S.up.sled=1;xp('Mechanics',40);sfx.goal();toast('She runs! Smokes like a tire fire, but she runs. You\'ll ride it come winter.');workbench()},
     sledt:()=>{S.sledOff=!S.sledOff;hudCache='';workbench()}});
 }
@@ -112,7 +112,7 @@ function gasPriceMult(){return L_('Mechanics')>=5?.8:1}
 function mudPay(){return L_('Mechanics')>=6?20:10}
 function wrenchPay(){const l=L_('Mechanics');return(15+10*l)*(l>=10?2:1)}
 function wrenchRow(){if(act()===1||L_('Mechanics')<3)return'';const done=S.wrenchDay===S.day;return`<div class=row><div><b>Wrench on somebody\'s rig</b><small>${done?'You already turned wrenches today.':'Two hours of work. Pay grows with Mechanics.'}</small></div><div class=r><span class=price>$${wrenchPay()}</span><button class=btn data-a=wrench ${done?'disabled':''}>Work</button></div></div>`}
-function doWrench(town){if(S.wrenchDay===S.day||!useEnergy(10))return;S.wrenchDay=S.day;const pay=wrenchPay();S.money+=pay;S.time+=120;xp('Mechanics',20);addRep(town,4);sfx.pick();toast(pick(['Busted alternator. Fixed. +$','Swapped a fuel pump in the rain. +$','Somebody put diesel in a gas truck. +$'])+pay)}
+function doWrench(town){if(S.wrenchDay===S.day||!useEnergy(10))return;S.wrenchDay=S.day;const pay=wrenchPay();S.money+=pay;give('Scrap Parts',1+(rnd()<.5?1:0));S.time+=120;xp('Mechanics',20);addRep(town,4);sfx.pick();toast(pick(['Busted alternator. Fixed. +$','Swapped a fuel pump in the rain. +$','Somebody put diesel in a gas truck. +$'])+pay)}
 function drawSled(sx,sy,h){
   const g=pc,f=Math.cos(h)<0?-1:1;g.save();g.translate(sx,sy);g.scale(f*p,p);
   g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(0,-.5,13,2.2,0,0,7);g.fill();

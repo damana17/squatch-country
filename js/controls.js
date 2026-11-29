@@ -79,7 +79,7 @@ function iconArt(i){
 }
 function buildHotbar(){const hb=$('#hotbar');hb.innerHTML='';TOOLS.forEach((n,i)=>{const b=document.createElement('button');b.className='slot';b.title=n;b.setAttribute('aria-label',n);b.appendChild(iconArt(i));b.insertAdjacentHTML('beforeend',`<kbd>${i+1}</kbd><small></small>`);b.addEventListener('pointerdown',e=>{e.preventDefault();au();if(started&&!paused)selTool(i)});hb.appendChild(b)})}
 function foodCount(){let n=0;for(const k in S.inv)if(ITEMS[k]&&ITEMS[k].en)n+=S.inv[k];return n}
-function updHotbar(){const sl=$('#hotbar').children;const cnt=['',inv('Worms'),inv('Ammo'),'',foodCount(),inv('Donuts'),''];for(let i=0;i<sl.length;i++){sl[i].classList.toggle('sel',i===S.tool);if(i===6)sl[i].style.opacity=S.up.axe?1:.45;sl[i].querySelector('small').textContent=cnt[i]===''?'':cnt[i]}}
+function updHotbar(){const sl=$('#hotbar').children;const sum=l=>typeof BAITS!=='undefined'?l.reduce((a,n)=>a+inv(n),0):0,cnt=['',sum(BAITS),sum(AMMOS),'',foodCount(),sum(DONUTS),''];for(let i=0;i<sl.length;i++){sl[i].classList.toggle('sel',i===S.tool);if(i===6)sl[i].style.opacity=S.up.axe?1:.45;sl[i].querySelector('small').textContent=cnt[i]===''?'':cnt[i]}}
 function selTool(i){S.tool=i;sfx.click();updHotbar();if(fishing&&i!==1)endFish();toast(TOOLS[i]==='Bait'?'Bait: box of donuts':TOOLS[i])}
 
 /* ---------- UI ---------- */

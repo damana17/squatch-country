@@ -245,7 +245,7 @@ function photoShoot(id){
   if(P.shot[id]===S.day)return say(L.where,'You already got your shot here today. The light\'ll be different tomorrow.');
   if(S.energy<3)return toast("You're plumb wore out. Eat somethin' or hit the hay.");
   const c=phCond(),lvl=lv('Photography'),seed=(Math.random()*1e9)|0,view=phScene(id,.55,c,seed,1);
-  const shake=Math.max(2,(10-lvl)*4.5),sweep=28+(10-lvl)*3,[tx,ty]=L.target;
+  const shake=Math.max(2,(10-lvl)*4.5*camShake()),sweep=28+(10-lvl)*3,[tx,ty]=L.target;
   let t=Math.random()*10,run=true,fx=.5,fy=.5;
   const fw=PH_W/PH_BW,fh=PH_H/PH_BH;
   openModal(`<h2>Framin' up ${esc(L.name)}</h2><p class=sub>${esc(L.tip)} Shootin' ${PH_LTNAME[c.lt]}${c.wx!=='clear'?', '+c.wx:''}.</p><canvas id=phView class=vista width=${PH_BW} height=${PH_BH}></canvas><p class=sub>Snap when the white frame lines up with the dotted guide.${lvl<4?' Your hands are shaky. Photography skill steadies them.':''}</p><div class=btns><button class="btn hot" data-a=snap>Snap</button><button class=btn data-a=quit>Never mind</button></div>`,{_lock:1,snap:()=>snap(),quit:()=>{run=false;removeEventListener('keydown',kd);closeModal()}});
@@ -264,7 +264,7 @@ function photoShoot(id){
   const snap=()=>{if(!run)return;run=false;removeEventListener('keydown',kd);sfx.snap();
     const off=Math.hypot((fx-tx)*PH_BW,(fy-ty)*PH_BH),comp=clamp(1-off/55,0,1);
     const light={golden:.6,dawn:.4,day:0,dusk:.2,night:-3}[c.lt]+({storm:-1,rain:id==='falls'?.2:-.4,fog:id==='falls'?.4:-.2,snow:.2}[c.wx]||0);
-    const q=+clamp(lvl-(1-comp)*2.5+light,1,10).toFixed(1);
+    const q=+clamp(lvl-(1-comp)*2.5+light+camQuality(),1,10).toFixed(1);
     const ph={id,q,lt:c.lt,wx:c.wx,se:c.se,seed,cx:+fx.toFixed(3),cy:+fy.toFixed(3),day:S.day};
     S.energy-=3;S.time+=20;P.shot[id]=S.day;P.album.unshift(ph);let dropped='';if(P.album.length>30){P.album.pop();dropped='<p class=sub>Your album holds 30. The oldest one got tossed.</p>'}
     const first=!P.firstAt||!P.firstAt[id];P.firstAt=P.firstAt||{};P.firstAt[id]=1;

@@ -11,7 +11,7 @@ function spawnSquatch(){
 }
 function updSquatch(dt){if(act()===1)return;
   if(FL)return;
-  if(!sq){if(!isNight()||(S.ev<3&&!bait))return;sqCheck-=dt;if(sqCheck<=0){sqCheck=8;let pr=.06+.03*Math.min(S.ev,10)+(bait?.35:0);if(season()==='Fall')pr+=.05;if(wx()==='fog')pr+=.06;if(wx()==='storm')pr+=.03;if(S.crowd>0)pr*=.5;if(creekBad())pr*=.75;if(rnd()<pr)spawnSquatch()}return}
+  if(!sq){if(!isNight()||(S.ev<3&&!bait))return;sqCheck-=dt;if(sqCheck<=0){sqCheck=8;let pr=.06+.03*Math.min(S.ev,10)+(bait?.35+baitPull(bait.k):0);if(season()==='Fall')pr+=.05;if(wx()==='fog')pr+=.06;if(wx()==='storm')pr+=.03;if(S.crowd>0)pr*=.5;if(creekBad())pr*=.75;if(rnd()<pr)spawnSquatch()}return}
   const d=dist(sq.x,sq.y,pl.x,pl.y);
   let fd=mode==='truck'?12:pl.still>.8?2.2:pl.sneak?3.5:6.5;if(sq.eat)fd*=.6;
   if(sq.state!=='flee'&&d<fd){sq.state='flee';sq.t=3;toast('He heard you! He\'s haulin\' it outta here.')}
@@ -26,7 +26,7 @@ function updSquatch(dt){if(act()===1)return;
 }
 function updAnimals(dt){
   for(const a of animals){if(a.dead)continue;
-    const d=dist(a.x,a.y,pl.x,pl.y);let det=mode==='truck'?11:pl.still>.8?2.5:pl.sneak?3.5:7;if(a.k==='elk')det*=1.1;if(a.k==='cougar')det*=1.4;det*=1-.04*(lv('Hunting')-1);if(a.hold>0){a.hold-=dt;det*=.6}
+    const d=dist(a.x,a.y,pl.x,pl.y);let det=mode==='truck'?11:pl.still>.8?2.5:pl.sneak?3.5:7;if(a.k==='elk')det*=1.1;if(a.k==='cougar')det*=1.4;det*=(1-.04*(lv('Hunting')-1))*rifleSpook();if(a.hold>0){a.hold-=dt;det*=.6}
     if(a.tame){a.sp=0;continue}
     if(a.k==='bear'&&!a.charged&&mode==='foot'&&d<3.6&&!S.scene){a.charging=(a.charging||0)+dt;const L=d||1;a.vx=(pl.x-a.x)/L;a.vy=(pl.y-a.y)/L;tryMove(a,a.vx*6*dt,a.vy*6*dt,.4,t=>footOK(t));a.fx=a.vx;a.sp=6;a.anim+=dt*3;if(a.charging<dt*1.5)toast('A black bear huffs and charges!');if(d<.9){a.charged=1;a.flee=6;S.energy=Math.max(0,S.energy-25);sfx.thud();cam.kick=.1;toast('The bear bowls you over and crashes off into the brush. -25 energy.')}continue}
     if(d<det)a.flee=Math.max(a.flee,3+rnd()*2);
@@ -57,7 +57,7 @@ function updPlayer(dt){
     if(tAt(pl.x,pl.y)===TL){S.st.trail+=moved;xp('Outdoors',moved*.25);if(S.st.trail>=480)award('miles')}
   }else if(mode==='truck'){
     const t=tAt(pl.x,pl.y),mud=t===MD,road=t===RD||t===BR,rough=t===F||t===TL||t===BU;
-    const wint=act()!==1&&season()==='Winter',grip=mud?1.3:road?6:4,max=truckMax((mud?(S.up.lift?8.5:6):road?10.5:rough?(wint?3.6:4.5):6.5)*(1+.02*(lv('Mechanics')-1)),mud,road);
+    const wint=act()!==1&&season()==='Winter',grip=mud?1.3:road?6:4,max=truckTier(truckMax((mud?(S.up.lift?8.5:6):road?10.5:rough?(wint?3.6:4.5):6.5)*(1+.02*(lv('Mechanics')-1)),mud,road),mud,rough);
     if(S.gas<=0&&inv('Gas Can'))pourCan();
     if(S.gas<=0&&!gasWarn){gasWarn=true;toast("Outta gas! Walk to the Cougar Store or sleep it off. Dale brings a can come mornin'.")}
     const gx=S.gas>0?m.x*m.m*max:0,gy=S.gas>0?m.y*m.m*max:0,k=Math.min(1,grip*dt);truckV.x+=(gx-truckV.x)*k;truckV.y+=(gy-truckV.y)*k;
@@ -77,7 +77,7 @@ function updPlayer(dt){
     if(m.m>0){pl.dx=m.x;pl.dy=m.y}
     if(fishing&&fishing.phase==='reel'){pl.moving=false;pl.still+=dt;return}
     if(m.m>0&&fishing)endFish();
-    tryMove(pl,m.x*m.m*3.3*dt,m.y*m.m*3.3*dt,.4,canoeOK);
+    tryMove(pl,m.x*m.m*canoeSpeed()*dt,m.y*m.m*canoeSpeed()*dt,.4,canoeOK);
     const moved=dist(ox,oy,pl.x,pl.y);pl.moving=moved>.001;S.canoe.x=pl.x;S.canoe.y=pl.y;S.st.paddle+=moved;if(S.st.paddle>=25)award('canoe');
   }
   pl.still=pl.moving?0:pl.still+dt;if(pl.swing>0)pl.swing-=dt;

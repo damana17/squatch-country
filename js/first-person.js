@@ -18,7 +18,7 @@ function drawPeak(g,cx,base,w,hgt,k,env){
   if(k==='adams'){P([[-.5,0],[-.12,.82],[-.03,1],[.06,.97],[.18,.78],[.5,0]],rock);P([[-.17,.7],[-.03,1],[.06,.97],[.22,.68],[.12,.72],[.05,.62],[-.04,.74],[-.1,.64]],snow)}
   else{P([[-.5,0],[-.14,.9],[-.07,1],[0,.86],[.09,.97],[.17,.85],[.5,0]],rock);P([[-.18,.8],[-.07,1],[0,.86],[.09,.97],[.2,.78],[.08,.82],[0,.74],[-.1,.8]],snow)}
 }
-function litAt(x,y,d,lat){const dk_=dark();if(dk_<.02)return 1;const amb=1-dk_;let L=0;if(fpKind==='drive'){if(d<18&&Math.abs(lat)<d*.32+.6)L=(1-d/18)*.95}else{const LR=S.up.lantern?7:3.6;if(d<LR)L=1-d/LR}const fd=dist(x,y,61,66.3);if(fd<5)L=Math.max(L,(1-fd/5)*.9);return amb+(1-amb)*Math.min(1,L)}
+function litAt(x,y,d,lat){const dk_=dark();if(dk_<.02)return 1;const amb=1-dk_;let L=0;if(fpKind==='drive'){if(d<18&&Math.abs(lat)<d*.32+.6)L=(1-d/18)*.95}else{const LR=lightR(1);if(d<LR)L=1-d/LR}const fd=dist(x,y,61,66.3);if(fd<5)L=Math.max(L,(1-fd/5)*.9);return amb+(1-amb)*Math.min(1,L)}
 function updCam(){const baseF=Math.max(RW*.72,RH*.5);cam.x=pl.x;cam.y=pl.y;
   if(fpKind==='aim'){cam.f=baseF*3;cam.eye=1.15;cam.hz=RH*(.5+cam.pitch)+cam.kick*RH*3}
   else if(fpKind==='cam'){cam.f=baseF*1.3;cam.eye=1.3;cam.hz=RH*(.5+cam.pitch)}
@@ -100,7 +100,7 @@ function drawScope(vw,vh){
   ctx.lineWidth=Math.max(2,5*dpr);ctx.beginPath();ctx.moveTo(cx-R,cy);ctx.lineTo(cx-R*.45,cy);ctx.moveTo(cx+R*.45,cy);ctx.lineTo(cx+R,cy);ctx.moveTo(cx,cy+R*.45);ctx.lineTo(cx,cy+R);ctx.stroke();
   ctx.fillStyle='#111';for(let i=1;i<5;i++){const o=R*.08*i;for(const[x,y]of[[cx-o,cy],[cx+o,cy],[cx,cy+o]])ctx.fillRect(x-1.5*dpr,y-1.5*dpr,3*dpr,3*dpr)}
   ctx.strokeStyle='#1c1c1c';ctx.lineWidth=R*.05;ctx.beginPath();ctx.arc(cx,cy,R+R*.025,0,6.283);ctx.stroke();
-  ctx.fillStyle='#f3dc8f';ctx.font=`${Math.round(15*dpr)}px 'Pixelify Sans',sans-serif`;ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillText(`Rounds: ${inv('Ammo')}`,16*dpr,vh-(isTouch?236:24)*dpr);
+  ctx.fillStyle='#f3dc8f';ctx.font=`${Math.round(15*dpr)}px 'Pixelify Sans',sans-serif`;ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillText(`Rounds: ${AMMOS.reduce((a,n)=>a+inv(n),0)}${bestAmmo()&&bestAmmo()!=='Ammo'?' ('+bestAmmo()+')':''}`,16*dpr,vh-(isTouch?236:24)*dpr);
   ctx.restore();
 }
 function drawViewfinder(vw,vh){

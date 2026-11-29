@@ -23,15 +23,15 @@ function cast(){
   let spot=null;for(const d of[1,1.5,2,2.5,3]){const x=pl.x+pl.dx*d,y=pl.y-.3+pl.dy*d,t=tAt(x,y);if(WATER(t)){spot={x,y,t};break}if(!footOK(t)&&t!==BR&&mode==='foot'&&t!==TR)break}
   if(!spot)return toast('Face the water to cast.');
   if(!useEnergy(2))return;
-  const bait=inv('Worms')>0;
-  fishing={phase:'wait',t:(bait?rr(1.5,5):rr(5,12))/fishBiteMult()*(act()!==1&&season()==='Winter'?1.4:1)*(wx()==='rain'||wx()==='storm'?.7:1),x:spot.x,y:spot.y,water:spot.t===RV?'river':spot.t===CR?'columbia':(spot.t===DP?'deep':'shore'),bait};
+  const bait=act()===1?(inv('Worms')>0?'Worms':null):bestBait();
+  fishing={phase:'wait',t:(bait?rr(1.5,5):rr(5,12))/fishBiteMult()/rodBite()/baitSpeed(bait)*(act()!==1&&season()==='Winter'?1.4:1)*(wx()==='rain'||wx()==='storm'?.7:1),x:spot.x,y:spot.y,water:spot.t===RV?'river':spot.t===CR?'columbia':(spot.t===DP?'deep':'shore'),bait};
   sfx.splash();
 }
 function hook(){
   const f=fishing;const wind=f.water==='river'&&pl.x>105&&pl.y>100;if(wind&&creekBad()&&rnd()<.4){endFish();sfx.miss();return toast('You reel in a dead trout, belly up and milky-eyed. Somethin\'s wrong upstream.')}
-  const SM={Spring:{Steelhead:2},Summer:{Kokanee:2,'Rainbow Trout':1.2},Fall:{'Chinook Salmon':2.5,Steelhead:1.3,'Brown Trout':1.5},Winter:{Steelhead:1.8,Kokanee:.5}}[act()===1?'Spring':season()]||{};const tbl=FISH[f.water].map(x=>[x[0],x[1]*(SM[x[0]]||1)*fishRareMult(x[2]),x[2]]);let tot=0;for(const x of tbl)tot+=x[1];let r=rnd()*tot,ch=tbl[0];for(const x of tbl){r-=x[1];if(r<=0){ch=x;break}}
-  if(f.bait)give('Worms',-1);
-  Object.assign(f,{phase:'reel',name:ch[0],diff:ch[2],fy:.5,ftar:rnd(),ft:0,zy:.3,zv:0,prog:.35,zs:(S.up.rod?.32:.24)+.012*(lv('Fishing')-1)});
+  const SM={Spring:{Steelhead:2},Summer:{Kokanee:2,'Rainbow Trout':1.2},Fall:{'Chinook Salmon':2.5,Steelhead:1.3,'Brown Trout':1.5},Winter:{Steelhead:1.8,Kokanee:.5}}[act()===1?'Spring':season()]||{};const tbl=FISH[f.water].map(x=>[x[0],x[1]*(SM[x[0]]||1)*fishRareMult(x[2])*rodRare(x[2])*baitRare(f.bait,x[2]),x[2]]);let tot=0;for(const x of tbl)tot+=x[1];let r=rnd()*tot,ch=tbl[0];for(const x of tbl){r-=x[1];if(r<=0){ch=x;break}}
+  if(f.bait)give(f.bait,-1);
+  Object.assign(f,{phase:'reel',name:ch[0],diff:ch[2],fy:.5,ftar:rnd(),ft:0,zy:.3,zv:0,prog:.35,zs:(rodZone())+.012*(lv('Fishing')-1)});
 }
 function endFish(){fishing=null}
 function updFish(dt){
@@ -75,7 +75,7 @@ function caught(f){
   const prize=rel?{item:f.name,note:''}:fishPrize(f.name,k),dbl=!rel&&fishDouble();if(!rel){give(prize.item);if(dbl)give(f.name);if(f.name==='Chinook Salmon')award('chinook')}
   const big=k>.8?'That\'s a hog. Darlene\'s gonna want a picture.':k<.15?'Little fella. Still counts.':pick(['Nice fish.','Fryin\' size.','Dale\'s gonna say it was bigger when he caught it.']);
   const c=document.createElement('canvas');c.width=320;c.height=160;paintFish(c,f.name);
-  openModal(`<h2>${rel?(f.name==='White Sturgeon'?'White sturgeon! Released':'Bull trout! Released'):esc(f.name)+'!'}${pb?' <small class=price>New personal best</small>':''}</h2><img class=polaroid src="${c.toDataURL()}" alt="Painting of your ${esc(f.name)}"><dl class=stats><dt>Length</dt><dd>${len} in</dd><dt>Weight</dt><dd>${wt}</dd><dt>Fight</dt><dd>${fight} sec</dd><dt>Bait</dt><dd>${f.bait?'Worm':'Bare hook'}</dd><dt>Caught</dt><dd>Day ${S.day}, ${fmtTime(S.time)}</dd><dt>Where</dt><dd>${esc(water)}</dd><dt>Worth</dt><dd>${rel?'Protected, back in the river':'$'+ITEMS[prize.item].sell+' at the store'+(prize.note?' · '+prize.note:'')+(dbl?' · Landed a second one too!':'')}</dd></dl><p class=sub>${rel?(f.name==='White Sturgeon'?'A dinosaur with fins. Sturgeon go back in the river, so you ease him home.':'Bull trout are protected in the Lewis. You ease him back in and watch him swim off.'):esc(big)}</p><div class=btns><button class="btn hot" data-a=close>Keep fishin'</button></div>`);
+  openModal(`<h2>${rel?(f.name==='White Sturgeon'?'White sturgeon! Released':'Bull trout! Released'):esc(f.name)+'!'}${pb?' <small class=price>New personal best</small>':''}</h2><img class=polaroid src="${c.toDataURL()}" alt="Painting of your ${esc(f.name)}"><dl class=stats><dt>Length</dt><dd>${len} in</dd><dt>Weight</dt><dd>${wt}</dd><dt>Fight</dt><dd>${fight} sec</dd><dt>Bait</dt><dd>${f.bait?esc(f.bait):'Bare hook'}</dd><dt>Caught</dt><dd>Day ${S.day}, ${fmtTime(S.time)}</dd><dt>Where</dt><dd>${esc(water)}</dd><dt>Worth</dt><dd>${rel?'Protected, back in the river':'$'+ITEMS[prize.item].sell+' at the store'+(prize.note?' · '+prize.note:'')+(dbl?' · Landed a second one too!':'')}</dd></dl><p class=sub>${rel?(f.name==='White Sturgeon'?'A dinosaur with fins. Sturgeon go back in the river, so you ease him home.':'Bull trout are protected in the Lewis. You ease him back in and watch him swim off.'):esc(big)}</p><div class=btns><button class="btn hot" data-a=close>Keep fishin'</button></div>`);
 }
 function drawFishUI(){
   const f=fishing,vw=cv.width,vh=cv.height,u=dpr;
@@ -99,10 +99,10 @@ function enterFP(kind){pov='fp';fpKind=kind;cam.h=Math.atan2(pl.dy,pl.dx);cam.pi
   toast(kind==='aim'?(isTouch?'Stick to aim. A to fire. Lower to put it down.':'WASD to aim. Space to fire. Q to lower.'):(isTouch?'Stick to frame it. A to snap. Lower to put it down.':'WASD to frame it. Space to snap. Q to lower.'))}
 function exitFP(){pov='top';fpKind=null;document.body.classList.remove('fp');hintCache=''}
 function fpFire(){
-  if(!inv('Ammo')){sfx.miss();return toast(act()===1?'Click. You never did load it. Funny, that.':'Click. Outta shells. Darlene sells ammo.')}
-  give('Ammo',-1);sfx.shot();cam.kick=.05;flash=.08;
+  if(!bestAmmo()){sfx.miss();return toast(act()===1?'Click. You never did load it. Funny, that.':'Click. Outta shells. Darlene sells ammo.')}
+  const ammoK=bestAmmo();give(ammoK,-1);sfx.shot();cam.kick=.05;flash=.08;
   const cxp=RW/2,cyp=RH/2;let hit=null,sqHit=null;
-  for(const a of animals){if(a.dead)continue;const q=fpScreen(a.x,a.y);if(!q)continue;const hb=HB[a.k]||HB.deer,u=q.s/16*hb[3];if(Math.abs(cxp-q.x)<hb[0]*u&&cyp>q.bot-hb[1]*u&&cyp<q.bot-hb[2]*u&&(!hit||q.d<hit.q.d))hit={a,q}}
+  for(const a of animals){if(a.dead)continue;const q=fpScreen(a.x,a.y);if(!q)continue;const hb=HB[a.k]||HB.deer,u=q.s/16*hb[3]*gunHB(ammoK);if(Math.abs(cxp-q.x)<hb[0]*u&&cyp>q.bot-hb[1]*u&&cyp<q.bot-hb[2]*u&&(!hit||q.d<hit.q.d))hit={a,q}}
   if(rivalOn()&&S.rival&&S.rival.down<=0&&S.rival.away<=0){const q=fpScreen(S.rival.x,S.rival.y);if(q){const u=q.s/16;if(Math.abs(cxp-q.x)<9*u&&cyp>q.bot-40*u&&cyp<q.bot-26*u&&!fpBlocked(q.d,0)&&(!hit||q.d<hit.q.d)){S.rival.down=3;S.rival.prog=Math.max(0,S.rival.prog-15);S.money=Math.max(0,S.money-500);addRep('Stevenson',-10);noiz(.4,.3,3000);toast('You blasted SquatchBro\'s drone outta the sky. Sheriff fined you $500. Worth it?');return}}}
   if(sq){const q=fpScreen(sq.x,sq.y);if(q){const u=q.s/16;if(Math.abs(cxp-q.x)<6*u&&cyp>q.bot-31*u&&cyp<q.bot-3*u)sqHit=q}}
   if(sqHit&&(!hit||sqHit.d<hit.q.d)&&!fpBlocked(sqHit.d,0)&&act()===3){sq=null;exitFP();ending('felony');return}
@@ -130,7 +130,7 @@ function fpSnap(){
   if(!inFrame){flash=.35;return toast(dark()>.3?'Flash went off. Nothin\' but bugs and trees.':'Pretty picture. No squatch in it, though.')}
   if(fpBlocked(q.d,q.lat)){flash=.35;sq.state='flee';sq.t=3;return toast('Got a real nice picture of a tree. He took off.')}
   S.st.photos++;
-  const qual=q.d<=5.2?'clear':q.d<=8?'blurry':'blob',shot=photoURL(sx0,sy0,cw,ch,qual);
+  const qual=q.d<=camClear()?'clear':q.d<=camBlurry()?'blurry':'blob',shot=photoURL(sx0,sy0,cw,ch,qual);
   flash=.35;sq.state='flee';sq.t=3;
   if(qual==='clear'&&ST()&&act()===3){exitFP();if(storyPhoto(shot))return}
   if(qual==='clear'){S.money+=5000;award('photo');S.ev+=2;openModal(`<h2>You got him!</h2><img class=polaroid src="${shot}" alt="Your clear photo of Sasquatch"><p>Clear as day. Big, hairy and lookin' right at you. The Skamania County Pioneer runs it on the front page. $5,000 reward, and Darlene says your coffee's free for life.</p><p class=sub>Keep playin' as long as you like.</p><div class=btns><button class="btn hot" data-a=close>Yee-haw</button></div>`)}
