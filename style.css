@@ -89,3 +89,7 @@ dl.stats{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin:0}dl.st
 .dvGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:4px 10px}
 /* game view and controls: no browser gestures at all */
 #c,#touch,#joy,.tbtn,#hotbar,#fireBar{touch-action:none}
+#pwrap{position:relative;max-width:100%}
+#xBtn{position:absolute;top:-12px;right:-12px;z-index:3;width:38px;height:38px;border-radius:50%;border:3px solid var(--edge);background:var(--cream);color:var(--ink);font:400 24px/1 'Alfa Slab One',serif;padding:0 0 3px;cursor:pointer;box-shadow:0 3px 0 #1a0f06;touch-action:manipulation}
+#xBtn:active{transform:translateY(2px);box-shadow:0 1px 0 #1a0f06}
+#xBtn[hidden]{display:none}

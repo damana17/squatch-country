@@ -43,7 +43,8 @@ Object.assign(SCN,{
       lines:['The Gorge was carved by the Ice Age floods. Walls of water, hundreds of feet high.','Skamania comes from a Chinook word for swift water.','Lewis and Clark came through here. They complained about the rain too.']}]},
   church:{name:'Church',kind:'hall',rows:["##############","#.....aa.....#","#............#","#.wwww..wwww.#","#............#","#.wwww..wwww.#","#............#","#............#","#n...........#","######EE######"],
     floor:['#a8885a','#9a7a4e'],wall:'#e8e2d2',town:'Stevenson',
-    spots:{w:['Sit a spell','pew'],a:['Look at the altar','altar'],n:['Put $5 in the collection plate','plate']}},
+    spots:{w:['Sit a spell','pew'],a:['Look at the altar','altar'],n:['Put $5 in the collection plate','plate']},
+    npc:[{x:10.5,y:1.7,d:'d',o:{shirt:'#a83a5a',plaid:null,pants:'#3a3a5a',hat:'none',hair:'#5a3a22',beard:null,stache:'#4a2e1a'},name:'Pastor Glenn',act:'cot',lines:['Door\'s always open. Cot\'s always made.','Cold one out there. You got somewhere to sleep?','Saw a big set of tracks by the parsonage last winter. Didn\'t tell the sheriff.']}]},
   forest_service:{name:'Forest Service Office',kind:'hall',rows:["##############","#QQQQQQ..ff..#","#............#","#....kkkk....#","#............#","#.TT......ff.#","#............#","######EE######"],
     floor:['#a89a7a','#9a8c6c'],wall:'#2f4a35',town:'Carson',
     spots:{Q:['Study the district map','map'],k:['Talk to the ranger','ranger']},
@@ -124,6 +125,7 @@ const INTERIOR_ACTS={
   docent:()=>{const n=sc_().npc[0];say(n.name,`${pick(n.lines)}\n\n${Object.keys(S.seenEx||{}).length}/6 exhibits seen.`)},
   pew:()=>{if(!onceToday('pew'))return toast('You already sat a spell today. Your back thanks you anyway.');S.energy=Math.min(100,S.energy+20);S.time+=30;toast(pick(['Quiet in here. You rest your eyes. +20 energy','The pew creaks. The stained glass glows. +20 energy','Somebody\'s practicin\' on the organ. Badly. Peacefully. +20 energy']))},
   altar:()=>say('The altar','White cloth, two candles and a hymnal left open to "How Great Thou Art". A small carved wooden bear sits off to one side. Nobody remembers who put it there.'),
+  cot:()=>churchCot(),
   plate:()=>{if(S.money<5)return toast('Not much to give today.');S.money-=5;addRep('Stevenson',3);sfx.pick();toast('Five dollars in the plate. You feel a little lighter.')},
   map:()=>say('Wind River district map','Pins mark the campgrounds: Beaver, Paradise Creek, Panther Creek. Red pins mark fires going back decades. Somebody stuck a little paper Bigfoot up near Trapper Creek and nobody took it down.'),
   ranger:()=>{const ok=S.time<=16*60;say('Ranger Pat',pick(['We\'re short-handed. Always short-handed.','Fire danger\'s up. Drown your campfire, stir it, drown it again.','Folks call in Bigfoot sightings every week. I write \'em all down.']),[['Ask about the backcountry','tip'],[ok?'Work a trail crew shift (4 hrs)':'Trail crew (come back before 4 PM)','work'],['Ask about hunting tags','tags'],['Bye','close']],{

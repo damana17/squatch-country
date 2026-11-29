@@ -88,7 +88,7 @@ function snowRun(kind,contest,sp){
   const clear=(x,y)=>!gates.some(g=>Math.abs(g.y-y)<50&&Math.abs(g.x-x)<70)&&!jumps.some(j=>Math.abs(j.y-y)<60&&Math.abs(j.x-x)<50);
   for(let i=trees.length-1;i>=0;i--)if(!clear(trees[i].x,trees[i].y))trees.splice(i,1);
   let jumpPts=0,x=Wd/2,vx=0,v=0,dy=0,t=0,crash=0,crashes=0,air=0,tricks=0,trickPts=0,missed=0,gatesOk=0,run=true,steer=0,trickDown=false,spin=0;
-  openModal(`<h2>${{ski:contest?'Ski race':'Downhill run',board:contest?'Big Air contest':'Terrain park',sled:'Sledding hill'}[kind]}</h2><p class=sub>${kind==='ski'?'Steer through the blue gates. Missin\' one costs 2 seconds.':kind==='board'?'Hit the jumps, then press Trick while you\'re in the air.':'Don\'t hit a tree.'} ${isTouch?'Hold the arrows to steer.':'Left and right to steer'}${kind==='board'?(isTouch?'.':', Space for tricks.'):'.'}</p><canvas id=snc width=${Wd} height=${Hh} style="width:100%;max-width:${Wd}px;display:block;margin:0 auto;border-radius:6px;border:3px solid #2e1c0d;touch-action:none"></canvas><div class=btns style="justify-content:center"><button class=btn id=snL style="min-width:72px">◀</button>${kind==='board'?'<button class="btn hot" id=snT>Trick</button>':''}<button class=btn id=snR style="min-width:72px">▶</button></div>`,{_lock:1});
+  openModal(`<h2>${{ski:contest?'Ski race':'Downhill run',board:contest?'Big Air contest':'Terrain park',sled:'Sledding hill'}[kind]}</h2><p class=sub>${kind==='ski'?'Steer through the blue gates. Missin\' one costs 2 seconds.':kind==='board'?'Hit the jumps, then press Trick while you\'re in the air.':'Don\'t hit a tree.'} ${isTouch?'Hold the arrows to steer.':'Left and right to steer'}${kind==='board'?(isTouch?'.':', Space for tricks.'):'.'}</p><canvas id=snc width=${Wd} height=${Hh} style="width:100%;max-width:${Wd}px;display:block;margin:0 auto;border-radius:6px;border:3px solid #2e1c0d;touch-action:none"></canvas><div class=btns style="justify-content:center"><button class=btn id=snL style="min-width:72px">◀</button>${kind==='board'?'<button class="btn hot" id=snT>Trick</button>':''}<button class=btn id=snR style="min-width:72px">▶</button></div>`,{_lock:1,quit:()=>{run=false;removeEventListener('keydown',kd);removeEventListener('keyup',kd);closeModal();toast('You unclip and walk off the hill.')}});
   const cv=$('#snc'),g=cv.getContext('2d'),keys_={};
   const kd=e=>{if(['ArrowLeft','ArrowRight','KeyA','KeyD','Space'].includes(e.code)){e.preventDefault();keys_[e.code]=e.type==='keydown'}};addEventListener('keydown',kd);addEventListener('keyup',kd);
   const hold=(id,k)=>{const b=$('#'+id);if(!b)return;b.addEventListener('pointerdown',e=>{e.preventDefault();keys_[k]=true});for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>{keys_[k]=false})};
@@ -147,7 +147,7 @@ function avalanche(sp){
   const n=6,probes=5+(WS()>=6?1:0)+(WS()>=9?1:0),vx=Math.floor(rnd()*n),vy=Math.floor(rnd()*n),hit={};let left=probes;
   const draw=()=>{let h=`<h2>Avalanche rescue</h2><p class=sub>Your beacon picks up a signal. Probe the debris. Each probe tells you how far off you are. ${left} probe${left===1?'':'s'} left.</p><div style="display:grid;grid-template-columns:repeat(${n},1fr);gap:4px;max-width:300px;margin:0 auto">`;
     for(let y=0;y<n;y++)for(let x=0;x<n;x++){const k=x+','+y;h+=`<button class=btn data-a=pr data-v=${k} style="aspect-ratio:1;padding:0" ${k in hit?'disabled':''}>${k in hit?hit[k]+'m':''}</button>`}
-    h+='</div>';openModal(h,{_lock:1,pr:k=>{const[x,y]=k.split(',').map(Number);const d=Math.abs(x-vx)+Math.abs(y-vy);hit[k]=d*3;left--;sfx.thud();
+    h+='</div>';openModal(h,{_lock:1,quit:()=>{closeModal();toast('You step back. The ski patrol takes over.')},pr:k=>{const[x,y]=k.split(',').map(Number);const d=Math.abs(x-vx)+Math.abs(y-vy);hit[k]=d*3;left--;sfx.thud();
       if(d===0){closeModal();return rescueDone('Found \'em!','Your probe hits somethin\' soft. You dig like a badger. A skier gasps for air, cold but alive.',300,sp.town)}
       if(left<=0){closeModal();S.wsit=null;return say('Too late','The ski patrol finds them a minute after your last probe. They\'re hurt bad, but breathin\'. You did what you could.')}draw()}})};
   draw();
@@ -174,6 +174,7 @@ function winterTick(dt){
   if(on!==lastSnow){lastSnow=on;if(on){FB.delete(LK);FB.delete(DP)}else{FB.add(LK);FB.add(DP)}chunks.clear();syncWinter(true)}
   syncWinter();
   if(!on||paused)return;
+  winterNightWarn();
   // footprints and snowshoe tracks behind you in the snow
   if(mode==='foot'&&pl.moving&&tAt(pl.x,pl.y)!==RD){const lp=snowPrints[snowPrints.length-1];if(!lp||dist(lp.x,lp.y,pl.x,pl.y)>.45){snowPrints.push({x:pl.x,y:pl.y+.1,a:Math.atan2(pl.dy,pl.dx),s:inv('Snowshoes')&&deepSnow(pl.x,pl.y)});if(snowPrints.length>80)snowPrints.shift()}}
   if(mode==='foot'&&pl.moving&&deepSnow(pl.x,pl.y)&&!inv('Snowshoes')&&!inv('Skis'))S.energy=Math.max(0,S.energy-dt*(WS()>=4?.25:.5));
