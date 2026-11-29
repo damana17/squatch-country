@@ -173,7 +173,7 @@ function drawPlayer(sx,sy){
   const d=facing(pl.dx,pl.dy),b=pl.moving&&Math.floor(pl.anim*7)%2;
   drawPerson(sx,sy,d,b,lookOpts());
   bx=sx-6*p;by=sy-22*p;fl=d==='l';fw=12;
-  if(S.tool===2&&mode==='foot'){if(d==='l'||d==='r'){LN('#5a3a22',1.4,[[3,11.4],[8,11.4]]);LN('#3a3a3a',.8,[[8,11.2],[14,11]])}else LN('#3a3a3a',.8,[[9.6,13],[9.8,4]])}
+  if(toolIs('Rifle')&&mode==='foot'){if(d==='l'||d==='r'){LN('#5a3a22',1.4,[[3,11.4],[8,11.4]]);LN('#3a3a3a',.8,[[8,11.2],[14,11]])}else LN('#3a3a3a',.8,[[9.6,13],[9.8,4]])}
   if(pl.swing>0&&mode==='foot'){const up=pl.swing>.12;LN('#8a5a2e',.9,up?[[8.5,10],[9.5,2]]:[[8.5,10],[11,17]]);E('#a0a6ae',up?9.8:11.2,up?2:17.2,1.6,1)}
   fl=false;
 }

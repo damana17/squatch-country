@@ -26,7 +26,7 @@ const nearClaim=()=>{const G=goldState();return G.claim&&dist(pl.x,pl.y,G.claim.
 function goldCands(cand){
   if(act()===1||mode!=='foot'||!S)return;
   if(inv('Gold Pan')&&windWaterAhead())cand(1.45,nearClaim()?'Pan your claim':'Pan for gold',panGold);
-  if(inv('Prospecting Pick')&&S.tool===0&&windDist(pl.x,pl.y)<4&&!windWaterAhead())cand(1.62,'Prospect the bank',prospect);
+  if(inv('Prospecting Pick')&&(toolIs('Hands')||toolIs('Prospecting Pick'))&&windDist(pl.x,pl.y)<4&&!windWaterAhead())cand(1.62,'Prospect the bank',prospect);
   const G=S.gold;if(G&&G.claim){const d=dist(pl.x,pl.y,G.claim.x,G.claim.y);if(d<1.6){if(!G.sluice&&inv('Sluice Box'))cand(d,'Set your sluice box on the claim',()=>{give('Sluice Box',-1);G.sluice={day:S.day,total:0};sfx.goal();toast('Sluice box set in the riffle. Check it in the mornin\'.')});else if(G.sluice)cand(d,'Check the sluice box',sluiceInfo)}}
 }
 function prospect(){

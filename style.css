@@ -107,3 +107,4 @@ dl.stats{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;marg
 @media (max-width:600px){#hudL{font-size:12px}#hDay{font-size:12px}#hudR{font-size:11px}#hGoal{font-size:11px}}
 /* Seller quotes keep their height so the buy buttons under them don't jump */
 .quote{min-height:calc(2 * 1.4em)}
+.tbar{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0 10px}.tslot{display:flex;flex-direction:column;align-items:center;padding:4px 2px;min-height:0;gap:2px;position:relative}.tslot canvas{width:32px;height:32px;image-rendering:pixelated}.tslot small{font-size:9px;line-height:1.1;text-align:center;white-space:normal;word-break:break-word}.tslot .tnum{position:absolute;top:1px;left:4px;font-size:9px;opacity:.7}.tslot.on{outline:3px solid #f3dc8f}

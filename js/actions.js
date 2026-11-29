@@ -29,8 +29,8 @@ function getAction(){
   const cand=(d,label,fn)=>{if(d<bd){bd=d;best={label,fn}}};
   for(const o0 of OBJ){const o=objOv(o0);if(!o||!o.lab)continue;const d=dist(pl.x,pl.y,o.x,o.y);if(o.t==='pump'&&dist(S.truck.x,S.truck.y,o.x,o.y)>5)cand(d,'Bring the truck over to fill up',()=>toast('Pull the truck up to the pump first.'));else cand(d,o.lab,o.fn||(()=>say(o.text.split('\n')[0],o.text.split('\n').slice(1).join('\n'))))}
   for(const o of storyObjs())if(o.lab)cand(dist(pl.x,pl.y,o.x,o.y)-.1,o.lab,o.fn);
-  if(act()===1&&ST().step==='knock'&&S.tool===0&&treeAhead())cand(1.2,'Do a wood knock',woodKnock);
-  if(act()>=2&&S.tool===0&&isNight()&&treeAhead())cand(1.6,'Do a wood knock',woodKnock);
+  if(act()===1&&ST().step==='knock'&&toolIs('Hands')&&treeAhead())cand(1.2,'Do a wood knock',woodKnock);
+  if(act()>=2&&toolIs('Hands')&&isNight()&&treeAhead())cand(1.6,'Do a wood knock',woodKnock);
   if(act()!==1){cand(dist(pl.x,pl.y,S.truck.x,S.truck.y)-.35,'Drive the truck',enterTruck);
   if(inv('Gas Can')&&S.gas<60)cand(dist(pl.x,pl.y,S.truck.x,S.truck.y)-.7,'Pour in a gas can',pourCan);
   if(S.canoeOnTruck){if(nearWater(S.truck.x,S.truck.y))cand(dist(pl.x,pl.y,S.truck.x,S.truck.y)-.45,'Unload the canoe',unloadCanoe)}
@@ -39,18 +39,19 @@ function getAction(){
   for(const a of animals)if(a.dead)cand(dist(pl.x,pl.y,a.x,a.y)-.2,`Field dress the ${a.k}`,()=>dress(a));
   const tx=Math.floor(pl.x),ty=Math.floor(pl.y);
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=tx+dx,y=ty+dy;if(at(x,y)===BU&&!S.picked[x+','+y])cand(dist(pl.x,pl.y,x+.5,y+.5),'Pick huckleberries',()=>pickBush(x,y))}
-  if(act()!==1){for(const m of shrooms)cand(dist(pl.x,pl.y,m.x,m.y)-.1,m.k==='Fly Agaric'?'Pick the red mushrooms':`Pick ${m.k}s`,()=>pickShroom(m));for(const m of sheds)cand(dist(pl.x,pl.y,m.x,m.y)-.1,`Pick up the ${m.k.toLowerCase()}`,()=>pickShed(m));if(season()==='Winter'&&S.up.axe&&S.tool===0&&treeAhead())cand(1.3,'Cut a Christmas tree',cutXmas)}
+  if(act()!==1){for(const m of shrooms)cand(dist(pl.x,pl.y,m.x,m.y)-.1,m.k==='Fly Agaric'?'Pick the red mushrooms':`Pick ${m.k}s`,()=>pickShroom(m));for(const m of sheds)cand(dist(pl.x,pl.y,m.x,m.y)-.1,`Pick up the ${m.k.toLowerCase()}`,()=>pickShed(m));if(season()==='Winter'&&S.up.axe&&toolIs('Hands')&&treeAhead())cand(1.3,'Cut a Christmas tree',cutXmas)}
   if(questsOn())for(const n of npcs)cand(dist(pl.x,pl.y,n.x,n.y)-.25,n.id==='brent'?'Talk to the lost hiker':`Talk to ${n.name}`,()=>talkNPC(n));
   if(rivalOn()&&S.rival&&S.rival.away<=0)cand(dist(pl.x,pl.y,S.rival.x,S.rival.y)-.2,'Talk to SquatchBro',rivalMenu);
   for(const c_ of S.cams||[])cand(dist(pl.x,pl.y,c_.x,c_.y)-.3,'Take down this trail cam',()=>{S.cams.splice(S.cams.indexOf(c_),1);give('Trail Cam');sfx.pick();toast('Trail cam back in your pack.')});
-  if(inv('Trail Cam')&&S.tool===0&&treeAhead())cand(1.5,'Strap a trail cam to this tree',placeCam);
+  if(inv('Trail Cam')&&toolIs('Hands')&&treeAhead())cand(1.5,'Strap a trail cam to this tree',placeCam);
   goldCands(cand);
-  if(dogActive()&&S.tool===0)cand(1.65,`Tell ${S.dog.name} to sniff`,sniff);
+  if(dogActive()&&toolIs('Hands'))cand(1.65,`Tell ${S.dog.name} to sniff`,sniff);
   if(S.cl&&S.cl.pkg&&dist(pl.x,pl.y,200.5,101.6)<2.2)cand(1,'Drop off Cletus\'s package',()=>{S.cl.pkg=0;give('Mystery Package',-1);S.money+=150;S.cl.heat+=15;addShady(3);sfx.pick();toast('A guy in a truck takes the box without a word. +$150.')});
   return best||toolAction();
 }
 function toolAction(){
-  switch(TOOLS[S.tool]){
+  const ex=extraToolAction(curTool());if(ex)return ex;
+  switch(curTool()){
     case'Rod':return{label:'Cast',fn:cast};
     case'Rifle':return mode==='foot'?{label:'Raise the rifle',fn:()=>enterFP('aim')}:null;
     case'Camera':{const lm=act()!==1&&nearLandmark();if(lm)return{label:`Frame a shot of ${LANDMARKS[lm].name}`,fn:()=>photoShoot(lm)};return{label:'Look through the camera',fn:()=>enterFP('cam')}}
