@@ -35,7 +35,7 @@ function sceneAction(){
     else if(c==='R')cand(d,'Talk to the cashier',()=>chatNPC(sc.npc[0]));
     else if(c==='K')cand(d,`Belly up to the bar`,()=>barMenu());
     else if(c==='C')cand(d,'Order food',()=>dinerMenu());
-    else if(c==='P'&&sc.kind==='bar')cand(d,'Shoot pool ($5)',poolGame);
+    else if(c==='P'&&sc.kind==='bar')cand(d,'Shoot pool',poolMenu);
     else if(c==='J')cand(d,'Play the jukebox ($1)',jukebox);
     else if(c==='D')cand(d,'Talk to Sheriff Pruitt',sheriffTalk);
     else if(c==='|'&&sc.kind==='jail')cand(d+.2,act()>=3?'Talk to Uncle Dale':'Talk to Uncle Dale through the bars',cellTalk);
@@ -151,7 +151,7 @@ function drawFurn(sc,c,x,y,X0,Y0){
     case'K':RR('#5a3a24',0,2,16,12,.6);LN('#8a6040',.8,[[0,3],[16,3]]);break;
     case'C':RR('#c8c0b0',0,2,16,12,.6);LN('#a8a090',.8,[[0,3],[16,3]]);break;
     case's':E('#8a2a20',8,9,4,3);LN('#555',.8,[[8,11],[8,15]]);break;
-    case'P':{const lx=sc.rows[y][x-1]==='P'?0:2,rx2=sc.rows[y][x+1]==='P'?16:14,ty=sc.rows[y-1][x]==='P'?0:2,by2=sc.rows[y+1][x]==='P'?16:14;RR('#5a3a24',lx-1,ty-1,rx2-lx+2,by2-ty+2,0,0);RR('#2e7a4a',lx,ty,rx2-lx,by2-ty,0,0);if(r()<.6)E(pick(['#f4f0e4','#d8402a','#e8c030','#2a6ad8']),4+r()*8,4+r()*8,1.1,1.1,0,0);break}
+    case'P':{if(sc.rows[y][x-1]==='P'||sc.rows[y-1][x]==='P')break;drawPoolTable(sc,x,y);break}
     case'T':RR('#8a6038',1,2,14,12,1.5);break;
     case'b':RR('#a8322a',1,1,14,14,3);break;
     case'G':RR('#8a8a8a',0,2,16,12,.6);E('#ff9a2a',8,8,4,1.5,0,0);break;
