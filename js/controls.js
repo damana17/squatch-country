@@ -38,7 +38,7 @@ function actionUp(){inp.held=false}
 addEventListener('keydown',e=>{
   if(e.target&&/^(INPUT|SELECT)$/.test(e.target.tagName)){if(e.code==='Enter')e.target.blur();return}
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.code))e.preventDefault();
-  if(e.code==='Escape'){if(modalH&&modalH._lock&&!$('#modal').hidden)return;if(!$('#modal').hidden&&started)closeModal();else if(started&&pov==='fp'&&fpKind!=='drive')exitFP();else if(started)openMenu('pack');return}
+  if(e.code==='Escape'){if(modalH&&modalH._lock&&!$('#modal').hidden){if(modalH.quit)modalH.quit();return}if(!$('#modal').hidden&&started)closeModal();else if(started&&pov==='fp'&&fpKind!=='drive')exitFP();else if(started)openMenu('pack');return}
   if(!$('#modal').hidden||!started)return;
   keys[e.code]=true;
   if(e.code==='Space'||e.code==='KeyE'||e.code==='Enter'){if(!e.repeat)actionDown();return}
@@ -86,7 +86,7 @@ function selTool(i){S.tool=i;sfx.click();updHotbar();if(fishing&&i!==1)endFish()
 const toastQ=[];let toastT=0;
 function toast(m){if(toastQ[toastQ.length-1]===m)return;toastQ.push(m);if(toastQ.length>4)toastQ.shift()}
 let modalH={};
-function openModal(html,h={}){const pn=$('#panel');pn.innerHTML=html;modalH=h;$('#modal').hidden=false;paused=true;inp.held=false;for(const k in keys)keys[k]=false;inp.jx=inp.jy=0;$('#knob').style.transform='';const f=pn.querySelector('.btn.hot')||pn.querySelector('.btn');if(f&&!isTouch)f.focus({preventScroll:true})}
+function openModal(html,h={}){const pn=$('#panel');pn.innerHTML=html;modalH=h;const xq=h._lock?h.quit:null;$('#xBtn').hidden=!!(h._lock&&!xq);$('#modal').hidden=false;paused=true;inp.held=false;for(const k in keys)keys[k]=false;inp.jx=inp.jy=0;$('#knob').style.transform='';const f=pn.querySelector('.btn.hot')||pn.querySelector('.btn');if(f&&!isTouch)f.focus({preventScroll:true})}
 function closeModal(){$('#modal').hidden=true;paused=false;modalH={}}
 $('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;sfx.click();const a=b.dataset.a;if(a==='close')return closeModal();if(modalH[a])modalH[a](b.dataset.v)});
 function say(title,text,btns=[['OK','close']],h={}){openModal(`<h2>${esc(title)}</h2>${String(text).split('\n').map(l=>`<p>${esc(l)}</p>`).join('')}<div class=btns>${btns.map((b,i)=>`<button class="btn${i===0?' hot':''}" data-a="${b[1]}">${esc(b[0])}</button>`).join('')}</div>`,h)}
@@ -123,3 +123,6 @@ addEventListener('dblclick',e=>e.preventDefault());
   document.addEventListener('touchmove',e=>{if(e.touches.length>1&&playing()&&e.cancelable)e.preventDefault()},{passive:false});
   for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>{if(playing())e.preventDefault()},{passive:false});
   document.addEventListener('touchend',e=>{const now=Date.now(),onGame=e.target.closest&&e.target.closest('#c,#touch,#hotbar');if(onGame&&now-lastEnd<400&&playing()&&e.cancelable)e.preventDefault();lastEnd=onGame?now:0},{passive:false});}
+
+// The X in the corner of every popup: closes it, or quits a game/shoot cleanly
+$('#xBtn').addEventListener('click',()=>{sfx.click();const h=modalH||{};if(h._lock){if(h.quit)h.quit();return}closeModal()});
