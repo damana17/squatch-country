@@ -303,7 +303,7 @@ function photoAlbum(selling,back){
   if(!P.album.length)h+='<p class=sub>Nothin\' in here yet.</p>';
   P.album.forEach((p,i)=>{h+=`<div class=row><div><b>${esc(LANDMARKS[p.id].name)} · ${phGrade(p.q)}</b><small>${p.q}/10 · ${PH_LTNAME[p.lt]}${p.wx!=='clear'?', '+p.wx:''} · ${p.se}, day ${p.day}</small></div><div class=r><button class=btn data-a=view data-v=${i}>Look</button>${selling?`<span class=price>$${phPrice(p.q)}</span><button class=btn data-a=sell data-v=${i}>Sell</button>`:''}</div></div>`});
   h+=`<div class=btns>${selling?'<button class=btn data-a=desk>Back to Marge</button>':''}<button class="btn hot" data-a=close>Done</button></div>`;
-  openModal(h,{view:i=>{const p=P.album[+i];if(!p)return;openModal(`<h2>${esc(LANDMARKS[p.id].name)}</h2><img class=polaroid src="${phURL(p)}" alt="Photo of ${esc(LANDMARKS[p.id].name)}"><p class=sub>${phGrade(p.q)} · ${p.q}/10 · ${PH_LTNAME[p.lt]}</p><div class=btns><button class="btn hot" data-a=bk>Back</button></div>`,{bk:()=>photoAlbum(selling,back)})},
+  openModal(h,{view:i=>{const p=P.album[+i];if(!p)return;openModal(`<h2>${esc(LANDMARKS[p.id].name)}</h2><img class=polaroid src="${phURL(p)}" alt="Photo of ${esc(LANDMARKS[p.id].name)}"><p class=sub>${phGrade(p.q)} · ${p.q}/10 · ${PH_LTNAME[p.lt]}</p><div class=btns>${selling?'':'<button class=btn data-a=fr>Frame it for the house ($15)</button>'}<button class="btn hot" data-a=bk>Back</button></div>`,{fr:()=>{framePhoto(+i);photoAlbum(selling,back)},bk:()=>photoAlbum(selling,back)})},
     sell:i=>{const p=P.album[+i];if(!p)return;P.album.splice(+i,1);S.money+=phPrice(p.q);xp('Photography',3);sfx.pick();photoAlbum(selling,back)},desk:()=>photoDesk(back)});
 }
 // Camera tool near a viewpoint frames a landmark shot instead of the squatch viewfinder

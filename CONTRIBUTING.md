@@ -98,6 +98,7 @@ Keep the right version (or combine both), delete the marker lines, then `git add
 | `js/shot.js` | Pixel-accurate shot placement, kill zones, wounded animals and blood trails |
 | `js/winter.js` | Snow cover, frozen lakes, snowfields, sno-parks, downhill run minigame, winter rescues, ice fishing, snowmen |
 | `js/winter-shelter.js` | No camping in winter: cabin or motel only |
+| `js/home.js` | Multi-room home decorating, catalog furniture, framed photos, fish mounts, comfort |
 | `js/shady.js` | Shady score (drugs, Rusty's lab, poaching, foraging) |
 | `js/photography.js` | Photography skill, painted landmark photos, Pioneer photo assignments, album |
 | `js/photo-spots.js` | More photo spots (Columbia Gorge, Beaver, Wind Mountain, Drano Lake, Mt. Hood from Underwood, Ape Cave, Panther Creek Falls, Falls Creek Falls): their viewpoints, paintings and photo jobs. Add new spots here |
