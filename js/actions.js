@@ -110,10 +110,7 @@ function talkDale(){
 function pump(){const gp=(lastZone==='Trout Lake'?1.25:lastZone==='Carson'?1.1:1)*gasPriceMult()*(lastZone==='Cougar'&&owns('store')&&bizUps('store').pumps?.75:1);const need=Math.ceil((100-S.gas)/4*gp);if(need<=0||S.gas>=99.5)return toast('Tank\'s full.');const pay=Math.min(need,S.money);if(pay<=0)return toast("You're broke, bud.");S.money-=pay;S.gas=Math.min(100,S.gas+pay*4/gp);gasWarn=false;sfx.pick();xp('Mechanics',2);toast(`Filled up for $${pay}.${gp>1?' Gas costs more out here.':''}`)}
 function cave(){
   if(!S.up.lantern)return say('Ape Cave','The tube goes back into the dark farther than you can see. Cold air breathin\' out of it.\nYou\'re gonna want a lantern from the Cougar Store before you go in there.');
-  if(S.caveDay===S.day)return say('Ape Cave','You already poked around in there today. Your knees say no.');
-  if(!useEnergy(10))return;S.caveDay=S.day;S.ev++;S.time+=60;
-  say('Ape Cave','Way back in the lava tube your lantern finds a footprint pressed in old mud. Seventeen inches, heel to toe. Five toes.\nYou back out real slow. Squatch sign +1.');
-  if(S.ev>=5)award('evid5');
+  enterScene('apecave');toast('Cold air and the smell of wet rock. The Meatball\'s in the Lower Cave to the left; the rough Upper Cave goes right.');
 }
 function vista(id){
   const names={adams:['Mt. Adams Viewpoint','Mount Adams, over 12,000 feet of snow and rock. Second-tallest in Washington. Big enough to make its own weather.'],helens:['Mt. St. Helens Viewpoint','Mount St. Helens blew her top May 18, 1980. Took 1,300 feet off the summit. Still steamin\' some days.'],falls:['Lower Lewis Falls','The Lewis River pours over a wide basalt shelf. Steelhead and Chinook run this water.']};
