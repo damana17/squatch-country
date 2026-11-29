@@ -94,7 +94,7 @@ const MAIL=[
 // Once-a-day things (a pew nap, a shift, the mail)
 function onceToday(k){S.daily=S.daily||{};if(S.daily[k]===S.day)return false;S.daily[k]=S.day;return true}
 function sceneTown(){return TOWN_OF[S.scene]}
-function clerkLine(sc){const n=(sc.npc||[]).find(n=>n.lines);return n?`<p class=sub>${esc(n.name)}: "${esc(pick(n.lines))}"</p>`:''}
+function clerkLine(sc){const n=(sc.npc||[]).find(n=>n.lines);return n?`<p class="sub quote">${esc(n.name)}: "${esc(keepPick('clerk:'+n.name,n.lines))}"</p>`:''}
 
 // The store menu used by every shop interior
 function storeMenu(){

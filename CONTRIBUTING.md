@@ -90,6 +90,7 @@ Keep the right version (or combine both), delete the marker lines, then `git add
 | `js/events.js` | 1980 flashback, festivals |
 | `js/extras.js` | Extra items and glue code |
 | `js/bar-games.js` | Bar games |
+| `js/pool.js` | Tavern pool table drawing and pool games (race, nine-ball, bank, trick shots) |
 | `js/npcs.js` | NPCs and side quests |
 | `js/world-extras.js` | Weather, mushrooms, sheds, Christmas tree, cabin decor, random side quests |
 | `js/skill-perks.js` | Perks for every skill level 2-10, workbench crafts, recipes, wrench jobs, snowmobile |

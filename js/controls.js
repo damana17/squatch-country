@@ -87,7 +87,10 @@ const toastQ=[];let toastT=0;
 function toast(m){if(toastQ[toastQ.length-1]===m)return;toastQ.push(m);if(toastQ.length>4)toastQ.shift()}
 let modalH={};
 function openModal(html,h={}){const pn=$('#panel');pn.innerHTML=html;modalH=h;const xq=h._lock?h.quit:null;$('#xBtn').hidden=!!(h._lock&&!xq);$('#modal').hidden=false;paused=true;inp.held=false;for(const k in keys)keys[k]=false;inp.jx=inp.jy=0;$('#knob').style.transform='';const f=pn.querySelector('.btn.hot')||pn.querySelector('.btn');if(f&&!isTouch)f.focus({preventScroll:true})}
-function closeModal(){$('#modal').hidden=true;paused=false;modalH={}}
+let stickyQ={};
+// Pick a line once and keep it while you're in the same menu (so re-drawing after a purchase doesn't change it)
+function keepPick(k,arr){if(!(k in stickyQ))stickyQ[k]=pick(arr);return stickyQ[k]}
+function closeModal(){$('#modal').hidden=true;paused=false;modalH={};stickyQ={}}
 $('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;sfx.click();const a=b.dataset.a;if(a==='close')return closeModal();if(modalH[a])modalH[a](b.dataset.v)});
 function say(title,text,btns=[['OK','close']],h={}){openModal(`<h2>${esc(title)}</h2>${String(text).split('\n').map(l=>`<p>${esc(l)}</p>`).join('')}<div class=btns>${btns.map((b,i)=>`<button class="btn${i===0?' hot':''}" data-a="${b[1]}">${esc(b[0])}</button>`).join('')}</div>`,h)}
 function award(id){if(S.flags[id])return;S.flags[id]=true;const g=GOALS.find(x=>x[0]===id);if(!g)return;if(g[2])S.money+=g[2];sfx.goal();toast(`Journal: ${g[1]}${g[2]?` (+$${g[2]})`:''}`)}
@@ -95,7 +98,7 @@ function fmtTime(m){let h=Math.floor(m/60)%24;const mm=String(Math.floor(m%60/10
 let hudCache='';
 function updHud(){
   const surf=mode==='truck'?(SURF[tAt(pl.x,pl.y)]||''):'';const s=[storyGoal(),FL?Math.round(FL.t):'',S.weather,S.day,fmtTime(S.time),S.money,Math.round(S.energy),mode,Math.round(S.gas),S.ev,lastZone,surf].join('|');if(s===hudCache)return;hudCache=s;
-  $('#hDay').textContent=act()===1?'Apr 1, 1969':FL?flashClock():`${season()} ${dom()} ${WXI[wx()]}`;$('#hGoal').textContent=storyGoal();$('#hGoal').hidden=!ST()&&!FL;$('#hTime').textContent=fmtTime(S.time);$('#hMoney').textContent=S.dev&&S.dev.inf?'$∞':'$'+S.money;$('#hEnT').textContent=mode==='truck'?`Gas ${Math.round(S.gas)}% · ${surf}`:`Energy ${Math.round(S.energy)}`;
+  const narrow=innerWidth<600;$('#hDay').textContent=act()===1?(narrow?'Apr 1 \'69':'Apr 1, 1969'):FL?flashClock():`${narrow?season().slice(0,3):season()} ${dom()} ${dark()>.3&&wx()==='clear'?'☾':WXI[wx()]}`;$('#hGoal').textContent=storyGoal();$('#hGoal').hidden=!ST()&&!FL;$('#hTime').textContent=fmtTime(S.time);$('#hMoney').textContent=S.dev&&S.dev.inf?'$∞':'$'+S.money;$('#hEnT').textContent=mode==='truck'?`Gas ${Math.round(S.gas)}%${narrow?'':' · '+surf}`:`Energy ${Math.round(S.energy)}`;
   $('#hEn').style.width=clamp(S.energy,0,100)+'%';$('#hEn').style.background=S.energy<25?'#e05030':'#8bc34a';
   $('#gasWrap').hidden=mode!=='truck';$('#hGas').style.width=clamp(S.gas,0,100)+'%';
   $('#hEv').textContent='Squatch sign: '+S.ev;$('#hZone').textContent=lastZone;updHotbar();miniTop=$('#hudR').getBoundingClientRect().bottom;

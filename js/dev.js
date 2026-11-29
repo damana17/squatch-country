@@ -17,7 +17,7 @@ const isDev=()=>!!(S&&S.dev);
 let devOn=/[?&]dev(=1)?(&|$)/.test(location.search);
 try{if(localStorage.getItem('squatchDevOn')==='1')devOn=true}catch(e){}
 
-function devShowTitle(){const b=$('#bDev');if(b)b.hidden=!devOn}
+function devShowTitle(){const b=$('#bDev');if(b)b.hidden=!devOn;const c=$('#bDevCont');if(c){let has=false;try{const v=localStorage.getItem(DEV_SAVE);has=!!(v&&JSON.parse(v).day)}catch(e){}c.hidden=!(devOn&&has)}}
 function devToggle(){devOn=!devOn;try{localStorage.setItem('squatchDevOn',devOn?'1':'0')}catch(e){}devShowTitle();toast(devOn?'Developer mode on':'Developer mode off')}
 
 // Read the current form values (or defaults)
@@ -78,6 +78,7 @@ function devPanel(){
   const skl=k=>inGame?lv(k):5;
   const opt=(arr,sel)=>arr.map(([v,l])=>`<option value="${v}"${v===sel?' selected':''}>${esc(l)}</option>`).join('');
   let h=`<h2>Developer mode</h2><p class=sub>Testing only. Dev games use their own save slot.</p>`;
+  h+=devSavesHTML(inGame);
   h+=`<h3>Jump to</h3><label class=lab>Start point<select id=dvJump class=dvIn>${opt(DEV_JUMPS,'free')}</select></label>`;
   h+=`<h3>Money</h3><label class=lab><input type=checkbox id=dvInf ${cur.inf?'checked':''} style="display:inline;width:auto"> Infinite money</label><label class=lab>Amount<input id=dvMoney type=number min=0 value="${cur.money>=1e6&&cur.inf?5000:cur.money}"></label>`;
   h+=`<h3>Skills</h3><div class=btns>${[1,5,10].map(n=>`<button class=btn data-a=allsk data-v=${n}>All to ${n}</button>`).join('')}</div>`;
@@ -90,15 +91,42 @@ function devPanel(){
   openModal(h,{
     allsk:n=>SKILLS.forEach(k=>{$('#dvS_'+k.replace(/ /g,'_')).value=n}),
     start:()=>devStart(devForm()),
-    apply:()=>{devApply(devForm());closeModal();toast('Dev settings applied.')}
+    apply:()=>{devApply(devForm());closeModal();toast('Dev settings applied.')},
+    ...devSaveHandlers()
   });
 }
 
-// Infinite money: keep the wallet topped up
-function devTick(){if(started&&S&&S.dev&&S.dev.inf&&S.money<1e6)S.money=1e6}
+// Infinite money: keep the wallet topped up. Dev games also autosave every 30 seconds.
+let devAutoT=0;
+function devTick(){if(started&&S&&S.dev&&S.dev.inf&&S.money<1e6)S.money=1e6;if(started&&S&&S.dev&&!paused&&T-devAutoT>30){devAutoT=T;save()}}
+
+/* ---------- dev saves: continue, three slots, export and import ---------- */
+const DEV_SLOTS=['squatchDevSlot1','squatchDevSlot2','squatchDevSlot3'];
+const lsGet=k=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('Couldn\'t save: browser storage is full or blocked.');return false}};
+function saveLabel(st){if(!st||!st.day)return'empty';const se=SEASONS[Math.floor((st.day-1)/28)%4],act_=st.story?`Act ${st.story.act}`:'Free play';return`${act_} · ${se} ${((st.day-1)%28)+1} · $${st.money}${st.savedAt?` · saved ${new Date(st.savedAt).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`:''}`}
+function devLoad(st){if(!st||!st.day)return toast('Nothin\' saved there.');st.dev=st.dev||{};closeModal();S=null;startGame(st);toast('Dev game loaded.')}
+function devSavesHTML(inGame){
+  const cont=lsGet(DEV_SAVE);
+  let h=`<h3>Saves</h3><p class=sub>Dev games save on their own every 30 seconds, when you sleep and when you leave the page. Reloading for an update? Pick up right where you were.</p>`;
+  h+=`<div class=row><div><b>Continue dev game</b><small>${esc(saveLabel(cont))}</small></div><div class=r><button class=btn data-a=dcont ${cont&&cont.day?'':'disabled'}>Continue</button></div></div>`;
+  DEV_SLOTS.forEach((k,i)=>{const st=lsGet(k);h+=`<div class=row><div><b>Slot ${i+1}</b><small>${esc(saveLabel(st))}</small></div><div class=r>${inGame?`<button class=btn data-a=dslot data-v=${i}>Save here</button>`:''}<button class=btn data-a=dload data-v=${i} ${st&&st.day?'':'disabled'}>Load</button></div></div>`});
+  h+=`<div class=btns>${inGame?'<button class=btn data-a=dexp>Export save file</button>':''}<button class=btn data-a=dimp>Import save file</button></div>`;
+  return h;
+}
+function devSnapshot(){save();const st=JSON.parse(JSON.stringify(S));st.savedAt=Date.now();return st}
+function devDownload(st){const blob=new Blob([JSON.stringify(st)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`squatch-dev-save-day${st.day}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);document.body.removeChild(a)},500)}
+function devSaveHandlers(){return{
+  dcont:()=>devLoad(lsGet(DEV_SAVE)),
+  dslot:i=>{if(lsSet(DEV_SLOTS[+i],devSnapshot())){toast(`Saved to slot ${+i+1}.`);devPanel()}},
+  dload:i=>devLoad(lsGet(DEV_SLOTS[+i])),
+  dexp:()=>{devDownload(devSnapshot());toast('Save file downloaded. Keep it somewhere safe.')},
+  dimp:()=>{const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f)return;f.text().then(t=>{let st=null;try{st=JSON.parse(t)}catch(e){}if(!st||!st.day||!st.player)return toast('That doesn\'t look like a Squatch Country save file.');devLoad(st)})};inp.click()}
+}}
 
 // Title button and backtick key
-{const box=$('#tbox .btns');if(box){const b=document.createElement('button');b.className='btn';b.id='bDev';b.textContent='Developer';b.hidden=true;b.addEventListener('click',()=>{au();devPanel()});box.appendChild(b)}devShowTitle()}
+{const box=$('#tbox .btns');if(box){const b=document.createElement('button');b.className='btn';b.id='bDev';b.textContent='Developer';b.hidden=true;b.addEventListener('click',()=>{au();devPanel()});box.appendChild(b);
+  const c=document.createElement('button');c.className='btn';c.id='bDevCont';c.textContent='Continue dev game';c.hidden=true;c.addEventListener('click',()=>{au();devLoad(lsGet(DEV_SAVE))});box.appendChild(c)}devShowTitle()}
 addEventListener('keydown',e=>{
   if(e.code!=='Backquote'||(e.target&&/INPUT|SELECT/.test(e.target.tagName)))return;
   if(!started){if(!devOn)devToggle();devPanel();return}

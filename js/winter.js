@@ -35,6 +35,7 @@ function paintSnow(gc,lay,tx0,ty0,S_,tw,th){
     if(!deep&&!road&&hh(10)<.25){gc.globalAlpha=.4;gc.fillStyle=t===G?'#7a8a5a':'#5a5040';gc.beginPath();gc.arc(ox+hh(11)*S_,oy+hh(12)*S_,S_*.12,0,6.283);gc.fill()}
     if(road){gc.globalAlpha=.25;gc.strokeStyle='#8a8a90';gc.lineWidth=Math.max(.6,S_*.05);gc.beginPath();gc.moveTo(ox+.35*S_,oy);gc.lineTo(ox+.35*S_,oy+S_);gc.moveTo(ox+.65*S_,oy);gc.lineTo(ox+.65*S_,oy+S_);gc.stroke()}
   }
+  drawTrails(gc,tx0,ty0,S_,true);
   gc.globalAlpha=1;
 }
 // Snow-capped copies of tree sprites: white wherever a pixel has open sky a few rows above it
@@ -115,7 +116,7 @@ function snowRun(kind,contest,sp){
     else{g.strokeStyle=kind==='board'?'#2a2a2a':'#c83a2a';g.lineWidth=kind==='board'?6:3;if(kind==='board'){g.beginPath();g.moveTo(-11,6);g.lineTo(11,6);g.stroke()}else{g.beginPath();g.moveTo(-5,-6);g.lineTo(-5,12);g.moveTo(5,-6);g.lineTo(5,12);g.stroke()}
       const o=OUTFITS[(S.look||{}).outfit]||OUTFITS.flannel;g.fillStyle=o.shirt;g.fillRect(-6,-10,12,12);g.fillStyle='#e3b08a';g.beginPath();g.arc(0,-14,4.5,0,7);g.fill();g.fillStyle=(HATS[(S.look||{}).hat]||HATS.cap).col;g.fillRect(-5,-19,10,4)}
     g.restore();
-    g.fillStyle='#2e1c0d';g.font="14px 'Pixelify Sans',sans-serif";g.textAlign='left';g.fillText(`${t.toFixed(1)}s`,8,18);g.textAlign='right';g.fillText(kind==='ski'?`Gates ${gatesOk}/${gates.length}`:kind==='board'?`Tricks ${trickPts}`:`${Math.round(dy/L*100)}%`,Wd-8,18);
+    g.fillStyle='#2e1c0d';g.font="14px 'Tiny5','Pixelify Sans',sans-serif";g.textAlign='left';g.fillText(`${t.toFixed(1)}s`,8,18);g.textAlign='right';g.fillText(kind==='ski'?`Gates ${gatesOk}/${gates.length}`:kind==='board'?`Tricks ${trickPts}`:`${Math.round(dy/L*100)}%`,Wd-8,18);
     g.fillStyle='#2a5ad8';g.fillRect(0,Hh-4,Wd*Math.min(1,dy/L),4);
     if(dy>=L){run=false;finish();return}
     requestAnimationFrame(tick)};

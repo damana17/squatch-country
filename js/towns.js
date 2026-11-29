@@ -35,7 +35,7 @@ function sceneAction(){
     else if(c==='R')cand(d,'Talk to the cashier',()=>chatNPC(sc.npc[0]));
     else if(c==='K')cand(d,`Belly up to the bar`,()=>barMenu());
     else if(c==='C')cand(d,'Order food',()=>dinerMenu());
-    else if(c==='P'&&sc.kind==='bar')cand(d,'Shoot pool ($5)',poolGame);
+    else if(c==='P'&&sc.kind==='bar')cand(d,'Shoot pool',poolMenu);
     else if(c==='J')cand(d,'Play the jukebox ($1)',jukebox);
     else if(c==='D')cand(d,'Talk to Sheriff Pruitt',sheriffTalk);
     else if(c==='|'&&sc.kind==='jail')cand(d+.2,act()>=3?'Talk to Uncle Dale':'Talk to Uncle Dale through the bars',cellTalk);
@@ -56,7 +56,7 @@ function aisle(c){
 }
 function eatOut(n,price,en){if(S.money<price)return toast("Can't cover that one, hon.");S.money-=price;addRep(TOWN_OF[S.scene],2);S.energy=Math.min(100,S.energy+en);S.time+=25;sfx.pick();toast(`${n}. ${pick(['Hits the spot.','Now that\'s good eatin\'.','You might need a nap.','Worth every penny.'])} +${en} energy`)}
 function dinerMenu(){const sc=sc_(),w=sc.npc[0];
-  let h=`<h2>${esc(sc.name)}</h2><p class=sub>${esc(w.name)}: "${esc(pick(w.lines))}"</p><p><b>You've got $${S.money}</b> · Energy ${Math.round(S.energy)}</p>`;
+  let h=`<h2>${esc(sc.name)}</h2><p class="sub quote">${esc(w.name)}: "${esc(keepPick('diner:'+w.name,w.lines))}"</p><p><b>You've got $${S.money}</b> · Energy ${Math.round(S.energy)}</p>`;
   for(const[n,pr,en]of sc.menu)h+=`<div class=row><div><b>${esc(n)}</b><small>+${en} energy, eat it here</small></div><div class=r><span class=price>$${pr}</span><button class=btn data-a=eat data-v="${esc(n)}" ${S.money<pr?'disabled':''}>Order</button></div></div>`;
   for(const[n,pr]of sc.togo||[])h+=`<div class=row><div><b>${esc(n)} to go</b><small>Whole pie for the road, +${ITEMS[n].en} energy</small></div><div class=r><span class=price>$${pr}</span><button class=btn data-a=togo data-v="${esc(n)}" ${S.money<pr?'disabled':''}>Box it</button></div></div>`;
   h+=clueRow(TOWN_OF[S.scene]);
@@ -65,7 +65,7 @@ function dinerMenu(){const sc=sc_(),w=sc.npc[0];
 }
 function barMenu(){const sc=sc_(),b=sc.npc.find(n=>n.bartender);
   const opts=[['draft','Draft beer',4,'Drink it here'],['shot','Shot of whiskey',5,'Burns goin\' down'],['six','Six-pack to go',9,'For the campfire'],['round','Buy the bar a round',20,'Loosens lips. Locals talk Squatch.'],['ask','Ask about Bigfoot',0,'Free, and worth every penny']];
-  let h=`<h2>${esc(sc.name)}</h2><p class=sub>${esc(b.name)}: "${esc(pick(b.lines))}"</p><p><b>You've got $${S.money}</b>${buzz>=2?' · You\'re feelin\' it':''}</p>`;
+  let h=`<h2>${esc(sc.name)}</h2><p class="sub quote">${esc(b.name)}: "${esc(keepPick('bar:'+b.name,b.lines))}"</p><p><b>You've got $${S.money}</b>${buzz>=2?' · You\'re feelin\' it':''}</p>`;
   for(const[k,n,pr,d]of opts)h+=`<div class=row><div><b>${n}</b><small>${d}</small></div><div class=r>${pr?`<span class=price>$${pr}</span>`:''}<button class=btn data-a=${k} ${S.money<pr?'disabled':''}>${pr?'Order':'Ask'}</button></div></div>`;
   h+=`<div class=row><div><b>Work a shift</b><small>3 hours behind the bar. Hospitality ${lv('Hospitality')}</small></div><div class=r><button class=btn data-a=shift>Work</button></div></div><div class=row><div><b>Darts</b><small>$3, nine darts, beat the house to win $8</small></div><div class=r><button class=btn data-a=darts ${S.money<3?'disabled':''}>Play</button></div></div><div class=row><div><b>Arm wrestle</b><small>$10 bet, pays $25</small></div><div class=r><button class=btn data-a=arm ${S.money<10?'disabled':''}>Go</button></div></div>`;
   if(S.scene==='bar_cougar')h+=clueRow('Cougar')+bizRow('tavern');
@@ -136,7 +136,7 @@ function renderScene(){
     if(c==='E'){ctx.fillStyle='#7a5a3a';ctx.fillRect(X0,Y0+ts*.6,ts+1,ts*.4)}
   }
   const L=[],seen={};
-  for(let y=0;y<shh;y++)for(let x=0;x<sw;x++){const c=rows[y][x];if('#.E'.includes(c))continue;L.push({y:y+1,f:()=>drawFurn(sc,c,x,y,x*ts+ox,y*ts+oy)});if(sc.kind==='grocery'&&GROC[c]&&!seen[c]){seen[c]=1;L.push({y:999,f:()=>{const X0=x*ts+ox,Y0=y*ts+oy-ts*.55,t=GROC[c][0];ctx.font=`${Math.round(ts*.26)}px 'Pixelify Sans',sans-serif`;const w=ctx.measureText(t).width+ts*.3;ctx.fillStyle='#2a5a3a';ctx.fillRect(X0,Y0,w,ts*.42);ctx.fillStyle='#f3dc8f';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(t,X0+ts*.15,Y0+ts*.22)}})}}
+  for(let y=0;y<shh;y++)for(let x=0;x<sw;x++){const c=rows[y][x];if('#.E'.includes(c))continue;L.push({y:y+1,f:()=>drawFurn(sc,c,x,y,x*ts+ox,y*ts+oy)});if(sc.kind==='grocery'&&GROC[c]&&!seen[c]){seen[c]=1;L.push({y:999,f:()=>{const X0=x*ts+ox,Y0=y*ts+oy-ts*.55,t=GROC[c][0];ctx.font=`${Math.round(ts*.26)}px 'Tiny5','Pixelify Sans',sans-serif`;const w=ctx.measureText(t).width+ts*.3;ctx.fillStyle='#2a5a3a';ctx.fillRect(X0,Y0,w,ts*.42);ctx.fillStyle='#f3dc8f';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(t,X0+ts*.15,Y0+ts*.22)}})}}
   for(const n of sc.npc||[])L.push({y:n.y,f:()=>n.cat?drawCat(n.x*ts+ox,n.y*ts+oy):drawPerson(n.x*ts+ox,n.y*ts+oy,n.d,0,n.o)});
   L.push({y:pl.y,f:()=>drawPlayer(pl.x*ts+ox,pl.y*ts+oy)});
   L.sort((a,b)=>a.y-b.y);for(const it of L)it.f();
@@ -151,7 +151,7 @@ function drawFurn(sc,c,x,y,X0,Y0){
     case'K':RR('#5a3a24',0,2,16,12,.6);LN('#8a6040',.8,[[0,3],[16,3]]);break;
     case'C':RR('#c8c0b0',0,2,16,12,.6);LN('#a8a090',.8,[[0,3],[16,3]]);break;
     case's':E('#8a2a20',8,9,4,3);LN('#555',.8,[[8,11],[8,15]]);break;
-    case'P':{const lx=sc.rows[y][x-1]==='P'?0:2,rx2=sc.rows[y][x+1]==='P'?16:14,ty=sc.rows[y-1][x]==='P'?0:2,by2=sc.rows[y+1][x]==='P'?16:14;RR('#5a3a24',lx-1,ty-1,rx2-lx+2,by2-ty+2,0,0);RR('#2e7a4a',lx,ty,rx2-lx,by2-ty,0,0);if(r()<.6)E(pick(['#f4f0e4','#d8402a','#e8c030','#2a6ad8']),4+r()*8,4+r()*8,1.1,1.1,0,0);break}
+    case'P':{if(sc.rows[y][x-1]==='P'||sc.rows[y-1][x]==='P')break;drawPoolTable(sc,x,y);break}
     case'T':RR('#8a6038',1,2,14,12,1.5);break;
     case'b':RR('#a8322a',1,1,14,14,3);break;
     case'G':RR('#8a8a8a',0,2,16,12,.6);E('#ff9a2a',8,8,4,1.5,0,0);break;

@@ -5,6 +5,7 @@ const dk=document.createElement('canvas'),dctx=dk.getContext('2d');
 const W=250,H=190;
 const G=0,F=1,TR=2,LK=3,DP=4,RV=5,MD=6,RD=7,TL=8,RK=9,LV=10,SH=11,BR=12,BD=13,BU=14,DK=15,CV=16,CR=17,PZ=18,RL=19,OR=20,NTILE=21;
 const map=new Uint8Array(W*H);
+let TRAILS=[];
 const at=(x,y)=>(x<0||y<0||x>=W||y>=H)?TR:map[y*W+x];
 const set=(x,y,t)=>{if(x>=0&&y>=0&&x<W&&y<H)map[y*W+x]=t};
 const tAt=(x,y)=>at(Math.floor(x),Math.floor(y));
@@ -75,6 +76,7 @@ function stampTown(t,earlier=[]){
     set(x,y,tt===undefined?G:tt)}});
 }
 function gen(){
+  TRAILS=[];
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const n=fbm(x/9,y/9),m=fbm(x/13+40,y/13+40);let t=F;if(m>.64)t=G;else if(hash(x+999,y+31)<.2+.55*n)t=TR;if(x<3||y<3||x>=W-3||y>=H-3)t=TR;map[y*W+x]=t}
   const notW=(x,y)=>!WATER(at(x,y));
   for(let y=15;y<48;y++)for(let x=76;x<118;x++){const d=Math.hypot((x+.5-96)/14,(y+.5-30)/8.5)+(vnoise(x/4,y/4)-.5)*.3;if(d<.62)set(x,y,DP);else if(d<1)set(x,y,LK);else if(d<1.22)set(x,y,SH)}
@@ -91,7 +93,7 @@ function gen(){
   road([[64,77],[50,82],[36,85],[24,86]]);
   line([[36,85],[31,78],[20,80],[17,90],[27,94],[36,85]],2.6,(x,y)=>{if(at(x,y)===TR)set(x,y,G)});line([[36,85],[31,78],[20,80],[17,90],[27,94],[36,85]],1.2,(x,y)=>{if(!WATER(at(x,y)))set(x,y,MD)});
   road([[70,92],[85,93],[100,90],[114,88],[121,87]]);
-  const trail=pts=>{line(pts,1.6,(x,y)=>{const t=at(x,y);if(t===TR||t===BU||t===RK)set(x,y,F)});line(pts,1.1,(x,y)=>{if(WATER(at(x,y)))set(x,y,BR)});line(pts,.5,(x,y)=>{const t=at(x,y);if(t!==RD&&t!==BR&&t!==DK&&t!==G)set(x,y,TL)})};
+  const trail=pts=>{TRAILS.push(pts);line(pts,1.6,(x,y)=>{const t=at(x,y);if(t===TR||t===BU||t===RK)set(x,y,F)});line(pts,1.1,(x,y)=>{if(WATER(at(x,y)))set(x,y,BR)});line(pts,.5,(x,y)=>{const t=at(x,y);if(t!==RD&&t!==BR&&t!==DK&&t!==G)set(x,y,TL)})};
   trail([[57,63],[50,58],[44,52],[40,46],[34,36],[28,26],[23,17]]);
   trail([[52,60],[48,56]]);
   trail([[97,43],[106,44],[114,40],[118,30],[117,20],[116,14]]);

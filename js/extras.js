@@ -17,7 +17,7 @@ let miniTop=60,miniHit=null;cv.addEventListener('pointerdown',e=>{if(!started||p
 function drawMini(vw,vh){
   if(!mmCanvas)buildMM();const fp_=pov==='fp',rot=fp_?-cam.h-Math.PI/2:0,ccx=fp_?cam.x:pl.x,ccy=fp_?cam.y:pl.y;
   const R=Math.min(vw,vh)*.13,cx=vw-R-12*dpr,cy=R+(miniTop+10)*dpr,k=R/16;miniHit={x:cx/dpr,y:cy/dpr,r:R/dpr+6};
-  ctx.save();ctx.globalAlpha=.92;ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.clip();ctx.fillStyle='#1d452a';ctx.fillRect(cx-R,cy-R,R*2,R*2);ctx.imageSmoothingEnabled=false;ctx.translate(cx,cy);ctx.rotate(rot);ctx.drawImage(mmCanvas,-ccx*k,-ccy*k,W*k,H*k);
+  ctx.save();ctx.globalAlpha=.92;ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.clip();ctx.fillStyle='#1d452a';ctx.fillRect(cx-R,cy-R,R*2,R*2);ctx.imageSmoothingEnabled=false;ctx.translate(cx,cy);ctx.rotate(rot);ctx.drawImage(mmCanvas,-ccx*k,-ccy*k,W*k,H*k);if(dark()>.05){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=`rgba(8,12,35,${dark()*.55})`;ctx.fillRect(cx-R,cy-R,R*2,R*2);ctx.translate(cx,cy);ctx.rotate(rot)}
   const dot=(x,y,c,r)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc((x-ccx)*k,(y-ccy)*k,r*dpr,0,6.283);ctx.fill()};
   if(!S.scene){if(mode!=='truck'&&act()!==1){ctx.fillStyle='#fff';ctx.fillRect((S.truck.x-ccx)*k-3*dpr,(S.truck.y-ccy)*k-3*dpr,6*dpr,6*dpr)}
   for(const a of animals)if(a.dead)dot(a.x,a.y,'#ff3030',4);
@@ -37,7 +37,7 @@ function drawMini(vw,vh){
   else{const sx=a.x*ts+view.ox,sy=a.y*ts+view.oy,m=40*dpr;if(sx>m&&sx<vw-m&&sy>m*2&&sy<vh-m*3){arrow(sx,sy-16*p-Math.abs(Math.sin(T*4))*6*dpr,Math.PI/2,12*dpr,'#ff3030')}else{const px=pl.x*ts+view.ox,py=pl.y*ts+view.oy-10*p;const ex=px+Math.cos(wa)*70*dpr,ey=py+Math.sin(wa)*70*dpr;arrow(ex,ey,wa,14*dpr,'#ff3030');label(ex,ey+22*dpr,`${a.k} ${yd} yd`)}}
 }
 function arrow(x,y,a,s,c){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle=c;ctx.strokeStyle='#2e1c0d';ctx.lineWidth=2.5*dpr;ctx.beginPath();ctx.moveTo(s,0);ctx.lineTo(-s*.7,-s*.75);ctx.lineTo(-s*.35,0);ctx.lineTo(-s*.7,s*.75);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore()}
-function label(x,y,t){ctx.font=`${Math.round(13*dpr)}px 'Pixelify Sans',sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3*dpr;ctx.strokeStyle='#1a0f06';ctx.strokeText(t,x,y);ctx.fillStyle='#f3dc8f';ctx.fillText(t,x,y)}
+function label(x,y,t){ctx.font=`${Math.round(13*dpr)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3*dpr;ctx.strokeStyle='#1a0f06';ctx.strokeText(t,x,y);ctx.fillStyle='#f3dc8f';ctx.fillText(t,x,y)}
 let PROPS=[];
 const PROPSET=[['stump','logpile','bear','stump','logpile','sawblade'],['lamp','bench','planter','lamp','planter','anchor'],['barrel','wheel','spring','barrel','trough','spring'],['fence','hay','berrystand','fence','hay','flowers'],['bench','anchor','barrel','planter','bench','lamp'],['barrel','anchor','stump','barrel','logpile','trough'],['fence','flowers','hay','berrystand','fence','barrel']];
 function buildProps(){PROPS=[];const near=(x,y,set)=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(set.includes(at(x+dx,y+dy)))return true}return false};

@@ -91,7 +91,7 @@ function paintRoom(c,room){const g=c.getContext('2d'),W_=c.width,H_=c.height,R=S
   R.furn.forEach((k,i)=>{if(k)drawHomeItem(g,k,L.furn[i][0],L.furn[i][1],room)});
   if(R.corner)drawHomeItem(g,R.corner,L.corner[0],L.corner[1],room);
   pc=opc;p=op;
-  const n=placedIn(R).length;g.font="12px 'Pixelify Sans',sans-serif";g.textAlign='left';g.lineWidth=3;g.strokeStyle='#2e1c0d';g.strokeText(n?`${L.name}: ${n} thing${n>1?'s':''} up`:`${L.name}: bare`,8,H_-6);g.fillStyle='#f3dc8f';g.fillText(n?`${L.name}: ${n} thing${n>1?'s':''} up`:`${L.name}: bare`,8,H_-6)}
+  const n=placedIn(R).length;g.font="12px 'Tiny5','Pixelify Sans',sans-serif";g.textAlign='left';g.lineWidth=3;g.strokeStyle='#2e1c0d';g.strokeText(n?`${L.name}: ${n} thing${n>1?'s':''} up`:`${L.name}: bare`,8,H_-6);g.fillStyle='#f3dc8f';g.fillText(n?`${L.name}: ${n} thing${n>1?'s':''} up`:`${L.name}: bare`,8,H_-6)}
 // A bearskin seen from above, laid flat on the floor: head and snout at one end, four splayed legs with claws.
 // The finished Bear Rug gets a scalloped red felt border; a raw Bear Hide is just the skin.
 function drawBearRug(g,x,y,felt){

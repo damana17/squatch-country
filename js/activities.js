@@ -31,8 +31,10 @@ function hook(){
   const f=fishing;const wind=f.water==='river'&&pl.x>105&&pl.y>100;if(wind&&creekBad()&&rnd()<.4){endFish();sfx.miss();return toast('You reel in a dead trout, belly up and milky-eyed. Somethin\'s wrong upstream.')}
   const SM={Spring:{Steelhead:2},Summer:{Kokanee:2,'Rainbow Trout':1.2},Fall:{'Chinook Salmon':2.5,Steelhead:1.3,'Brown Trout':1.5},Winter:{Steelhead:1.8,Kokanee:.5}}[act()===1?'Spring':season()]||{};const tbl=FISH[f.water].map(x=>[x[0],x[1]*(SM[x[0]]||1)*fishRareMult(x[2])*rodRare(x[2])*baitRare(f.bait,x[2]),x[2]]);let tot=0;for(const x of tbl)tot+=x[1];let r=rnd()*tot,ch=tbl[0];for(const x of tbl){r-=x[1];if(r<=0){ch=x;break}}
   if(f.bait)give(f.bait,-1);
-  Object.assign(f,{phase:'reel',name:ch[0],diff:ch[2],fy:.5,ftar:rnd(),ft:0,zy:.3,zv:0,prog:.35,zs:(rodZone())+.012*(lv('Fishing')-1)});
+  Object.assign(f,{phase:'reel',name:ch[0],diff:ch[2]*FISH_EASE,fy:.5,ftar:rnd(),ft:0,zy:.3,zv:0,prog:.35,zs:(rodZone())+.012*(lv('Fishing')-1)});
 }
+// Base fishing difficulty: 0.9 = every fish fights 10% less (moves slower, drains the line slower when you lose it)
+const FISH_EASE=.9;
 function endFish(){fishing=null}
 function updFish(dt){
   const f=fishing;if(!f)return;
@@ -67,7 +69,7 @@ function paintFish(c,name){
 }
 function caught(f){
   if(act()===1&&ST().step==='fish')setTimeout(()=>a1('cook'),50);
-  endFish();sfx.catch();S.st.fish++;xp('Fishing',6+Math.round(f.diff*12));dayLog.fish++;award('fish1');if(S.st.fish>=10)award('fish10');
+  endFish();sfx.catch();S.st.fish++;xp('Fishing',6+Math.round(f.diff/FISH_EASE*12));dayLog.fish++;award('fish1');if(S.st.fish>=10)award('fish10');
   const sz=FSZ[f.name],k=fishSizeK(),len=+(sz[0]+(sz[1]-sz[0])*k).toFixed(1),lb=Math.max(.2,len**3/sz[2]),wt=lb<1?`${Math.round(lb*16)} oz`:`${lb.toFixed(1)} lb`;
   const rel=f.name==='Bull Trout'||f.name==='White Sturgeon',water=f.water==='columbia'?'Columbia River':f.water==='river'?(pl.x>105&&pl.y>100?'Wind River':'Lewis River'):f.water==='deep'?'Takhlakh Lake, deep water':'Takhlakh Lake, from shore',fight=Math.max(1,Math.round(f.fightT||1));
   const prev=(S.fishLog||[]).filter(x=>x.name===f.name).reduce((m,x)=>Math.max(m,x.len),0),pb=len>prev&&prev>0;
@@ -75,7 +77,7 @@ function caught(f){
   const prize=rel?{item:f.name,note:''}:fishPrize(f.name,k),dbl=!rel&&fishDouble();if(!rel){give(prize.item);if(dbl)give(f.name);if(f.name==='Chinook Salmon')award('chinook')}
   const big=k>.8?'That\'s a hog. Darlene\'s gonna want a picture.':k<.15?'Little fella. Still counts.':pick(['Nice fish.','Fryin\' size.','Dale\'s gonna say it was bigger when he caught it.']);
   const c=document.createElement('canvas');c.width=320;c.height=160;paintFish(c,f.name);
-  openModal(`<h2>${rel?(f.name==='White Sturgeon'?'White sturgeon! Released':'Bull trout! Released'):esc(f.name)+'!'}${pb?' <small class=price>New personal best</small>':''}</h2><img class=polaroid src="${c.toDataURL()}" alt="Painting of your ${esc(f.name)}"><dl class=stats><dt>Length</dt><dd>${len} in</dd><dt>Weight</dt><dd>${wt}</dd><dt>Fight</dt><dd>${fight} sec</dd><dt>Bait</dt><dd>${f.bait?esc(f.bait):'Bare hook'}</dd><dt>Caught</dt><dd>Day ${S.day}, ${fmtTime(S.time)}</dd><dt>Where</dt><dd>${esc(water)}</dd><dt>Worth</dt><dd>${rel?'Protected, back in the river':'$'+ITEMS[prize.item].sell+' at the store'+(prize.note?' · '+prize.note:'')+(dbl?' · Landed a second one too!':'')}</dd></dl><p class=sub>${rel?(f.name==='White Sturgeon'?'A dinosaur with fins. Sturgeon go back in the river, so you ease him home.':'Bull trout are protected in the Lewis. You ease him back in and watch him swim off.'):esc(big)}</p><div class=btns><button class="btn hot" data-a=close>Keep fishin'</button></div>`);
+  openModal(`<h2>${rel?(f.name==='White Sturgeon'?'White sturgeon! Released':'Bull trout! Released'):esc(f.name)+'!'}${pb?' <small class=price>New personal best</small>':''}</h2><img class=polaroid src="${c.toDataURL()}" alt="Painting of your ${esc(f.name)}"><dl class=stats><dt>Length</dt><dd>${len} in</dd><dt>Weight</dt><dd>${wt}</dd><dt>Fight</dt><dd>${fight} sec</dd><dt>Bait</dt><dd>${f.bait?esc(f.bait):'Bare hook'}</dd><dt>Caught</dt><dd>Day ${S.day}, ${fmtTime(S.time)}</dd><dt>Where</dt><dd>${esc(water)}</dd><dt>Worth</dt><dd>${rel?'Protected, back in the river':'$'+ITEMS[prize.item].sell+' at the store'}</dd></dl>${!rel&&(prize.note||dbl)?`<p class=sub><b>${esc([prize.note,dbl?'Landed a second one too!':''].filter(Boolean).join(' '))}</b></p>`:''}<p class=sub>${rel?(f.name==='White Sturgeon'?'A dinosaur with fins. Sturgeon go back in the river, so you ease him home.':'Bull trout are protected in the Lewis. You ease him back in and watch him swim off.'):esc(big)}</p><div class=btns><button class="btn hot" data-a=close>Keep fishin'</button></div>`);
 }
 function drawFishUI(){
   const f=fishing,vw=cv.width,vh=cv.height,u=dpr;
@@ -90,7 +92,7 @@ function drawFishUI(){
     const zh=f.zs*bh;ctx.fillStyle='rgba(139,195,74,.75)';ctx.fillRect(x0,y0+bh-f.zy*bh-zh/2,bw,zh);
     const fy=y0+bh-f.fy*bh;ctx.fillStyle='#ffcf8a';ctx.fillRect(x0+6*u,fy-5*u,bw-12*u,10*u);ctx.fillStyle='#2e1c0d';ctx.fillRect(x0+bw-11*u,fy-2*u,3*u,3*u);
     ctx.fillStyle='#1a0f06';ctx.fillRect(x0+bw+8*u,y0,12*u,bh);ctx.fillStyle=f.prog>.66?'#8bc34a':f.prog>.33?'#e0c030':'#e05030';ctx.fillRect(x0+bw+8*u,y0+bh*(1-f.prog),12*u,bh*f.prog);
-    ctx.fillStyle='#f3dc8f';ctx.font=`${Math.round(14*u)}px 'Pixelify Sans',sans-serif`;ctx.textAlign='right';ctx.fillText(isTouch?'Hold A':'Hold Space',x0-12*u,y0+bh/2);
+    ctx.fillStyle='#f3dc8f';ctx.font=`${Math.round(14*u)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='right';ctx.fillText(isTouch?'Hold A':'Hold Space',x0-12*u,y0+bh/2);
   }
 }
 
