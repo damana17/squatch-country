@@ -22,6 +22,8 @@ const CAMP_HOSTS={
   'Paradise Creek Campground':{name:'Lars',o:{shirt:'#8a4a2a',plaid:'#5a2a1a',hat:'beanie',cap:'#3a3a5a',beard:'#c8a070'},lines:['End of the road. Quietest camp on the Wind.','Old-timers say the big fella walks the creek bottom up here. I just say the mice are bad.','Bring a jacket. The cold settles in this hollow every night.'],
     board:'PARADISE CREEK CAMPGROUND\n- End of the pavement. Beyond here, you\'re on your own\n- Old-growth trail loop, 1 mile\n- No cell service. There never will be.\n- Somebody carved into the board: 16 IN. TRACK, CREEK BOTTOM, OCT \'77'}
 };
+// In winter the sites are closed (js/winter-shelter.js); the hosts stay for the firewood and the stove
+const CAMP_WINTER=['Sites are closed till the snow melts. Come in and thaw out, though.','Nobody camps in this. Get a room in town. I can sell you firewood, and the stove\'s free.','I stay on all winter to keep the roof shoveled. You\'re the first face I\'ve seen in a week.'];
 const CAMP_ROWS=["##########","#H.U..B..#","#........#","#.kk.....#","#........#","####EE####"];
 const LODGE_SCENES={'COUGAR MOTEL':'cougar_motel','COLUMBIA GORGE INN':'gorge_inn','THE LODGE':'the_lodge','HOT SPRINGS RESORT':'hot_springs','MT. ADAMS LODGE':'adams_lodge','MOTEL':'hv_motel','CANOPY CRANE':'crane_station'};
 
@@ -38,7 +40,7 @@ Object.assign(SCN,{
     npc:[{x:12.5,y:3.4,d:'d',o:{shirt:'#f0f0f0',plaid:null,vest:'#2a2a2a',hair:'#3a2a1a'},name:'Blaine',act:'desk',lines:['Welcome to the Lodge. We have a spa. You have... pine needles in your hair.','The dining room serves until nine. Collared shirts encouraged. Flannel tolerated.','A guest asked if we offer Bigfoot tours. I said we offer a gift shop.']},
       {x:6.5,y:4.5,d:'u',o:{shirt:'#e8e0d0',plaid:null,hair:'#e8c890',long:1,beard:null},name:'Portland couple',act:'guests'}]},
   hot_springs:{name:'Hot Springs Resort',kind:'hall',rows:["##############","#AAAA..AAAA..#","#AAAA..AAAA..#","#............#","#.kk......SS.#","#............#","######EE######"],floor:['#e8e0d0','#dcd4c4'],wall:'#6a3a2a',town:'Carson',
-    spots:{A:['Soak in the mineral bath ($8)','soak'],k:['Talk to Coral','desk'],S:['Rest on the cot','cot']},
+    spots:{A:['Soak in the mineral bath ($8)','soak'],k:['Talk to Coral','desk'],S:['Rest on the cot','sheetwrap']},
     npc:[{x:2.5,y:3.4,d:'d',o:{shirt:'#c8a8c8',plaid:null,hair:'#3a2a1a',bun:1,apron:'#ffffff'},name:'Coral',act:'desk',lines:['These springs have been a resort since the 1890s. The water smells like eggs and cures everything else.','Soak first, then the wrap. Doctor\'s orders. I\'m not a doctor.','Loggers used to come down from the woods and soak the whole winter out.']}]},
   adams_lodge:{name:'Mt. Adams Lodge',kind:'hall',rows:["##############","#XXXX..NN..U.#","#............#","#.SS.....kkk.#","#............#","######EE######"],floor:['#8a6a4a','#7e5e40'],wall:'#2e3a2e',town:'Trout Lake',
     spots:{X:['Look over the climbing gear','gear'],N:['Study the route map','route'],U:['Warm up by the wood stove','fire'],k:['Talk to Gunnar at the desk','desk'],S:['Talk climbing with Jess','guide']},
@@ -81,7 +83,8 @@ function dineMenu(){const sc=sc_();let h=`<h2>${esc(sc.name)} dining room</h2><p
   for(const[n,pr,en]of sc.menu)h+=`<div class=row><div><b>${esc(n)}</b><small>+${en} energy</small></div><div class=r><span class=price>$${pr}</span><button class=btn data-a=eat data-v="${esc(n)}" ${S.money<pr?'disabled':''}>Order</button></div></div>`;
   h+='<div class=btns><button class="btn hot" data-a=close>Check, please</button></div>';openModal(h,{eat:n=>{const e=sc.menu.find(x=>x[0]===n);closeModal();eatOut(...e)}})}
 function campHostMenu(){const sc=sc_(),n=sc.npc[0],b=sc.campB;
-  say(n.name,pick(n.lines),[[`Pay for a campsite ($${b.price})`,'site'],['Buy firewood ($6 for 3)','wood'],['Bye','close']],{site:()=>{closeModal();rentRoom(b)},wood:()=>{closeModal();INTERIOR_ACTS.firewood()}})}
+  const shut=snowOn();
+  say(n.name,pick(shut?CAMP_WINTER:n.lines),[...(shut?[]:[[`Pay for a campsite ($${b.price})`,'site']]),['Buy firewood ($6 for 3)','wood'],['Bye','close']],{site:()=>{closeModal();rentRoom(b)},wood:()=>{closeModal();INTERIOR_ACTS.firewood()}})}
 Object.assign(INTERIOR_ACTS,{
   desk:()=>deskMenu(),
   tv:()=>{S.time+=30;S.energy=Math.min(100,S.energy+4);toast(pick(LOBBY_NEWS))},
@@ -94,7 +97,7 @@ Object.assign(INTERIOR_ACTS,{
   spa:()=>{if(S.money<25)return toast('The spa is $25. The robe alone is worth $40.');if(!onceToday('spa'))return toast('"One treatment a day, sir. Doctor\'s orders." Blaine is not a doctor.');S.money-=25;S.energy=Math.min(100,S.energy+60);buzz=0;S.time+=60;sfx.goal();toast('Mud wrap, hot stones, cucumber water. You\'ve never felt cleaner. +60 energy')},
   guests:()=>say('Portland couple',pick(['"We came for the Bigfoot experience. Do you know where we can buy a Bigfoot experience?"','"Is the salmon wild? Like, emotionally?"','"We saw a hairy man by the road. Oh, that was you? Lovely."'])),
   soak:()=>{if(S.money<8)return toast('Eight bucks to soak. Coral doesn\'t do IOUs.');if(!onceToday('soak'))return toast('"One soak a day, hon, or you\'ll turn into a raisin."');S.money-=8;S.energy=Math.min(100,S.energy+40);buzz=0;S.time+=45;addRep('Carson',2);sfx.goal();toast('Hot mineral water up to your chin. Every ache from the woods melts out. +40 energy')},
-  cot:()=>{S.time+=30;S.energy=Math.min(100,S.energy+8);toast('Coral wraps you in hot sheets like a burrito. You lie there and think about nothing. +8 energy')},
+  sheetwrap:()=>{S.time+=30;S.energy=Math.min(100,S.energy+8);toast('Coral wraps you in hot sheets like a burrito. You lie there and think about nothing. +8 energy')},
   gear:()=>say('Climbing gear','Ice axes, crampons, a rope that\'s seen things. A hand-lettered sign: "SUMMIT RENTALS - ASK GUNNAR." Gunnar says to ask Jess.'),
   route:()=>say('South Climb route','Cold Springs trailhead, up the South Spur to Lunch Counter at about 9,000 feet, where climbers camp. Then a long slog up to Piker\'s Peak, the false summit, and on to the top at 12,276 feet. Someone has drawn a tiny Bigfoot waving from the summit.'),
   guide:()=>{const n=sc_().npc.find(n=>n.act==='guide');say(n.name,pick(['Start early. By noon the snow turns to mashed potatoes and the rockfall starts.','Lunch Counter\'s the best campsite in the state. Wind tries to steal your tent all night.','Glissade down the south side on your rear end. Fastest four thousand feet of your life.','I saw tracks once up on the Mazama Glacier. Barefoot. In the snow. At 10,000 feet.']))},

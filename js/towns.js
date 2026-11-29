@@ -15,7 +15,7 @@ const GROC={F:['Cold Drinks',[['Beer',8,6],['Soda',2,1],['Energy Drink',4,1],['C
 const SHELFCOL={F:['#d8402a','#2a6ad8','#e8c030','#f0f0f0'],P:['#c8302a','#e8c030','#5a9a3a','#5b4a9c'],C:['#c8402a','#e8802a','#d8c8a0'],S:['#e8c030','#2a6ad8','#d8402a'],M:['#d86a6a','#b83a3a','#e8b0a0'],D:['#f4f0e4','#e8d070','#f8f8f8'],B:['#c8904a','#a8703a','#5b4a9c']};
 const sc_=()=>SCN[S.scene];
 const sct=(x,y)=>{const r=sc_().rows[Math.floor(y)];return r?(r[Math.floor(x)]||'#'):'#'};
-const sWalk=c=>c==='.'||c==='s'||c==='E'||(typeof caveWalk==='function'&&caveWalk(c));
+const sWalk=c=>c==='.'||c==='s'||c==='E'||(typeof caveWalk==='function'&&!!S.scene&&sc_().kind==='cave'&&caveWalk(c));
 function sceneFree(x,y){const r=.28;return sWalk(sct(x-r,y-r*.5))&&sWalk(sct(x+r,y-r*.5))&&sWalk(sct(x-r,y+r*.5))&&sWalk(sct(x+r,y+r*.5))}
 function enterScene(id){exitFP();fishing=null;S.sceneRet={x:pl.x,y:pl.y};S.scene=id;const rows=SCN[id].rows,ex=rows[rows.length-1].indexOf('E');pl.x=ex+1;pl.y=rows.length-1.5;pl.dx=0;pl.dy=-1;hudCache='';lastZone=SCN[id].name;sfx.click();toast(`Welcome to ${SCN[id].name}.`)}
 function exitScene(){const r=S.sceneRet||{x:66,y:102};S.scene=null;pl.x=r.x;pl.y=r.y+.4;pl.dx=0;pl.dy=1;hudCache='';lastZone='';updZone()}
