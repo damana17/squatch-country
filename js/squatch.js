@@ -50,7 +50,7 @@ function updPlayer(dt){
   if(mode==='foot'){
     if(m.m>0){pl.dx=m.x;pl.dy=m.y;if(fishing&&fishing.phase!=='reel')endFish()}
     if(fishing&&fishing.phase==='reel'){pl.moving=false;pl.still+=dt;return}
-    const spd=(S.energy<=0?2.4:m.sneak?2:4.4)*m.m;
+    const spd=(S.energy<=0?2.4:m.sneak?2:4.4)*m.m*snowSpeed();
     if(m.m>0)tryMove(pl,m.x*spd*dt,m.y*spd*dt,.28,footOK);
     const moved=dist(ox,oy,pl.x,pl.y);pl.moving=moved>.001;pl.anim+=moved;
     if(act()===1&&dist(pl.x,pl.y,CAMP.x,CAMP.y)>23){pl.x=ox;pl.y=oy;if(T>bumpT){bumpT=T+4;toast(pick(['Bud hollers: "Don\'t wander off, Dale! You got the cooler!"','Walt: "Camp\'s back this way, Daniel Boone."']))}}
@@ -95,7 +95,7 @@ function endDay(passout,inTruck){
   S.day++;S.time=360;S.energy=passout&&!cabinHas('hottub')?60:100;mode='foot';S.scene=null;pl.x=57.5;pl.y=67;if(wakeAt){pl.x=wakeAt.x;pl.y=wakeAt.y;wakeAt=null}pl.dx=0;pl.dy=1;if(inTruck){for(const[ax,ay]of[[1.3,0],[-1.3,0],[0,1.3],[0,-1.3]])if(free(S.truck.x+ax,S.truck.y+ay,.3,footOK)){pl.x=S.truck.x+ax;pl.y=S.truck.y+ay;break}msg='You woke up in the cab with a crick in your neck and a mouth like a dirt road.'}if(!S.canoeOnTruck&&!landNear(S.canoe.x,S.canoe.y))S.canoe={x:96.5,y:36.5};
   if(S.gas<10){S.gas=25;msg+=(msg?'\n':'')+'Dale left a gas can in your truck bed.'}
   buzz=0;rocks=[];tv=0;exitFP();S.picked={};bait=null;sq=null;fishing=null;
-  let extra=derby+spoilDay();if(act()!==1){pickWeather();extra+='\n'+WXMSG[S.weather];extra+=smokeDay()+camDay()+crewDay()+rivalDay()+cletusDay()+shadyDay()+bizDay();for(const t in S.sold||{})for(const n in S.sold[t]){S.sold[t][n]=Math.floor(S.sold[t][n]*.8);if(!S.sold[t][n])delete S.sold[t][n]}if(dom()===1)extra=`\n${season()} is here.`+extra;extra+=festDay()+dayQuests()}
+  let extra=derby+spoilDay();if(act()!==1){pickWeather();extra+='\n'+WXMSG[S.weather];extra+=smokeDay()+camDay()+crewDay()+rivalDay()+cletusDay()+shadyDay()+bizDay()+winterDay();for(const t in S.sold||{})for(const n in S.sold[t]){S.sold[t][n]=Math.floor(S.sold[t][n]*.8);if(!S.sold[t][n])delete S.sold[t][n]}if(dom()===1)extra=`\n${season()} is here.`+extra;extra+=festDay()+dayQuests()}
   spawnAnimals();spawnEvidence();spawnChains();spawnForage();if(shedSeason()&&act()!==1)extra+='\nShed season: deer and elk are droppin\' antlers. Keep your eyes on the ground.';gasWarn=false;
   const sum=`Day ${S.day-1} wrap-up: ${dayLog.fish} fish, ${dayLog.meat} animals dressed, $${earned>=0?earned:0} earned.`;
   dayLog={fish:0,meat:0,money0:S.money};save();

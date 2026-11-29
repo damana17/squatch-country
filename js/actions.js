@@ -82,7 +82,7 @@ function landNear(x,y){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(foot
 function nearWater(x,y){let best=null,bd=6;for(let dy=-5;dy<=5;dy++)for(let dx=-5;dx<=5;dx++){const tx=Math.floor(x)+dx,ty=Math.floor(y)+dy,t=at(tx,ty);if((t===LK||t===DP||t===RV)){const d=dist(x,y,tx+.5,ty+.5);if(d<bd){bd=d;best={x:tx+.5,y:ty+.5}}}}return best}
 function loadCanoe(){if(!useEnergy(4))return;S.canoeOnTruck=true;sfx.thud();toast('Heave-ho. Canoe\'s strapped in the bed. Drive it to any lake or the river.')}
 function unloadCanoe(){const w=nearWater(S.truck.x,S.truck.y);if(!w)return toast('Back her up closer to the water.');if(!useEnergy(4))return;S.canoeOnTruck=false;S.canoe={x:w.x,y:w.y};sfx.splash();toast('Canoe\'s in the water. Walk up to it to paddle.')}
-function enterCanoe(){mode='canoe';pl.x=S.canoe.x;pl.y=S.canoe.y;sfx.splash();hudCache='';if(inv('Beer'))toast(isTouch?'Tap Beer to crack one. Tap the tool bar to switch tools.':'Q to crack a beer. 1-7 to switch tools.')}
+function enterCanoe(){if(frozen(tAt(S.canoe.x,S.canoe.y)))return toast('Lake\'s froze over. The canoe stays put till spring.');mode='canoe';pl.x=S.canoe.x;pl.y=S.canoe.y;sfx.splash();hudCache='';if(inv('Beer'))toast(isTouch?'Tap Beer to crack one. Tap the tool bar to switch tools.':'Q to crack a beer. 1-7 to switch tools.')}
 function landSpot(){
   const fx=Math.sign(Math.round(pl.dx)),fy=Math.sign(Math.round(pl.dy));
   const order=[[fx,fy],[1,0],[-1,0],[0,1],[0,-1]];

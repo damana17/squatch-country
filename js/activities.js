@@ -21,7 +21,7 @@ function paintVista(c,kind){
 function cast(){
   if(mode==='truck')return;
   let spot=null;for(const d of[1,1.5,2,2.5,3]){const x=pl.x+pl.dx*d,y=pl.y-.3+pl.dy*d,t=tAt(x,y);if(WATER(t)){spot={x,y,t};break}if(!footOK(t)&&t!==BR&&mode==='foot'&&t!==TR)break}
-  if(!spot)return toast('Face the water to cast.');
+  if(!spot)return toast('Face the water to cast.');if(frozen(spot.t)&&!inv('Ice Auger'))return toast('Lake\'s froze solid. Darlene sells an ice auger.');
   if(!useEnergy(2))return;
   const bait=act()===1?(inv('Worms')>0?'Worms':null):bestBait();
   fishing={phase:'wait',t:(bait?rr(1.5,5):rr(5,12))/fishBiteMult()/rodBite()/baitSpeed(bait)*(act()!==1&&season()==='Winter'?1.4:1)*(wx()==='rain'||wx()==='storm'?.7:1),x:spot.x,y:spot.y,water:spot.t===RV?'river':spot.t===CR?'columbia':(spot.t===DP?'deep':'shore'),bait};

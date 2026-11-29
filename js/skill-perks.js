@@ -106,7 +106,7 @@ function cookFestBonus(){return L_('Cooking')>=9?30:0}
 
 /* ---------- mechanics ---------- */
 const sledOn=()=>!!(S&&S.up&&S.up.sled&&!S.sledOff&&act()!==1&&season()==='Winter');
-function truckMax(max,mud,road){const l=L_('Mechanics');if(sledOn())max=Math.max(max,road?11:9.5);if(mud&&l>=4)max*=1.2;if(l>=9)max*=1.1;return max}
+function truckMax(max,mud,road){const l=L_('Mechanics');if(deepSnow(pl.x,pl.y)&&!road)max*=sledOn()?1.15:.45;if(sledOn())max=Math.max(max,road?11:9.5);if(mud&&l>=4)max*=1.2;if(l>=9)max*=1.1;return max}
 function gasMult(){return(L_('Mechanics')>=8?.85:1)*(sledOn()?.7:1)*(cabinHas('garage')?.9:1)}
 function gasPriceMult(){return L_('Mechanics')>=5?.8:1}
 function mudPay(){return L_('Mechanics')>=6?20:10}

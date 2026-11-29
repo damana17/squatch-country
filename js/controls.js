@@ -18,8 +18,8 @@ function spawnAnimals(){
   for(let i=0;i<(act()!==1&&season()==='Fall'?6:4);i++){const t=randTile((t,x,y)=>t===G&&farFromCamp(x,y))||randTile((t,x,y)=>t===F&&farFromCamp(x,y));if(t)animals.push({...trophyStats('elk'),k:'elk',x:t.x,y:t.y,vx:0,vy:0,fx:1,t:rnd()*3,flee:0,anim:0,sp:0,dead:false})}
 }
 function spawnEvidence(){
-  evid=[];if(act()===1)return;const n=(S.ev>=3?5:4)+signExtra();
-  for(let i=0;i<n;i++){const near=rnd()<.5;const t=randTile((t,x,y)=>(t===F||t===TL||t===MD||t===LV)&&farFromCamp(x,y)&&(!near||dist(x,y,ST()&&ST().f1980?150:124,ST()&&ST().f1980?80:86)<20));if(t)evid.push({x:t.x,y:t.y,k:pick(['print','hair','branch','scat']),ph:rnd()*3})}
+  evid=[];if(act()===1)return;const n=(S.ev>=3?5:4)+signExtra()+(snowOn()?2:0);
+  for(let i=0;i<n;i++){const near=rnd()<.5;const t=randTile((t,x,y)=>(t===F||t===TL||t===MD||t===LV)&&farFromCamp(x,y)&&(!near||dist(x,y,ST()&&ST().f1980?150:124,ST()&&ST().f1980?80:86)<20));if(t)evid.push({x:t.x,y:t.y,k:snowOn()&&rnd()<.7?'print':pick(['print','hair','branch','scat']),ph:rnd()*3})}
 }
 
 /* ---------- input ---------- */
