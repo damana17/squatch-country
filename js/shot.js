@@ -20,18 +20,18 @@ function animalFrame(a,q){
 // Which part of the animal, in sprite units, and whether it's a kill shot. g widens the kill zone (better rifle/ammo).
 function shotPart(a,x,y,g){
   const e=(g-1)*1.6,inR=(x0,x1,y0,y1)=>x>=x0-e&&x<=x1+e&&y>=y0-e*.7&&y<=y1+e*.7;
-  if(a.k==='bear'){if(x>=13&&y<=7.4)return'head';if(inR(10.2,13,4.2,8.8))return'heart';if(y>9.4)return'leg';if(x<5)return'hind';return'gut'}
-  if(a.k==='cougar'){if(x>=13.4&&y<=5.8)return'head';if(inR(10,13.4,4,7.2))return'heart';if(y>7.4)return'leg';if(x<5)return'hind';return'gut'}
+  if(a.k==='bear'){if(x>=13&&y<=7.4)return'head';if(inR(8,13,4,9))return'heart';if(y>9.4)return'leg';if(x<5)return'hind';return'gut'}
+  if(a.k==='cougar'){if(x>=13.4&&y<=5.8)return'head';if(inR(8,13.4,3.8,7.3))return'heart';if(y>7.4)return'leg';if(x<5)return'hind';return'gut'}
   if(y<.9&&x>9)return'antler';
   if(x>=12&&y<=3.6)return'head';
-  if(x>=9.8&&y<6.6&&!inR(8,11.4,5.6,9))return'neck';
-  if(inR(8,11.4,5.6,9))return'heart';
+  if(x>=9.8&&y<5)return'neck';
+  if(inR(6.4,12,4.6,9.3))return'heart';
   if(y>9.2)return'leg';
   if(x<4.6)return'hind';
   return'gut';
 }
 const KILL=new Set(['head','neck','heart']);
-const PART_TXT={head:'Head shot. Dropped right there.',neck:'Neck shot. Down where it stood.',heart:'Heart and lungs. Clean, ethical shot.'};
+const PART_TXT={head:'Head shot. Dropped right there.',neck:'Neck shot. Down where it stood.',heart:'Through the boiler room. Clean, ethical shot.'};
 const WOUND_TXT={gut:'Gut shot! It hunches up and bolts. Give it time, then follow the blood.',hind:'Hit in the hindquarter. It\'s runnin\' hard. Follow the blood trail.',leg:'Leg hit. It\'s limpin\' off fast. Follow the blood and finish it.',antler:'You clipped the antler. Chips fly and it\'s gone, unhurt.'};
 
 // Find what the crosshair is on: nearest animal whose drawn pixels cover the center of the scope
