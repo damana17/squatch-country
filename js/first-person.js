@@ -26,7 +26,7 @@ function updCam(){const baseF=Math.max(RW*.72,RH*.5);cam.x=pl.x;cam.y=pl.y;
 function fpScreen(wx,wy){const dx=Math.cos(cam.h),dy=Math.sin(cam.h),ox=wx-cam.x,oy=wy-cam.y,d=ox*dx+oy*dy,lat=-ox*dy+oy*dx;if(d<.3)return null;const s=cam.f/d;return{d,lat,s,x:RW/2+lat*s,bot:cam.hz+cam.eye*s}}
 function fpBlocked(D,L){for(const t of fpTrees){if(t.d>=D-.3)continue;if(Math.abs(t.lat-L*t.d/D)<.28)return true}return false}
 function renderFP(){
-  if(!groundPx)buildGroundTex();
+  if(!groundPx||groundSnow!==snowOn()){groundSnow=snowOn();buildGroundTex()}
   const f=cam.f,hz=cam.hz,eye=cam.eye,h=cam.h,dx=Math.cos(h),dy=Math.sin(h),rx=-dy,ry=dx,cx=cam.x,cy=cam.y;
   const env=envCols(),dk_=dark(),night=dk_>.02,amb=1-dk_,fr=env.fog[0],fgc=env.fog[1],fb=env.fog[2],drive=fpKind==='drive',LR=S.up.lantern?7:3.6;
   const buf=fpBuf,gp=groundPx,FMAX=34,half=RW/2,hzI=clamp(Math.ceil(hz),0,RH);
@@ -77,7 +77,7 @@ function renderFP(){
     const s=f/it.d,sxp=half+it.lat*s,bot=hz+eye*s,fog=clamp((it.d-5)/(FMAX-5),0,1);
     const al=(1-fog*.92)*(night?Math.min(1,litAt(it.wx,it.wy,it.d,it.lat)*1.15):1);if(al<.03)continue;fctx.globalAlpha=al;
     if(it.fn)it.fn(sxp,bot,s);
-    else if(it.t===TR){const img=FPT[Math.floor(hash(it.x*7,it.y*3)*3)],hh=9*(.85+hash(it.x,it.y*11)*.4)*s,ww=hh*img.width/img.height;if(sxp+ww/2<0||sxp-ww/2>RW)continue;fctx.drawImage(img,sxp-ww/2,bot-hh,ww,hh)}
+    else if(it.t===TR){const img=treeImg(FPT[Math.floor(hash(it.x*7,it.y*3)*3)]),hh=9*(.85+hash(it.x,it.y*11)*.4)*s,ww=hh*img.width/img.height;if(sxp+ww/2<0||sxp-ww/2>RW)continue;fctx.drawImage(img,sxp-ww/2,bot-hh,ww,hh)}
     else if(it.t===BU){const img=FPB[S.picked[it.x+','+it.y]?1:0],hh=.95*s,ww=hh*img.width/img.height;fctx.drawImage(img,sxp-ww/2,bot-hh,ww,hh)}
     else{const img=FPR[0],hh=(.8+hash(it.x,it.y)*.7)*s,ww=hh*1.4;fctx.drawImage(img,sxp-ww/2,bot-hh*.95,ww,hh)}
   }

@@ -25,13 +25,13 @@ function updSquatch(dt){if(act()===1)return;
   sq.sp=spd;sq.anim+=dt*spd*.6;
 }
 function updAnimals(dt){
-  for(const a of animals){if(a.dead)continue;
+  for(const a of animals){if(a.dead)continue;woundTick(a,dt);if(a.dead)continue;
     const d=dist(a.x,a.y,pl.x,pl.y);let det=mode==='truck'?11:pl.still>.8?2.5:pl.sneak?3.5:7;if(a.k==='elk')det*=1.1;if(a.k==='cougar')det*=1.4;det*=(1-.04*(lv('Hunting')-1))*rifleSpook();if(a.hold>0){a.hold-=dt;det*=.6}
     if(a.tame){a.sp=0;continue}
     if(a.k==='bear'&&!a.charged&&mode==='foot'&&d<3.6&&!S.scene){a.charging=(a.charging||0)+dt;const L=d||1;a.vx=(pl.x-a.x)/L;a.vy=(pl.y-a.y)/L;tryMove(a,a.vx*6*dt,a.vy*6*dt,.4,t=>footOK(t));a.fx=a.vx;a.sp=6;a.anim+=dt*3;if(a.charging<dt*1.5)toast('A black bear huffs and charges!');if(d<.9){a.charged=1;a.flee=6;S.energy=Math.max(0,S.energy-25);sfx.thud();cam.kick=.1;toast('The bear bowls you over and crashes off into the brush. -25 energy.')}continue}
     if(d<det)a.flee=Math.max(a.flee,3+rnd()*2);
     let spd=0;
-    if(a.flee>0){a.flee-=dt;const L=d||1;a.vx=(a.x-pl.x)/L;a.vy=(a.y-pl.y)/L;spd=a.k==='elk'?5:5.6}
+    if(a.flee>0){a.flee-=dt;const L=d||1;a.vx=(a.x-pl.x)/L;a.vy=(a.y-pl.y)/L;spd=(a.k==='elk'?5:5.6)*(a.wound?1.15:1)}
     else if(a.hold>0){spd=0}
     else{a.t-=dt;if(a.t<0){a.t=2+rnd()*3;if(rnd()<.45){a.vx=a.vy=0}else{const an=rnd()*7;a.vx=Math.cos(an);a.vy=Math.sin(an)}}spd=(a.vx||a.vy)?1.1:0}
     if(spd){const[hx,hy]=tryMove(a,a.vx*spd*dt,a.vy*spd*dt,.35,t=>footOK(t)&&t!==RD&&t!==BR);if(hx)a.vx*=-1;if(hy)a.vy*=-1;if(Math.abs(a.vx)>.05)a.fx=a.vx}
@@ -50,7 +50,7 @@ function updPlayer(dt){
   if(mode==='foot'){
     if(m.m>0){pl.dx=m.x;pl.dy=m.y;if(fishing&&fishing.phase!=='reel')endFish()}
     if(fishing&&fishing.phase==='reel'){pl.moving=false;pl.still+=dt;return}
-    const spd=(S.energy<=0?2.4:m.sneak?2:4.4)*m.m;
+    const spd=(S.energy<=0?2.4:m.sneak?2:4.4)*m.m*snowSpeed();
     if(m.m>0)tryMove(pl,m.x*spd*dt,m.y*spd*dt,.28,footOK);
     const moved=dist(ox,oy,pl.x,pl.y);pl.moving=moved>.001;pl.anim+=moved;
     if(act()===1&&dist(pl.x,pl.y,CAMP.x,CAMP.y)>23){pl.x=ox;pl.y=oy;if(T>bumpT){bumpT=T+4;toast(pick(['Bud hollers: "Don\'t wander off, Dale! You got the cooler!"','Walt: "Camp\'s back this way, Daniel Boone."']))}}
@@ -95,7 +95,7 @@ function endDay(passout,inTruck){
   S.day++;S.time=360;S.energy=passout&&!cabinHas('hottub')?60:100;mode='foot';S.scene=null;pl.x=57.5;pl.y=67;if(wakeAt){pl.x=wakeAt.x;pl.y=wakeAt.y;wakeAt=null}pl.dx=0;pl.dy=1;if(inTruck){for(const[ax,ay]of[[1.3,0],[-1.3,0],[0,1.3],[0,-1.3]])if(free(S.truck.x+ax,S.truck.y+ay,.3,footOK)){pl.x=S.truck.x+ax;pl.y=S.truck.y+ay;break}msg='You woke up in the cab with a crick in your neck and a mouth like a dirt road.'}if(!S.canoeOnTruck&&!landNear(S.canoe.x,S.canoe.y))S.canoe={x:96.5,y:36.5};
   if(S.gas<10){S.gas=25;msg+=(msg?'\n':'')+'Dale left a gas can in your truck bed.'}
   buzz=0;rocks=[];tv=0;exitFP();S.picked={};bait=null;sq=null;fishing=null;
-  let extra=derby+spoilDay();if(act()!==1){pickWeather();extra+='\n'+WXMSG[S.weather];extra+=smokeDay()+camDay()+crewDay()+rivalDay()+cletusDay()+shadyDay()+bizDay();for(const t in S.sold||{})for(const n in S.sold[t]){S.sold[t][n]=Math.floor(S.sold[t][n]*.8);if(!S.sold[t][n])delete S.sold[t][n]}if(dom()===1)extra=`\n${season()} is here.`+extra;extra+=festDay()+dayQuests()}
+  let extra=derby+spoilDay();if(act()!==1){pickWeather();extra+='\n'+WXMSG[S.weather];extra+=smokeDay()+camDay()+crewDay()+rivalDay()+cletusDay()+shadyDay()+bizDay()+winterDay();for(const t in S.sold||{})for(const n in S.sold[t]){S.sold[t][n]=Math.floor(S.sold[t][n]*.8);if(!S.sold[t][n])delete S.sold[t][n]}if(dom()===1)extra=`\n${season()} is here.`+extra;extra+=festDay()+dayQuests()}
   spawnAnimals();spawnEvidence();spawnChains();spawnForage();if(shedSeason()&&act()!==1)extra+='\nShed season: deer and elk are droppin\' antlers. Keep your eyes on the ground.';gasWarn=false;
   const sum=`Day ${S.day-1} wrap-up: ${dayLog.fish} fish, ${dayLog.meat} animals dressed, $${earned>=0?earned:0} earned.`;
   dayLog={fish:0,meat:0,money0:S.money};save();

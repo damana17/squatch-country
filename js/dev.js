@@ -23,7 +23,7 @@ function devToggle(){devOn=!devOn;try{localStorage.setItem('squatchDevOn',devOn?
 // Read the current form values (or defaults)
 function devForm(){
   const v=id=>{const e=$('#'+id);return e?e.value:null},c=id=>{const e=$('#'+id);return e?e.checked:false};
-  const sk={};SKILLS.forEach(k=>{sk[k]=clamp(+(v('dvS_'+k)||1)|0,1,10)});
+  const sk={};SKILLS.forEach(k=>{sk[k]=clamp(+(v('dvS_'+k.replace(/ /g,'_'))||1)|0,1,10)});
   return{jump:v('dvJump')||'free',inf:c('dvInf'),money:Math.max(0,+(v('dvMoney')||0)|0),skills:sk,shady:clamp(+(v('dvShady')||0)|0,0,100),
     own:c('dvOwn'),items:c('dvItems'),season:v('dvSeason')||'Spring',day:clamp(+(v('dvDom')||1)|0,1,28),hour:clamp(+(v('dvHour')||10),0,25.9),weather:v('dvWx')||'clear'};
 }
@@ -81,14 +81,14 @@ function devPanel(){
   h+=`<h3>Jump to</h3><label class=lab>Start point<select id=dvJump class=dvIn>${opt(DEV_JUMPS,'free')}</select></label>`;
   h+=`<h3>Money</h3><label class=lab><input type=checkbox id=dvInf ${cur.inf?'checked':''} style="display:inline;width:auto"> Infinite money</label><label class=lab>Amount<input id=dvMoney type=number min=0 value="${cur.money>=1e6&&cur.inf?5000:cur.money}"></label>`;
   h+=`<h3>Skills</h3><div class=btns>${[1,5,10].map(n=>`<button class=btn data-a=allsk data-v=${n}>All to ${n}</button>`).join('')}</div>`;
-  h+='<div class=dvGrid>'+SKILLS.map(k=>`<label class=lab>${k}<input id="dvS_${k}" type=number min=1 max=10 value="${skl(k)}"></label>`).join('')+'</div>';
+  h+='<div class=dvGrid>'+SKILLS.map(k=>`<label class=lab>${k}<input id="dvS_${k.replace(/ /g,'_')}" type=number min=1 max=10 value="${skl(k)}"></label>`).join('')+'</div>';
   h+=`<h3>Items</h3><label class=lab><input type=checkbox id=dvItems style="display:inline;width:auto"> Start with every item, all gear at its best tier, the snowmobile and every outfit and hat</label>`;
   h+=`<h3>Businesses</h3><label class=lab><input type=checkbox id=dvOwn style="display:inline;width:auto"> Own every business, add-on and cabin add-on</label>`;
   h+=`<h3>World</h3><label class=lab>Shady score (0 good, 100 crooked)<input id=dvShady type=number min=0 max=100 value="${cur.shady}"></label>`;
   h+=`<div class=dvGrid><label class=lab>Season<select id=dvSeason class=dvIn>${opt(SEASONS.map(s=>[s,s]),cur.season)}</select></label><label class=lab>Day (1-28)<input id=dvDom type=number min=1 max=28 value="${cur.day}"></label><label class=lab>Hour (0-25)<input id=dvHour type=number min=0 max=25 value="${cur.hour}"></label><label class=lab>Weather<select id=dvWx class=dvIn>${opt(Object.keys(WXI).map(w=>[w,w]),cur.weather)}</select></label></div>`;
   h+=`<div class=btns><button class="btn hot" data-a=start>Start at jump point</button>${inGame?'<button class=btn data-a=apply>Apply to this game</button>':''}<button class=btn data-a=close>Close</button></div>`;
   openModal(h,{
-    allsk:n=>SKILLS.forEach(k=>{$('#dvS_'+k).value=n}),
+    allsk:n=>SKILLS.forEach(k=>{$('#dvS_'+k.replace(/ /g,'_')).value=n}),
     start:()=>devStart(devForm()),
     apply:()=>{devApply(devForm());closeModal();toast('Dev settings applied.')}
   });

@@ -17,7 +17,7 @@ Object.assign(ITEMS,{
 // tier 0 is what you start with (or nothing). Each tier: [name, skill, level, money, materials, what it does]
 const GEAR_TIERS={
   rod:{label:'Fishing rod',legacy:'rod',tiers:[['Starter rod'],['Ultralight rod','Fishing',1,60,[],'Bigger catch zone.'],['Graphite rod','Fishing',4,250,[['Deer Shed',1],['Tanned Leather',1]],'Bigger catch zone, faster bites.'],['Custom fly rod','Fishing',7,900,[['Elk Shed',1],['Seasoned Lumber',2]],'Biggest catch zone, fastest bites, rare fish bite more.']]},
-  rifle:{label:'Rifle',tiers:[['Dale\'s old .30-30'],['Scoped .270','Hunting',3,350,[['Tanned Leather',1]],'Easier to hit, animals spook less.'],['7mm Magnum','Hunting',6,900,[['Elk Hide',1],['Scrap Parts',2]],'Much easier to hit, animals spook less.'],['Custom long-range rifle','Hunting',9,2200,[['Elk Shed',1],['Seasoned Lumber',3],['Scrap Parts',3]],'Dead-on from way out.']]},
+  rifle:{label:'Rifle',tiers:[['Dale\'s old .30-30'],['Scoped .270','Hunting',3,350,[['Tanned Leather',1]],'Bigger kill zone, animals spook less.'],['7mm Magnum','Hunting',6,900,[['Elk Hide',1],['Scrap Parts',2]],'Much bigger kill zone, animals spook less.'],['Custom long-range rifle','Hunting',9,2200,[['Elk Shed',1],['Seasoned Lumber',3],['Scrap Parts',3]],'Biggest kill zone. Dead-on from way out.']]},
   camera:{label:'Camera',tiers:[['Disposable camera'],['Point-and-shoot','Photography',2,150,[['Scrap Parts',1]],'Steadier frame, better photos, sharper squatch shots from farther.'],['DSLR','Photography',5,600,[['Scrap Parts',2],['Tanned Leather',1]],'Much steadier, better photos, clear squatch shots from farther.'],['Mirrorless with telephoto','Photography',8,1800,[['Scrap Parts',4]],'Rock steady. Clear squatch shots from way out.']]},
   axe:{label:'Axe',legacy:'axe',tiers:[['No axe'],['Felling axe','Woodcraft',1,25,[],'Chop trees for firewood.'],['Double-bit axe','Woodcraft',3,150,[['Seasoned Lumber',2]],'One less swing per tree.'],['Chainsaw','Woodcraft',5,700,[['Scrap Parts',3],['Gas Can',2]],'Drops a tree in one pull, plus an extra firewood.']]},
   lantern:{label:'Light',legacy:'lantern',tiers:[['Flashlight'],['Lantern','Outdoors',1,35,[],'Light up more of the woods. Opens Ape Cave.'],['LED headlamp','Outdoors',3,90,[['Scrap Parts',1]],'Lights up a lot more at night.'],['Spotlight','Outdoors',6,350,[['Scrap Parts',2]],'Turns night into day around you.']]},
@@ -65,8 +65,8 @@ function baitPull(k){return k==='Huckleberry Fritters'?.3:k==='Maple Bars'?.15:0
 const REFINE=[
   ['Nightcrawlers',5,'Fishing',2,0,[['Worms',10]],'Bait: fish bite faster than on worms.'],
   ['Salmon Roe',5,'Fishing',5,0,[['Chinook Salmon',1]],'Best bait: fastest bites, rare fish bite more.'],
-  ['Premium Ammo',10,'Hunting',3,30,[['Ammo',10]],'Easier hits.'],
-  ['Match Ammo',10,'Hunting',6,60,[['Premium Ammo',10],['Scrap Parts',1]],'Easiest hits.'],
+  ['Premium Ammo',10,'Hunting',3,30,[['Ammo',10]],'Bigger kill zone.'],
+  ['Match Ammo',10,'Hunting',6,60,[['Premium Ammo',10],['Scrap Parts',1]],'Biggest kill zone.'],
   ['Maple Bars',2,'Cooking',2,6,[['Donuts',2]],'Squatch bait: draws him in more than donuts.'],
   ['Huckleberry Fritters',2,'Cooking',5,0,[['Maple Bars',2],['Huckleberries',5]],'Best squatch bait.'],
   ['Tanned Leather',1,'Hunting',2,10,[['Deer Hide',1]],'Material for gear. Sells for more than a raw hide.'],

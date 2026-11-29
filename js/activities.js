@@ -21,7 +21,7 @@ function paintVista(c,kind){
 function cast(){
   if(mode==='truck')return;
   let spot=null;for(const d of[1,1.5,2,2.5,3]){const x=pl.x+pl.dx*d,y=pl.y-.3+pl.dy*d,t=tAt(x,y);if(WATER(t)){spot={x,y,t};break}if(!footOK(t)&&t!==BR&&mode==='foot'&&t!==TR)break}
-  if(!spot)return toast('Face the water to cast.');
+  if(!spot)return toast('Face the water to cast.');if(frozen(spot.t)&&!inv('Ice Auger'))return toast('Lake\'s froze solid. Darlene sells an ice auger.');
   if(!useEnergy(2))return;
   const bait=act()===1?(inv('Worms')>0?'Worms':null):bestBait();
   fishing={phase:'wait',t:(bait?rr(1.5,5):rr(5,12))/fishBiteMult()/rodBite()/baitSpeed(bait)*(act()!==1&&season()==='Winter'?1.4:1)*(wx()==='rain'||wx()==='storm'?.7:1),x:spot.x,y:spot.y,water:spot.t===RV?'river':spot.t===CR?'columbia':(spot.t===DP?'deep':'shore'),bait};
@@ -102,12 +102,12 @@ function fpFire(){
   if(!bestAmmo()){sfx.miss();return toast(act()===1?'Click. You never did load it. Funny, that.':'Click. Outta shells. Darlene sells ammo.')}
   const ammoK=bestAmmo();give(ammoK,-1);sfx.shot();cam.kick=.05;flash=.08;
   const cxp=RW/2,cyp=RH/2;let hit=null,sqHit=null;
-  for(const a of animals){if(a.dead)continue;const q=fpScreen(a.x,a.y);if(!q)continue;const hb=HB[a.k]||HB.deer,u=q.s/16*hb[3]*gunHB(ammoK);if(Math.abs(cxp-q.x)<hb[0]*u&&cyp>q.bot-hb[1]*u&&cyp<q.bot-hb[2]*u&&(!hit||q.d<hit.q.d))hit={a,q}}
+  hit=scopeTarget(ammoK);
   if(rivalOn()&&S.rival&&S.rival.down<=0&&S.rival.away<=0){const q=fpScreen(S.rival.x,S.rival.y);if(q){const u=q.s/16;if(Math.abs(cxp-q.x)<9*u&&cyp>q.bot-40*u&&cyp<q.bot-26*u&&!fpBlocked(q.d,0)&&(!hit||q.d<hit.q.d)){S.rival.down=3;S.rival.prog=Math.max(0,S.rival.prog-15);S.money=Math.max(0,S.money-500);addRep('Stevenson',-10);noiz(.4,.3,3000);toast('You blasted SquatchBro\'s drone outta the sky. Sheriff fined you $500. Worth it?');return}}}
-  if(sq){const q=fpScreen(sq.x,sq.y);if(q){const u=q.s/16;if(Math.abs(cxp-q.x)<6*u&&cyp>q.bot-31*u&&cyp<q.bot-3*u)sqHit=q}}
+  sqHit=squatchUnder();
   if(sqHit&&(!hit||sqHit.d<hit.q.d)&&!fpBlocked(sqHit.d,0)&&act()===3){sq=null;exitFP();ending('felony');return}
   if(sqHit&&(!hit||sqHit.d<hit.q.d)&&!fpBlocked(sqHit.d,0)){sq.state='flee';sq.t=3;toast("Bullet whanged off somethin'. Skamania County made killin' a Sasquatch illegal back in 1969, genius. Get a picture.")}
-  else if(hit&&!fpBlocked(hit.q.d,0)){const a=hit.a,u=hit.q.s/16*(a.k==='elk'?1.3:1),cw=clamp(30*u,RW*.3,RW),ch=cw*.75,shot=photoURL(clamp(hit.q.x-cw/2,0,Math.max(0,RW-cw)),clamp(hit.q.bot-8*u-ch/2,0,Math.max(0,RH-ch)),Math.min(cw,RW),Math.min(ch,RH),'clear');a.dead=true;S.st[a.k]=(S.st[a.k]||0)+1;award(a.k);qEvent('kill',{k:a.k,buck:a.buck,pts:a.pts});xp('Hunting',{deer:20,elk:30,bear:45,cougar:60}[a.k]||20);let tagFine=0;if(a.k==='bear'&&lv('Hunting')<3||a.k==='cougar'&&lv('Hunting')<5){tagFine=150;S.money=Math.max(0,S.money-150);addShady(10,'poachin\' without a tag')}trophyCard(a,hit.q.d,shot);if(tagFine)setTimeout(()=>toast(`No ${a.k} tag (needs Hunting ${a.k==='bear'?3:5}). Game warden wrote you a $150 ticket.`),100)}
+  else if(hit&&!fpBlocked(hit.q.d,0)){if(woundOrMiss(hit))return;const a=hit.a,u=hit.q.s/16*(a.k==='elk'?1.3:1),cw=clamp(30*u,RW*.3,RW),ch=cw*.75,shot=photoURL(clamp(hit.q.x-cw/2,0,Math.max(0,RW-cw)),clamp(hit.q.bot-8*u-ch/2,0,Math.max(0,RH-ch)),Math.min(cw,RW),Math.min(ch,RH),'clear');a.dead=true;S.st[a.k]=(S.st[a.k]||0)+1;award(a.k);qEvent('kill',{k:a.k,buck:a.buck,pts:a.pts});xp('Hunting',{deer:20,elk:30,bear:45,cougar:60}[a.k]||20);let tagFine=0;if(a.k==='bear'&&lv('Hunting')<3||a.k==='cougar'&&lv('Hunting')<5){tagFine=150;S.money=Math.max(0,S.money-150);addShady(10,'poachin\' without a tag')}trophyCard(a,hit.q.d,shot);toast(a.wound?'You trailed it and finished it. Good on you.':PART_TXT[hit.part]||'Clean shot.');if(tagFine)setTimeout(()=>toast(`No ${a.k} tag (needs Hunting ${a.k==='bear'?3:5}). Game warden wrote you a $150 ticket.`),100)}
   else if(hit)toast('Thwack. Put one right in a tree.');
   for(const a of animals)if(!a.dead&&dist(a.x,a.y,pl.x,pl.y)<22)a.flee=5;
 }

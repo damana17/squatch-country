@@ -14,6 +14,8 @@ function render(){
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(map[y*W+x]===BU&&!S.picked[x+','+y]){bx=x*ts+ox;by=y*ts+oy;fl=false;fw=16;for(let i=0;i<7;i++){const hx=3+hash(x*5+i,y)*10,hy=4+hash(x,y*5+i)*8;E('#3a2f6b',hx,hy,.8,.8,0,0);E('#8a7ad0',hx-.25,hy-.25,.28,.28,0,0)}}
     for(const e of evid)if(e.x>x0-1&&e.x<x1+1&&e.y>y0-1&&e.y<y1+1)drawEvidence(e,e.x*ts+ox,e.y*ts+oy);
     for(const m of shrooms)if(m.x>x0-1&&m.x<x1+1&&m.y>y0-1&&m.y<y1+1)drawShroom(m,m.x*ts+ox,m.y*ts+oy);for(const m of sheds)if(m.x>x0-1&&m.x<x1+1&&m.y>y0-1&&m.y<y1+1)drawShed(m,m.x*ts+ox,m.y*ts+oy);
+    drawSnowPrints(x0,y0,x1,y1,ox,oy);
+    for(const b of blood)if(b.x>x0-1&&b.x<x1+1&&b.y>y0-1&&b.y<y1+1)drawBlood(b,b.x*ts+ox,b.y*ts+oy);
     for(const c of chains)for(const m of c.m)if(m[0]>x0-1&&m[0]<x1+1&&m[1]>y0-1&&m[1]<y1+1)drawChainMark(c.k,m[0]*ts+ox,m[1]*ts+oy);
     if(bait){bx=bait.x*ts+ox-5*p;by=bait.y*ts+oy-6*p;fl=false;fw=10;RR('#f2a0c0',0,0,10,6,.8);E('#c9893a',3,3,1.3,1.3,0,0);E('#c9893a',7,3,1.3,1.3,0,0)}
   }
@@ -40,7 +42,7 @@ function render(){
     for(const r of rocks)L.push({y:r.y,f:()=>{bx=r.x*ts+ox;by=(r.y-r.z)*ts+oy;fl=false;if(r.stick){LN('#6b4423',.7,[[-2.4,-.8+Math.sin(r.t*12)],[2.4,.8-Math.sin(r.t*12)]])}else{E('#8a8a8a',0,0,1.2,1);E('#b8b8b8',-.4,-.3,.4,.3,0,0)}}});
   }
   L.sort((a,b)=>a.y-b.y);
-  for(const it of L){if(it.tr){const v=Math.floor(hash(it.x*7,it.ty*3)*3),s=.9+hash(it.x,it.ty*11)*.25,w=ts*2*s,h=ts*3*s;const near=S&&mode==='foot'&&Math.abs(it.x+.5-px)<1.3&&it.y>py&&it.y-py<2.4;if(near)ctx.globalAlpha=.45;ctx.drawImage(TRC[v],(it.x+.5+tjx(it.x,it.ty))*ts+ox-w/2,(it.ty+1)*ts+oy-h+ts*.15*s,w,h);ctx.globalAlpha=1}else it.f()}
+  for(const it of L){if(it.tr){const v=Math.floor(hash(it.x*7,it.ty*3)*3),s=.9+hash(it.x,it.ty*11)*.25,w=ts*2*s,h=ts*3*s;const near=S&&mode==='foot'&&Math.abs(it.x+.5-px)<1.3&&it.y>py&&it.y-py<2.4;if(near)ctx.globalAlpha=.45;ctx.drawImage(treeImg(TRC[v]),(it.x+.5+tjx(it.x,it.ty))*ts+ox-w/2,(it.ty+1)*ts+oy-h+ts*.15*s,w,h);ctx.globalAlpha=1}else it.f()}
   for(const pt of parts){ctx.globalAlpha=Math.min(1,pt.life*2)*.85;ctx.fillStyle=pt.c;ctx.beginPath();ctx.arc(pt.x*ts+ox,pt.y*ts+oy,pt.s*p*.6,0,6.283);ctx.fill()}ctx.globalAlpha=1;
   ctx.restore();
   if(!S){paperOverlay(vw,vh);return}
