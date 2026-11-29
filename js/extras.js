@@ -17,7 +17,7 @@ let miniTop=60,miniHit=null;cv.addEventListener('pointerdown',e=>{if(!started||p
 function drawMini(vw,vh){
   if(!mmCanvas)buildMM();const fp_=pov==='fp',rot=fp_?-cam.h-Math.PI/2:0,ccx=fp_?cam.x:pl.x,ccy=fp_?cam.y:pl.y;
   const R=Math.min(vw,vh)*.13,cx=vw-R-12*dpr,cy=R+(miniTop+10)*dpr,k=R/16;miniHit={x:cx/dpr,y:cy/dpr,r:R/dpr+6};
-  ctx.save();ctx.globalAlpha=.92;ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.clip();ctx.fillStyle='#1d452a';ctx.fillRect(cx-R,cy-R,R*2,R*2);ctx.imageSmoothingEnabled=false;ctx.translate(cx,cy);ctx.rotate(rot);ctx.drawImage(mmCanvas,-ccx*k,-ccy*k,W*k,H*k);
+  ctx.save();ctx.globalAlpha=.92;ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.clip();ctx.fillStyle='#1d452a';ctx.fillRect(cx-R,cy-R,R*2,R*2);ctx.imageSmoothingEnabled=false;ctx.translate(cx,cy);ctx.rotate(rot);ctx.drawImage(mmCanvas,-ccx*k,-ccy*k,W*k,H*k);if(dark()>.05){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=`rgba(8,12,35,${dark()*.55})`;ctx.fillRect(cx-R,cy-R,R*2,R*2);ctx.translate(cx,cy);ctx.rotate(rot)}
   const dot=(x,y,c,r)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc((x-ccx)*k,(y-ccy)*k,r*dpr,0,6.283);ctx.fill()};
   if(!S.scene){if(mode!=='truck'&&act()!==1){ctx.fillStyle='#fff';ctx.fillRect((S.truck.x-ccx)*k-3*dpr,(S.truck.y-ccy)*k-3*dpr,6*dpr,6*dpr)}
   for(const a of animals)if(a.dead)dot(a.x,a.y,'#ff3030',4);

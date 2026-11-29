@@ -43,7 +43,9 @@ function camClear(){return 5.2+1.2*camTier()}
 function camBlurry(){return 8+1.5*camTier()}
 function chopSwings(){const base=lv('Woodcraft')>=4?2:3,t=tierOf('axe');return t>=3?1:Math.max(1,base-(t>=2?1:0))}
 function axeBonus(){return tierOf('axe')>=3?1:0}
-function lightR(fp){const t=tierOf('lantern');return fp?[3.6,7,9,11.5][t]:[3.4,6.5,8.5,11][t]}
+function lightR(fp){const t=tierOf('lantern');return fp?[3.6,6,7.5,9][t]:[3.2,5,6,7][t]}
+// How much your own light cuts the dark at its center (1 would be daylight). Night always shows.
+function lightStr(){return[.55,.62,.66,.7][tierOf('lantern')]}
 function truckTier(max,mud,rough){const t=tierOf('truck');if(t>=2&&(mud||rough))max*=1.15;if(t>=3)max*=1.12;return max}
 function canoeSpeed(){return[3.3,4.1,4.8][tierOf('canoe')]}
 function camChance(){return[0,.06,.12][tierOf('cam')]}

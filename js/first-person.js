@@ -18,7 +18,7 @@ function drawPeak(g,cx,base,w,hgt,k,env){
   if(k==='adams'){P([[-.5,0],[-.12,.82],[-.03,1],[.06,.97],[.18,.78],[.5,0]],rock);P([[-.17,.7],[-.03,1],[.06,.97],[.22,.68],[.12,.72],[.05,.62],[-.04,.74],[-.1,.64]],snow)}
   else{P([[-.5,0],[-.14,.9],[-.07,1],[0,.86],[.09,.97],[.17,.85],[.5,0]],rock);P([[-.18,.8],[-.07,1],[0,.86],[.09,.97],[.2,.78],[.08,.82],[0,.74],[-.1,.8]],snow)}
 }
-function litAt(x,y,d,lat){const dk_=dark();if(dk_<.02)return 1;const amb=1-dk_;let L=0;if(fpKind==='drive'){if(d<18&&Math.abs(lat)<d*.32+.6)L=(1-d/18)*.95}else{const LR=lightR(1);if(d<LR)L=1-d/LR}const fd=dist(x,y,61,66.3);if(fd<5)L=Math.max(L,(1-fd/5)*.9);return amb+(1-amb)*Math.min(1,L)}
+function litAt(x,y,d,lat){const dk_=dark();if(dk_<.02)return 1;const amb=1-dk_;let L=0;if(fpKind==='drive'){if(d<18&&Math.abs(lat)<d*.32+.6)L=(1-d/18)*.95}else{const LR=lightR(1);if(d<LR)L=(1-d/LR)*lightStr()}const fd=dist(x,y,61,66.3);if(fd<5)L=Math.max(L,(1-fd/5)*.9);return amb+(1-amb)*Math.min(1,L)}
 function updCam(){const baseF=Math.max(RW*.72,RH*.5);cam.x=pl.x;cam.y=pl.y;
   if(fpKind==='aim'){cam.f=baseF*3;cam.eye=1.15;cam.hz=RH*(.5+cam.pitch)+cam.kick*RH*3}
   else if(fpKind==='cam'){cam.f=baseF*1.3;cam.eye=1.3;cam.hz=RH*(.5+cam.pitch)}
@@ -28,7 +28,7 @@ function fpBlocked(D,L){for(const t of fpTrees){if(t.d>=D-.3)continue;if(Math.ab
 function renderFP(){
   if(!groundPx||groundSnow!==snowOn()){groundSnow=snowOn();buildGroundTex()}
   const f=cam.f,hz=cam.hz,eye=cam.eye,h=cam.h,dx=Math.cos(h),dy=Math.sin(h),rx=-dy,ry=dx,cx=cam.x,cy=cam.y;
-  const env=envCols(),dk_=dark(),night=dk_>.02,amb=1-dk_,fr=env.fog[0],fgc=env.fog[1],fb=env.fog[2],drive=fpKind==='drive',LR=S.up.lantern?7:3.6;
+  const env=envCols(),dk_=dark(),night=dk_>.02,amb=1-dk_,fr=env.fog[0],fgc=env.fog[1],fb=env.fog[2],drive=fpKind==='drive',LR=lightR(1),LS=lightStr();
   const buf=fpBuf,gp=groundPx,FMAX=34,half=RW/2,hzI=clamp(Math.ceil(hz),0,RH);
   buf.fill(0,0,hzI*RW);
   const fogPx=(0xff000000|((fb|0)<<16)|((fgc|0)<<8)|(fr|0))>>>0;
@@ -37,7 +37,7 @@ function renderFP(){
     if(rd>FMAX){buf.fill(fogPx,o,o+RW);continue}
     const fog=clamp((rd-5)/(FMAX-5),0,1),iv=1-fog,ffr=fr*fog,ffg=fgc*fog,ffb=fb*fog;
     let wx=cx+dx*rd-rx*rd*half/f,wy=cy+dy*rd-ry*rd*half/f;const sx=rx*rd/f,sy=ry*rd/f;
-    const lan=night&&!drive&&rd<LR?1-rd/LR:0,cone=rd*.32+.6,hl=drive&&rd<18?(1-rd/18)*.95:0;
+    const lan=night&&!drive&&rd<LR?(1-rd/LR)*LS:0,cone=rd*.32+.6,hl=drive&&rd<18?(1-rd/18)*.95:0;
     for(let x=0;x<RW;x++,o++){
       let r,g,b;
       if(wx>=0&&wy>=0&&wx<W&&wy<H){const c=gp[((wy*GT)|0)*GW+((wx*GT)|0)];r=c&255;g=(c>>8)&255;b=(c>>16)&255}else{r=60;g=76;b=44}

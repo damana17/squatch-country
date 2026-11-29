@@ -85,7 +85,12 @@ function updPlayer(dt){
 function updZone(){if(S&&S.scene)return;let z=pl.y>174?'Columbia River':'Gifford Pinchot N.F.';const tm=TOWN_MAPS.find(t=>pl.x>=t.x0&&pl.y>=t.y0&&pl.x<t.x0+t.rows[0].length&&pl.y<t.y0+(t.seaRow||t.rows.length));if(tm)z=tm.name;else for(const[n,x,y,r]of ZONES)if(dist(pl.x,pl.y,x,y)<r){z=n;break}if(z!==lastZone){if(lastZone&&z!=='Gifford Pinchot N.F.')toast(z);lastZone=z;heatStop()}}
 
 /* ---------- day cycle ---------- */
-function dark(){if(!S)return 0;const h=S.time/60;if(h<7)return .35*(7-h);if(h<18)return 0;if(h<20.5)return(h-18)/2.5*.86;return .86}
+// Sunset glow (5 to 8 PM) shading into blue dusk, and a cool gray dawn (5:30 to 7:30 AM)
+function duskTint(vw,vh){if(!S||act()===1&&false)return;const h=S.time/60;let col=null,a=0;
+  if(h>=17&&h<20.5){const t=(h-17)/3.5;a=Math.sin(Math.min(1,t)*Math.PI)*.22;col=t<.55?'255,140,60':'120,90,170'}
+  else if(h>=5.5&&h<7.5){const t=(h-5.5)/2;a=Math.sin(t*Math.PI)*.14;col='150,170,210'}
+  if(a>.01){ctx.save();ctx.globalCompositeOperation='multiply';ctx.fillStyle=`rgba(${col},${a*2})`;ctx.fillRect(0,0,vw,vh);ctx.globalCompositeOperation='source-over';ctx.fillStyle=`rgba(${col},${a*.5})`;ctx.fillRect(0,0,vw,vh);ctx.restore()}}
+function dark(){if(!S)return 0;const h=S.time/60;if(h<7)return .35*(7-h);if(h<18)return 0;if(h<20.5)return(h-18)/2.5*.9;return .9}
 let wakeAt=null;
 function rentRoom(b,skip){if(act()===1)return;if(b.camp&&snowOn())return say(b.campName||'Campground','Closed for the season. The sites are under four feet of snow. Try a motel in town.');if(!skip&&b.name==='MT. ADAMS LODGE'&&lodgeDesk(b))return;const cheap=b.name==='MT. ADAMS LODGE'&&owns('lodge')?0:b.price;say(b.camp?'Camp host':b.name.replace(/\b(\w)(\w*)/g,(m,a,c)=>a+c.toLowerCase()),b.camp?`${pick(b.campLines||['Quiet hours at ten.'])}\nA campsite is $${cheap} a night. You wake up right here at ${b.campName||'the campground'}.`:`${pick(['Clean sheets and a TV that gets two channels.','Ice machine works. Mostly.','Free coffee in the lobby at six.','No pets. Hounds count as pets. We pretend not to see.'])}\nA room for the night is $${cheap}. You wake up right here in ${b.town}.`,S.money>=cheap?[[b.camp?'Pitch a tent':'Get a room','r'],['Not tonight','close']]:[...(b.camp?[]:[['Work it off','work']]),['Can\'t afford it','close']],{work:()=>workRoom(b),r:()=>{S.money-=cheap;addRep(b.town,3);xp('Hospitality',4);wakeAt={x:b.x+b.w/2,y:b.y+b.h+1};closeModal();endDay(false)}})}
 function endDay(passout,inTruck){
