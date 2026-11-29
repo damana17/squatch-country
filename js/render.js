@@ -14,6 +14,7 @@ function render(){
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(map[y*W+x]===BU&&!S.picked[x+','+y]){bx=x*ts+ox;by=y*ts+oy;fl=false;fw=16;for(let i=0;i<7;i++){const hx=3+hash(x*5+i,y)*10,hy=4+hash(x,y*5+i)*8;E('#3a2f6b',hx,hy,.8,.8,0,0);E('#8a7ad0',hx-.25,hy-.25,.28,.28,0,0)}}
     for(const e of evid)if(e.x>x0-1&&e.x<x1+1&&e.y>y0-1&&e.y<y1+1)drawEvidence(e,e.x*ts+ox,e.y*ts+oy);
     for(const m of shrooms)if(m.x>x0-1&&m.x<x1+1&&m.y>y0-1&&m.y<y1+1)drawShroom(m,m.x*ts+ox,m.y*ts+oy);for(const m of sheds)if(m.x>x0-1&&m.x<x1+1&&m.y>y0-1&&m.y<y1+1)drawShed(m,m.x*ts+ox,m.y*ts+oy);
+    for(const b of blood)if(b.x>x0-1&&b.x<x1+1&&b.y>y0-1&&b.y<y1+1)drawBlood(b,b.x*ts+ox,b.y*ts+oy);
     for(const c of chains)for(const m of c.m)if(m[0]>x0-1&&m[0]<x1+1&&m[1]>y0-1&&m[1]<y1+1)drawChainMark(c.k,m[0]*ts+ox,m[1]*ts+oy);
     if(bait){bx=bait.x*ts+ox-5*p;by=bait.y*ts+oy-6*p;fl=false;fw=10;RR('#f2a0c0',0,0,10,6,.8);E('#c9893a',3,3,1.3,1.3,0,0);E('#c9893a',7,3,1.3,1.3,0,0)}
   }
