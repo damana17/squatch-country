@@ -5,7 +5,7 @@
    LAYOUT: HUD signs top, hotbar bottom, touch stick + buttons above it */
 :root{color-scheme:dark;--wood:#6b4423;--wood2:#56351a;--edge:#2e1c0d;--cream:#f3dc8f;--ink:#2e1c0d;--fir:#1d452a;--blaze:#ff7a1a}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#10241a;font:16px/1.4 'Pixelify Sans',system-ui,sans-serif;color:var(--cream);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#10241a;font:16px/1.4 'Tiny5','Pixelify Sans',system-ui,sans-serif;color:var(--cream);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #c{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
 .sign{background:linear-gradient(180deg,#7a4e2a,#5e3a1e);border:3px solid var(--edge);border-radius:8px;box-shadow:0 3px 0 #1a0f06,inset 0 1px 0 #9a6a3e;color:var(--cream)}
 #hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:max(8px,env(safe-area-inset-top)) 10px 0;pointer-events:none}
@@ -18,7 +18,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#10241a;font:16px/1.4 
 #hudR{padding:6px 10px;font-size:14px;text-align:right;display:grid;gap:2px}
 #hudR #hEv{color:#ffcf8a}
 #hGoal{max-width:min(40vw,240px);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.25;color:#fff3c8;border-top:1px dashed rgba(243,220,143,.35);padding-top:3px;margin-top:2px;text-align:right}
-#menuBtn{pointer-events:auto;font:600 15px 'Pixelify Sans';padding:8px 12px;min-height:44px;cursor:pointer}
+#menuBtn{pointer-events:auto;font:600 15px 'Tiny5','Pixelify Sans';padding:8px 12px;min-height:44px;cursor:pointer}
 #rightCol{display:flex;gap:8px;align-items:flex-start}
 #toast{position:fixed;top:120px;left:50%;transform:translateX(-50%) translateY(-10px);opacity:0;transition:.25s;padding:8px 14px;max-width:min(92vw,520px);text-align:center;pointer-events:none;font-size:15px;z-index:5}
 #toast.on{opacity:1;transform:translateX(-50%)}
@@ -30,7 +30,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#10241a;font:16px/1.4 
 .slot canvas{width:36px;height:36px;image-rendering:pixelated}
 .slot.sel{border-color:var(--blaze);box-shadow:0 0 0 2px var(--blaze)}
 .slot small{position:absolute;right:3px;bottom:1px;font-size:12px;color:#fff;text-shadow:0 1px 0 #000}
-.slot kbd{position:absolute;left:3px;top:0;font:11px 'Pixelify Sans';color:#c9a96a}
+.slot kbd{position:absolute;left:3px;top:0;font:11px 'Tiny5','Pixelify Sans';color:#c9a96a}
 #touch{display:none}
 .touch #touch{display:block}
 .fp #hotbar{display:none}
@@ -56,7 +56,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#10241a;font:16px/1.4 
 .row b{display:block}.row small{display:block;color:#d9c08c;font-size:13px}
 .row .r{display:flex;gap:6px;align-items:center;flex:none}
 .price{white-space:nowrap;color:#ffe2a0}
-.btn{font:600 15px 'Pixelify Sans';background:var(--cream);color:var(--ink);border:2px solid var(--edge);border-radius:6px;min-height:44px;padding:6px 14px;cursor:pointer;box-shadow:0 3px 0 #1a0f06}
+.btn{font:600 15px 'Tiny5','Pixelify Sans';background:var(--cream);color:var(--ink);border:2px solid var(--edge);border-radius:6px;min-height:44px;padding:6px 14px;cursor:pointer;box-shadow:0 3px 0 #1a0f06}
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #1a0f06}
 .btn:disabled{opacity:.45}
 .btn.hot{background:var(--blaze)}

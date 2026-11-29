@@ -92,7 +92,7 @@ function drawFishUI(){
     const zh=f.zs*bh;ctx.fillStyle='rgba(139,195,74,.75)';ctx.fillRect(x0,y0+bh-f.zy*bh-zh/2,bw,zh);
     const fy=y0+bh-f.fy*bh;ctx.fillStyle='#ffcf8a';ctx.fillRect(x0+6*u,fy-5*u,bw-12*u,10*u);ctx.fillStyle='#2e1c0d';ctx.fillRect(x0+bw-11*u,fy-2*u,3*u,3*u);
     ctx.fillStyle='#1a0f06';ctx.fillRect(x0+bw+8*u,y0,12*u,bh);ctx.fillStyle=f.prog>.66?'#8bc34a':f.prog>.33?'#e0c030':'#e05030';ctx.fillRect(x0+bw+8*u,y0+bh*(1-f.prog),12*u,bh*f.prog);
-    ctx.fillStyle='#f3dc8f';ctx.font=`${Math.round(14*u)}px 'Pixelify Sans',sans-serif`;ctx.textAlign='right';ctx.fillText(isTouch?'Hold A':'Hold Space',x0-12*u,y0+bh/2);
+    ctx.fillStyle='#f3dc8f';ctx.font=`${Math.round(14*u)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='right';ctx.fillText(isTouch?'Hold A':'Hold Space',x0-12*u,y0+bh/2);
   }
 }
 

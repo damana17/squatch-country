@@ -136,7 +136,7 @@ function renderScene(){
     if(c==='E'){ctx.fillStyle='#7a5a3a';ctx.fillRect(X0,Y0+ts*.6,ts+1,ts*.4)}
   }
   const L=[],seen={};
-  for(let y=0;y<shh;y++)for(let x=0;x<sw;x++){const c=rows[y][x];if('#.E'.includes(c))continue;L.push({y:y+1,f:()=>drawFurn(sc,c,x,y,x*ts+ox,y*ts+oy)});if(sc.kind==='grocery'&&GROC[c]&&!seen[c]){seen[c]=1;L.push({y:999,f:()=>{const X0=x*ts+ox,Y0=y*ts+oy-ts*.55,t=GROC[c][0];ctx.font=`${Math.round(ts*.26)}px 'Pixelify Sans',sans-serif`;const w=ctx.measureText(t).width+ts*.3;ctx.fillStyle='#2a5a3a';ctx.fillRect(X0,Y0,w,ts*.42);ctx.fillStyle='#f3dc8f';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(t,X0+ts*.15,Y0+ts*.22)}})}}
+  for(let y=0;y<shh;y++)for(let x=0;x<sw;x++){const c=rows[y][x];if('#.E'.includes(c))continue;L.push({y:y+1,f:()=>drawFurn(sc,c,x,y,x*ts+ox,y*ts+oy)});if(sc.kind==='grocery'&&GROC[c]&&!seen[c]){seen[c]=1;L.push({y:999,f:()=>{const X0=x*ts+ox,Y0=y*ts+oy-ts*.55,t=GROC[c][0];ctx.font=`${Math.round(ts*.26)}px 'Tiny5','Pixelify Sans',sans-serif`;const w=ctx.measureText(t).width+ts*.3;ctx.fillStyle='#2a5a3a';ctx.fillRect(X0,Y0,w,ts*.42);ctx.fillStyle='#f3dc8f';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(t,X0+ts*.15,Y0+ts*.22)}})}}
   for(const n of sc.npc||[])L.push({y:n.y,f:()=>n.cat?drawCat(n.x*ts+ox,n.y*ts+oy):drawPerson(n.x*ts+ox,n.y*ts+oy,n.d,0,n.o)});
   L.push({y:pl.y,f:()=>drawPlayer(pl.x*ts+ox,pl.y*ts+oy)});
   L.sort((a,b)=>a.y-b.y);for(const it of L)it.f();

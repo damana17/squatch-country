@@ -116,7 +116,7 @@ function snowRun(kind,contest,sp){
     else{g.strokeStyle=kind==='board'?'#2a2a2a':'#c83a2a';g.lineWidth=kind==='board'?6:3;if(kind==='board'){g.beginPath();g.moveTo(-11,6);g.lineTo(11,6);g.stroke()}else{g.beginPath();g.moveTo(-5,-6);g.lineTo(-5,12);g.moveTo(5,-6);g.lineTo(5,12);g.stroke()}
       const o=OUTFITS[(S.look||{}).outfit]||OUTFITS.flannel;g.fillStyle=o.shirt;g.fillRect(-6,-10,12,12);g.fillStyle='#e3b08a';g.beginPath();g.arc(0,-14,4.5,0,7);g.fill();g.fillStyle=(HATS[(S.look||{}).hat]||HATS.cap).col;g.fillRect(-5,-19,10,4)}
     g.restore();
-    g.fillStyle='#2e1c0d';g.font="14px 'Pixelify Sans',sans-serif";g.textAlign='left';g.fillText(`${t.toFixed(1)}s`,8,18);g.textAlign='right';g.fillText(kind==='ski'?`Gates ${gatesOk}/${gates.length}`:kind==='board'?`Tricks ${trickPts}`:`${Math.round(dy/L*100)}%`,Wd-8,18);
+    g.fillStyle='#2e1c0d';g.font="14px 'Tiny5','Pixelify Sans',sans-serif";g.textAlign='left';g.fillText(`${t.toFixed(1)}s`,8,18);g.textAlign='right';g.fillText(kind==='ski'?`Gates ${gatesOk}/${gates.length}`:kind==='board'?`Tricks ${trickPts}`:`${Math.round(dy/L*100)}%`,Wd-8,18);
     g.fillStyle='#2a5ad8';g.fillRect(0,Hh-4,Wd*Math.min(1,dy/L),4);
     if(dy>=L){run=false;finish();return}
     requestAnimationFrame(tick)};

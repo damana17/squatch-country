@@ -46,7 +46,7 @@ function armGame(){
     g.strokeStyle='#b8805a';g.beginPath();g.moveTo(px+28,py+4);g.lineTo(hx+4,hy+6);g.stroke();
     g.strokeStyle='#b4352c';g.lineWidth=26;g.beginPath();g.moveTo(px-28,py+4);g.lineTo(px-60,py+40);g.stroke();g.strokeStyle='#3a5a8a';g.beginPath();g.moveTo(px+28,py+4);g.lineTo(px+60,py+40);g.stroke();
     g.fillStyle='#c8906a';g.beginPath();g.arc(hx,hy,15,0,6.3);g.fill();
-    g.fillStyle='#f3dc8f';g.font="14px 'Pixelify Sans',sans-serif";g.textAlign='left';g.fillText('YOU',12,22);g.textAlign='right';g.fillText(opp[0].toUpperCase().slice(0,14),288,22);
+    g.fillStyle='#f3dc8f';g.font="14px 'Tiny5','Pixelify Sans',sans-serif";g.textAlign='left';g.fillText('YOU',12,22);g.textAlign='right';g.fillText(opp[0].toUpperCase().slice(0,14),288,22);
     g.fillStyle='#2e1c0d';g.fillRect(40,34,220,10);g.fillStyle=v>0?'#8bc34a':'#e05030';const m=150+v*110;g.fillRect(Math.min(150,m),34,Math.abs(m-150),10);g.fillStyle='#f3dc8f';g.fillRect(149,31,2,16);
     if(!go){g.textAlign='center';g.font="28px 'Alfa Slab One',serif";g.fillStyle='#fff3c0';g.fillText(cd>1.4?'Ready...':cd>.6?'Set...':'GO!',150,95)}};
   const tick=now=>{if(!run)return;const dt=Math.min(.05,(now-last)/1000);last=now;
