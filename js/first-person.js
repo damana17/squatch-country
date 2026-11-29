@@ -87,10 +87,10 @@ function renderFP(){
 function buildMM(){mmCanvas=document.createElement('canvas');mmCanvas.width=W;mmCanvas.height=H;const g=mmCanvas.getContext('2d'),id=g.createImageData(W,H);for(let i=0;i<W*H;i++){const c=rgb(MMC[map[i]]);id.data[i*4]=c[0];id.data[i*4+1]=c[1];id.data[i*4+2]=c[2];id.data[i*4+3]=255}g.putImageData(id,0,0)}
 function drawRadar(vw,vh){
   if(!mmCanvas)buildMM();const R=Math.min(vw,vh)*.12,cx=vw-R-14*dpr,cy=R+(isTouch?118:96)*dpr,k=R/14;
-  ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.clip();ctx.fillStyle='#1d452a';ctx.fillRect(cx-R,cy-R,R*2,R*2);ctx.imageSmoothingEnabled=false;ctx.translate(cx,cy);ctx.rotate(-cam.h-Math.PI/2);ctx.drawImage(mmCanvas,-cam.x*k,-cam.y*k,W*k,H*k);ctx.restore();ctx.imageSmoothingEnabled=true;
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.clip();ctx.fillStyle='#1d452a';ctx.fillRect(cx-R,cy-R,R*2,R*2);ctx.imageSmoothingEnabled=false;ctx.translate(cx,cy);ctx.rotate(-cam.h-Math.PI/2+compassSpin());ctx.drawImage(mmCanvas,-cam.x*k,-cam.y*k,W*k,H*k);ctx.restore();ctx.imageSmoothingEnabled=true;
   ctx.strokeStyle='#2e1c0d';ctx.lineWidth=3*dpr;ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.stroke();
   ctx.fillStyle='#ff7a1a';ctx.beginPath();ctx.moveTo(cx,cy-7*dpr);ctx.lineTo(cx+5*dpr,cy+5*dpr);ctx.lineTo(cx-5*dpr,cy+5*dpr);ctx.closePath();ctx.fill();
-  const na=-cam.h-Math.PI;ctx.fillStyle='#f3dc8f';ctx.strokeStyle='#2e1c0d';ctx.lineWidth=3*dpr;ctx.font=`${Math.round(12*dpr)}px 'Alfa Slab One',serif`;ctx.textAlign='center';ctx.textBaseline='middle';const nx=cx+Math.cos(na)*R*.8,ny=cy+Math.sin(na)*R*.8;ctx.strokeText('N',nx,ny);ctx.fillText('N',nx,ny);
+  const na=-cam.h-Math.PI+compassSpin();ctx.fillStyle='#f3dc8f';ctx.strokeStyle='#2e1c0d';ctx.lineWidth=3*dpr;ctx.font=`${Math.round(12*dpr)}px 'Alfa Slab One',serif`;ctx.textAlign='center';ctx.textBaseline='middle';const nx=cx+Math.cos(na)*R*.8,ny=cy+Math.sin(na)*R*.8;ctx.strokeText('N',nx,ny);ctx.fillText('N',nx,ny);
 }
 function drawScope(vw,vh){
   const R=Math.min(vw,vh)*.44,cx=vw/2,cy=vh/2;ctx.save();

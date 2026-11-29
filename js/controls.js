@@ -32,7 +32,7 @@ function readMove(){
   return{x,y,m,sneak};
 }
 function readAxes(){let ax=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),ay=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);if(!ax&&!ay){ax=Math.abs(inp.jx)>.12?inp.jx:0;ay=Math.abs(inp.jy)>.12?inp.jy:0}return{ax,ay}}
-function toolBtn(){if(!started||paused)return;au();if(pov==='fp'&&fpKind!=='drive')return exitFP();if(mode==='sit'||mode==='canoe')return drinkBeer();if(mode==='truck'){tone(330,.25,'square',.06);tone(262,.25,'square',.06,0,.05);return}selTool((S.tool+1)%TOOLS.length)}
+function toolBtn(){if(!started||paused)return;au();if(pov==='fp'&&fpKind!=='drive')return exitFP();if(mode==='sit'||mode==='canoe')return drinkBeer();if(mode==='truck'){tone(330,.25,'square',.06);tone(262,.25,'square',.06,0,.05);return}selTool((S.tool+1)%bar().length)}
 function actionDown(){au();if(inp.held)return;inp.held=true;if(paused||!started)return;if(fishing&&fishing.phase==='reel')return;const a=getAction();if(a)a.fn()}
 function actionUp(){inp.held=false}
 addEventListener('keydown',e=>{
@@ -77,10 +77,10 @@ function iconArt(i){
   if(i===6){for(let k=0;k<11;k++)P('#8a5a2e',3+k,14-k,1.5,1.5);P('#9aa0a8',9,1,5,4);P('#c9d0d8',13,1,1.5,5);P('#5a5a62',9,4,4,1)}
   return c;
 }
-function buildHotbar(){const hb=$('#hotbar');hb.innerHTML='';TOOLS.forEach((n,i)=>{const b=document.createElement('button');b.className='slot';b.title=n;b.setAttribute('aria-label',n);b.appendChild(iconArt(i));b.insertAdjacentHTML('beforeend',`<kbd>${i+1}</kbd><small></small>`);b.addEventListener('pointerdown',e=>{e.preventDefault();au();if(started&&!paused)selTool(i)});hb.appendChild(b)})}
+// buildHotbar lives in js/toolbar.js
 function foodCount(){let n=0;for(const k in S.inv)if(ITEMS[k]&&ITEMS[k].en)n+=S.inv[k];return n}
-function updHotbar(){const sl=$('#hotbar').children;const sum=l=>typeof BAITS!=='undefined'?l.reduce((a,n)=>a+inv(n),0):0,cnt=['',sum(BAITS),sum(AMMOS),'',foodCount(),sum(DONUTS),''];for(let i=0;i<sl.length;i++){sl[i].classList.toggle('sel',i===S.tool);if(i===6)sl[i].style.opacity=S.up.axe?1:.45;sl[i].querySelector('small').textContent=cnt[i]===''?'':cnt[i]}}
-function selTool(i){S.tool=i;sfx.click();updHotbar();if(fishing&&i!==1)endFish();toast(TOOLS[i]==='Bait'?'Bait: box of donuts':TOOLS[i])}
+// updHotbar lives in js/toolbar.js
+// selTool lives in js/toolbar.js
 
 /* ---------- UI ---------- */
 const toastQ=[];let toastT=0;
@@ -101,7 +101,7 @@ function updHud(){
   const narrow=innerWidth<600;$('#hDay').textContent=act()===1?(narrow?'Apr 1 \'69':'Apr 1, 1969'):FL?flashClock():`${narrow?season().slice(0,3):season()} ${dom()} ${dark()>.3&&wx()==='clear'?'☾':WXI[wx()]}`;$('#hGoal').textContent=storyGoal();$('#hGoal').hidden=!ST()&&!FL;$('#hTime').textContent=fmtTime(S.time);$('#hMoney').textContent=S.dev&&S.dev.inf?'$∞':'$'+S.money;$('#hEnT').textContent=mode==='truck'?`Gas ${Math.round(S.gas)}%${narrow?'':' · '+surf}`:`Energy ${Math.round(S.energy)}`;
   $('#hEn').style.width=clamp(S.energy,0,100)+'%';$('#hEn').style.background=S.energy<25?'#e05030':'#8bc34a';
   $('#gasWrap').hidden=mode!=='truck';$('#hGas').style.width=clamp(S.gas,0,100)+'%';
-  $('#hEv').textContent='Squatch sign: '+S.ev;$('#hZone').textContent=lastZone;updHotbar();miniTop=$('#hudR').getBoundingClientRect().bottom;
+  $('#hEv').textContent='Sign '+S.ev;$('#hZone').textContent=lastZone;updHotbar();miniTop=$('#hudR').getBoundingClientRect().bottom;
 }
 let hintCache='';
 function updHint(){const a=(!paused&&started)?getAction():null;const l=a&&a.label?a.label:'';if(l===hintCache)return;hintCache=l;const h=$('#hint');h.innerHTML=l?`<em>${isTouch?'A':'Space'}</em> ${esc(l)}`:'';h.classList.toggle('on',!!l)}

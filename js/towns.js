@@ -15,13 +15,13 @@ const GROC={F:['Cold Drinks',[['Beer',8,6],['Soda',2,1],['Energy Drink',4,1],['C
 const SHELFCOL={F:['#d8402a','#2a6ad8','#e8c030','#f0f0f0'],P:['#c8302a','#e8c030','#5a9a3a','#5b4a9c'],C:['#c8402a','#e8802a','#d8c8a0'],S:['#e8c030','#2a6ad8','#d8402a'],M:['#d86a6a','#b83a3a','#e8b0a0'],D:['#f4f0e4','#e8d070','#f8f8f8'],B:['#c8904a','#a8703a','#5b4a9c']};
 const sc_=()=>SCN[S.scene];
 const sct=(x,y)=>{const r=sc_().rows[Math.floor(y)];return r?(r[Math.floor(x)]||'#'):'#'};
-const sWalk=c=>c==='.'||c==='s'||c==='E';
+const sWalk=c=>c==='.'||c==='s'||c==='E'||(typeof caveWalk==='function'&&caveWalk(c));
 function sceneFree(x,y){const r=.28;return sWalk(sct(x-r,y-r*.5))&&sWalk(sct(x+r,y-r*.5))&&sWalk(sct(x-r,y+r*.5))&&sWalk(sct(x+r,y+r*.5))}
 function enterScene(id){exitFP();fishing=null;S.sceneRet={x:pl.x,y:pl.y};S.scene=id;const rows=SCN[id].rows,ex=rows[rows.length-1].indexOf('E');pl.x=ex+1;pl.y=rows.length-1.5;pl.dx=0;pl.dy=-1;hudCache='';lastZone=SCN[id].name;sfx.click();toast(`Welcome to ${SCN[id].name}.`)}
 function exitScene(){const r=S.sceneRet||{x:66,y:102};S.scene=null;pl.x=r.x;pl.y=r.y+.4;pl.dx=0;pl.dy=1;hudCache='';lastZone='';updZone()}
 function updScene(dt){
   const m=readMove();if(m.m>0){pl.dx=m.x;pl.dy=m.y}
-  const ox=pl.x,oy=pl.y,spd=3.6*m.m;
+  const ox=pl.x,oy=pl.y,spd=3.6*m.m*(sct(pl.x,pl.y)==='r'?.55:sct(pl.x,pl.y)==='c'?.5:1);
   if(buzz>=3&&m.m>0){const w=Math.min(1,(buzz-2)/3)*.45;m.x+=Math.sin(T*2.3)*w;m.y+=Math.cos(T*1.7)*w}
   if(m.m>0){if(sceneFree(pl.x+m.x*spd*dt,pl.y))pl.x+=m.x*spd*dt;if(sceneFree(pl.x,pl.y+m.y*spd*dt))pl.y+=m.y*spd*dt}
   const mv=dist(ox,oy,pl.x,pl.y);pl.moving=mv>.001;pl.anim+=mv;pl.still=pl.moving?0:pl.still+dt;
@@ -140,9 +140,11 @@ function renderScene(){
   for(const n of sc.npc||[])L.push({y:n.y,f:()=>n.cat?drawCat(n.x*ts+ox,n.y*ts+oy):drawPerson(n.x*ts+ox,n.y*ts+oy,n.d,0,n.o)});
   L.push({y:pl.y,f:()=>drawPlayer(pl.x*ts+ox,pl.y*ts+oy)});
   L.sort((a,b)=>a.y-b.y);for(const it of L)it.f();
+  if(sc.kind==='cave')caveDark(sc,ox,oy,vw,vh);
   paperOverlay(vw,vh);
 }
 function drawFurn(sc,c,x,y,X0,Y0){
+  if(sc.kind==='cave')return drawCaveTile(c,x,y,X0,Y0);
   bx=X0;by=Y0;fl=false;fw=16;const r=mulberry(x*31+y*7+c.charCodeAt(0));
   if(sc.kind==='grocery'&&GROC[c]){const cols=SHELFCOL[c];if(c==='F'){RR('#8a9aa4',0,0,16,15,1);RR('#bfe0ee',1,1,14,12,.6,0)}else RR('#8a6a48',.5,1,15,14,1);for(let row=0;row<3;row++)for(let i=0;i<5;i++)RR(cols[Math.floor(r()*cols.length)],1.6+i*2.7,2.4+row*4,2.2,3,.5,0);return}
   switch(c){
