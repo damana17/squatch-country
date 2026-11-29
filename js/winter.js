@@ -35,6 +35,7 @@ function paintSnow(gc,lay,tx0,ty0,S_,tw,th){
     if(!deep&&!road&&hh(10)<.25){gc.globalAlpha=.4;gc.fillStyle=t===G?'#7a8a5a':'#5a5040';gc.beginPath();gc.arc(ox+hh(11)*S_,oy+hh(12)*S_,S_*.12,0,6.283);gc.fill()}
     if(road){gc.globalAlpha=.25;gc.strokeStyle='#8a8a90';gc.lineWidth=Math.max(.6,S_*.05);gc.beginPath();gc.moveTo(ox+.35*S_,oy);gc.lineTo(ox+.35*S_,oy+S_);gc.moveTo(ox+.65*S_,oy);gc.lineTo(ox+.65*S_,oy+S_);gc.stroke()}
   }
+  drawTrails(gc,tx0,ty0,S_,true);
   gc.globalAlpha=1;
 }
 // Snow-capped copies of tree sprites: white wherever a pixel has open sky a few rows above it
