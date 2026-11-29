@@ -101,7 +101,7 @@ function updHud(){
   const narrow=innerWidth<600;$('#hDay').textContent=act()===1?(narrow?'Apr 1 \'69':'Apr 1, 1969'):FL?flashClock():`${narrow?season().slice(0,3):season()} ${dom()} ${dark()>.3&&wx()==='clear'?'☾':WXI[wx()]}`;$('#hGoal').textContent=storyGoal();$('#hGoal').hidden=!ST()&&!FL;$('#hTime').textContent=fmtTime(S.time);$('#hMoney').textContent=S.dev&&S.dev.inf?'$∞':'$'+S.money;$('#hEnT').textContent=mode==='truck'?`Gas ${Math.round(S.gas)}%${narrow?'':' · '+surf}`:`Energy ${Math.round(S.energy)}`;
   $('#hEn').style.width=clamp(S.energy,0,100)+'%';$('#hEn').style.background=S.energy<25?'#e05030':'#8bc34a';
   $('#gasWrap').hidden=mode!=='truck';$('#hGas').style.width=clamp(S.gas,0,100)+'%';
-  $('#hEv').textContent='Squatch sign: '+S.ev;$('#hZone').textContent=lastZone;updHotbar();miniTop=$('#hudR').getBoundingClientRect().bottom;
+  $('#hEv').textContent='Sign '+S.ev;$('#hZone').textContent=lastZone;updHotbar();miniTop=$('#hudR').getBoundingClientRect().bottom;
 }
 let hintCache='';
 function updHint(){const a=(!paused&&started)?getAction():null;const l=a&&a.label?a.label:'';if(l===hintCache)return;hintCache=l;const h=$('#hint');h.innerHTML=l?`<em>${isTouch?'A':'Space'}</em> ${esc(l)}`:'';h.classList.toggle('on',!!l)}
