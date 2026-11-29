@@ -109,6 +109,7 @@ function fpFire(){
   if(sqHit&&(!hit||sqHit.d<hit.q.d)&&!fpBlocked(sqHit.d,0)){sq.state='flee';sq.t=3;toast("Bullet whanged off somethin'. Skamania County made killin' a Sasquatch illegal back in 1969, genius. Get a picture.")}
   else if(hit&&!fpBlocked(hit.q.d,0)){if(woundOrMiss(hit))return;const a=hit.a,u=hit.q.s/16*(a.k==='elk'?1.3:1),cw=clamp(30*u,RW*.3,RW),ch=cw*.75,shot=photoURL(clamp(hit.q.x-cw/2,0,Math.max(0,RW-cw)),clamp(hit.q.bot-8*u-ch/2,0,Math.max(0,RH-ch)),Math.min(cw,RW),Math.min(ch,RH),'clear');a.dead=true;S.st[a.k]=(S.st[a.k]||0)+1;award(a.k);qEvent('kill',{k:a.k,buck:a.buck,pts:a.pts});xp('Hunting',{deer:20,elk:30,bear:45,cougar:60}[a.k]||20);let tagFine=0;if(a.k==='bear'&&lv('Hunting')<3||a.k==='cougar'&&lv('Hunting')<5){tagFine=150;S.money=Math.max(0,S.money-150);addShady(10,'poachin\' without a tag')}trophyCard(a,hit.q.d,shot);toast(a.wound?'You trailed it and finished it. Good on you.':PART_TXT[hit.part]||'Clean shot.');if(tagFine)setTimeout(()=>toast(`No ${a.k} tag (needs Hunting ${a.k==='bear'?3:5}). Game warden wrote you a $150 ticket.`),100)}
   else if(hit)toast('Thwack. Put one right in a tree.');
+  else if(!sqHit)toast(pick(['Clean miss. The crosshairs weren\'t on it.','Missed! Went right over its back.','Missed. Put the crosshairs right on the body and squeeze.']));
   for(const a of animals)if(!a.dead&&dist(a.x,a.y,pl.x,pl.y)<22)a.flee=5;
 }
 function trophyCard(a,d,shot){
