@@ -3,12 +3,12 @@
 let view={ox:0,oy:0};
 function render(){
   const vw=cv.width,vh=cv.height,vtw=vw/ts,vth=vh/ts;
-  const cx=clamp(pl.x-vtw/2,0,W-vtw),cy=clamp(pl.y-.6-vth/2,0,H-vth);
-  const ox=Math.round(-cx*ts),oy=Math.round(-cy*ts);view={ox,oy};pc=ctx;
+  const cx=clamp(pl.x-pxSnap(vw/2)/ts,0,W-vtw),cy=clamp(pl.y-pxSnap(.6*ts+vh/2)/ts,0,H-vth);
+  const ox=pxSnap(-cx*ts),oy=pxSnap(-cy*ts);view={ox,oy};pc=ctx;
   const sway=buzz>=3?Math.min(1,(buzz-2)/3):0;ctx.save();if(sway){ctx.translate(vw/2,vh/2);ctx.rotate(Math.sin(T*1.1)*.018*sway);ctx.translate(-vw/2+Math.sin(T*.7)*8*sway*dpr,-vh/2)}
   const x0=Math.max(0,Math.floor(cx)),y0=Math.max(0,Math.floor(cy)),x1=Math.min(W-1,Math.ceil(cx+vtw)),y1=Math.min(H-1,Math.ceil(cy+vth));
   ctx.fillStyle='#4a5a32';ctx.fillRect(-vw,-vh,vw*3,vh*3);ctx.imageSmoothingEnabled=true;
-  const cs=CH*ts;for(let gy=Math.floor(y0/CH);gy<=Math.floor(y1/CH);gy++)for(let gx=Math.floor(x0/CH);gx<=Math.floor(x1/CH);gx++)ctx.drawImage(getChunk(gx,gy),gx*cs+ox,gy*cs+oy,cs+1,cs+1);
+  const cs=CH*ts;for(let gy=Math.floor(y0/CH);gy<=Math.floor(y1/CH);gy++)for(let gx=Math.floor(x0/CH);gx<=Math.floor(x1/CH);gx++)ctx.drawImage(getChunk(gx,gy),gx*cs+ox,gy*cs+oy);
   drawFlow(x0,y0,x1,y1,ox,oy);
   if(S){
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(map[y*W+x]===BU&&!S.picked[x+','+y]){bx=x*ts+ox;by=y*ts+oy;fl=false;fw=16;for(let i=0;i<7;i++){const hx=3+hash(x*5+i,y)*10,hy=4+hash(x,y*5+i)*8;E('#3a2f6b',hx,hy,.8,.8,0,0);E('#8a7ad0',hx-.25,hy-.25,.28,.28,0,0)}}
@@ -44,7 +44,7 @@ function render(){
   L.sort((a,b)=>a.y-b.y);
   for(const it of L){if(it.tr)drawMapTree(it.x,it.ty,ox,oy,px,py);else it.f()}
   for(const pt of parts){ctx.globalAlpha=Math.min(1,pt.life*2)*.85;ctx.fillStyle=pt.c;ctx.beginPath();ctx.arc(pt.x*ts+ox,pt.y*ts+oy,pt.s*p*.6,0,6.283);ctx.fill()}ctx.globalAlpha=1;
-  ctx.restore();
+  ctx.restore();pixelPass(vw,vh);
   if(!S){paperOverlay(vw,vh);return}
   if(fishing)drawFishUI();
   paperOverlay(vw,vh);
@@ -65,9 +65,9 @@ function render(){
 function sepia(vw,vh){ctx.save();ctx.globalCompositeOperation='saturation';ctx.globalAlpha=.6;ctx.fillStyle='hsl(0,0%,50%)';ctx.fillRect(0,0,vw,vh);ctx.globalCompositeOperation='multiply';ctx.globalAlpha=.38;ctx.fillStyle='#e8c890';ctx.fillRect(0,0,vw,vh);ctx.restore()}
 function frame(){
   const vw=cv.width,vh=cv.height;
-  if(act()===1&&!(S&&S.scene)){if(pov==='fp'){updCam();renderFP();ctx.imageSmoothingEnabled=true;ctx.drawImage(fp,0,0,vw,vh);paperOverlay(vw,vh);if(fpKind==='aim')drawScope(vw,vh);else if(fpKind==='cam')drawViewfinder(vw,vh)}else render();sepia(vw,vh);drawMini(vw,vh);return}
+  if(act()===1&&!(S&&S.scene)){if(pov==='fp'){updCam();renderFP();ctx.imageSmoothingEnabled=false;ctx.drawImage(fp,0,0,vw,vh);ctx.imageSmoothingEnabled=true;paperOverlay(vw,vh);if(fpKind==='aim')drawScope(vw,vh);else if(fpKind==='cam')drawViewfinder(vw,vh)}else render();sepia(vw,vh);drawMini(vw,vh);return}
   if(S&&S.scene){renderScene();return}
-  if(pov==='fp'&&S){updCam();renderFP();ctx.imageSmoothingEnabled=true;ctx.drawImage(fp,0,0,vw,vh);paperOverlay(vw,vh);
+  if(pov==='fp'&&S){updCam();renderFP();ctx.imageSmoothingEnabled=false;ctx.drawImage(fp,0,0,vw,vh);ctx.imageSmoothingEnabled=true;paperOverlay(vw,vh);
     if(fpKind==='aim'){drawScope(vw,vh);drawScopeHUD(vw,vh)}else if(fpKind==='cam')drawViewfinder(vw,vh);else drawCab(vw,vh);
     if(flash>0){ctx.fillStyle=`rgba(255,255,240,${Math.min(.85,flash*2.4)})`;ctx.fillRect(0,0,vw,vh)}}
   else render();

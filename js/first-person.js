@@ -1,9 +1,9 @@
 // First-person view
 /* ---------- first person ---------- */
 const fp=document.createElement('canvas'),fctx=fp.getContext('2d'),skyC=document.createElement('canvas'),sctx=skyC.getContext('2d');
-let truckV={x:0,y:0};let RW=320,RH=240,fpImg=null,fpBuf=null,GT=10,groundPx=null,GW=0,pov='top',fpKind=null,fpTrees=[],tv=0,mmCanvas=null;
+let truckV={x:0,y:0};let RW=320,RH=240,fpImg=null,fpBuf=null,GT=14,groundPx=null,GW=0,pov='top',fpKind=null,fpTrees=[],tv=0,mmCanvas=null;
 const cam={x:0,y:0,h:0,pitch:0,kick:0,eye:1.25,f:300,hz:120,steer:0};
-function fpResize(){RW=Math.round(clamp(innerWidth/1.15,280,440));RH=Math.max(160,Math.round(RW*cv.height/cv.width));fp.width=RW;fp.height=RH;skyC.width=RW;skyC.height=RH;fpImg=fctx.createImageData(RW,RH);fpBuf=new Uint32Array(fpImg.data.buffer)}
+function fpResize(){let k=PX;while(cv.width/k>700)k++;RW=Math.max(160,Math.round(cv.width/k));RH=Math.max(160,Math.round(RW*(cv.height/cv.width||.75)));fp.width=RW;fp.height=RH;skyC.width=RW;skyC.height=RH;fpImg=fctx.createImageData(RW,RH);fpBuf=new Uint32Array(fpImg.data.buffer)}
 function buildGroundTex(){const c=document.createElement('canvas');c.width=W*GT;c.height=H*GT;paintGround(c,0,0,W,H,GT);groundPx=new Uint32Array(c.getContext('2d').getImageData(0,0,c.width,c.height).data.buffer);GW=c.width}
 const lerp3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
 const css3=c=>`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;
@@ -25,6 +25,11 @@ function updCam(){const baseF=Math.max(RW*.72,RH*.5);cam.x=pl.x;cam.y=pl.y;
   else{cam.f=baseF*.95;cam.eye=1.7;cam.h=S.truck.h;const t=tAt(pl.x,pl.y),sp=Math.abs(tv);cam.kick*=.9;cam.hz=RH*.47+cam.kick*RH*4+(t===MD?Math.sin(T*23)*Math.min(1,sp/5)*RH*.008:Math.sin(T*31)*Math.min(1,sp/10)*RH*.002)}}
 function fpScreen(wx,wy){const dx=Math.cos(cam.h),dy=Math.sin(cam.h),ox=wx-cam.x,oy=wy-cam.y,d=ox*dx+oy*dy,lat=-ox*dy+oy*dx;if(d<.3)return null;const s=cam.f/d;return{d,lat,s,x:RW/2+lat*s,bot:cam.hz+cam.eye*s}}
 function fpBlocked(D,L){if(f3Blocked(D,L))return true;for(const t of fpTrees){if(t.d>=D-.3)continue;if(Math.abs(t.lat-L*t.d/D)<.28)return true}return false}
+// Distance and darkness tint a picture toward the fog color instead of making it see-through
+const fpTints=new Map();let fpTintN=0;
+function fpTint(img,k,fog){const z=Math.round(clamp(k,0,1)*6);if(!z)return img;if(!img.tid)img.tid=++fpTintN;const c=fog.map(v=>Math.round(v/14)*14),key=img.tid+'_'+z+'_'+c;let o=fpTints.get(key);
+  if(o){fpTints.delete(key);fpTints.set(key,o);return o}
+  o=document.createElement('canvas');o.width=img.width;o.height=img.height;const g=o.getContext('2d');g.drawImage(img,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(${c},${z/6})`;g.fillRect(0,0,o.width,o.height);fpTints.set(key,o);if(fpTints.size>70)fpTints.delete(fpTints.keys().next().value);return o}
 function renderFP(){
   if(!groundPx||groundSnow!==snowOn()){groundSnow=snowOn();buildGroundTex()}
   const f=cam.f,hz=cam.hz,eye=cam.eye,h=cam.h,dx=Math.cos(h),dy=Math.sin(h),rx=-dy,ry=dx,cx=cam.x,cy=cam.y;
@@ -53,7 +58,7 @@ function renderFP(){
   const angX=a=>{let r=a-h;r=Math.atan2(Math.sin(r),Math.cos(r));return Math.abs(r)<1.3?half+Math.tan(r)*f:null};
   if(env.t>.4){sctx.fillStyle=`rgba(255,255,240,${Math.min(1,(env.t-.4)*1.6)})`;for(let i=0;i<90;i++){const x=angX(hash(i,1)*6.283);if(x===null)continue;const yy=hz-(.05+hash(i,2)*.7)*f,s=hash(i,3)<.2?1.6:1;if(yy>0&&yy<hz)sctx.fillRect(x,yy,s,s)}const mx=angX(-.9);if(mx!==null){sctx.fillStyle='rgba(250,246,226,.95)';sctx.beginPath();sctx.arc(mx,hz-.45*f,Math.max(3,f*.03),0,6.283);sctx.fill()}}
   for(const pk of PEAKS){const x=angX(Math.atan2(pk.y-cy,pk.x-cx));if(x!==null)drawPeak(sctx,x,hz+1,pk.w*f,pk.h*f,pk.k,env)}
-  for(const L of[0,1]){sctx.fillStyle=css3(lerp3(L?[100,130,104]:[150,170,160],L?[12,18,24]:[18,24,36],env.t));sctx.beginPath();sctx.moveTo(0,hz+2);for(let x=0;x<=RW+4;x+=4){const a=h+Math.atan((x-half)/f),n=vnoise(Math.cos(a)*5+L*30+40,Math.sin(a)*5+40)*.7+vnoise(Math.cos(a)*13+L*9+3,Math.sin(a)*13+3)*.3;sctx.lineTo(x,hz-((L?.012:.03)+n*(L?.05:.08))*f)}sctx.lineTo(RW,hz+2);sctx.closePath();sctx.fill()}
+  for(const L of[0,1]){sctx.fillStyle=css3(lerp3(L?[164,182,164]:[184,199,194],L?[12,18,24]:[18,24,36],env.t));sctx.beginPath();sctx.moveTo(0,hz+2);for(let x=0;x<=RW+4;x+=4){const a=h+Math.atan((x-half)/f),n=vnoise(Math.cos(a)*5+L*30+40,Math.sin(a)*5+40)*.7+vnoise(Math.cos(a)*13+L*9+3,Math.sin(a)*13+3)*.3;sctx.lineTo(x,hz-((L?.012:.03)+n*(L?.05:.08))*f)}sctx.lineTo(RW,hz+2);sctx.closePath();sctx.fill()}
   fctx.globalCompositeOperation='destination-over';fctx.drawImage(skyC,0,0);fctx.globalCompositeOperation='source-over';
   // billboards
   const items=[],R=30,ht=half/f+.05;
@@ -74,15 +79,15 @@ function renderFP(){
   items.sort((a,b)=>b.d-a.d);
   // buildings are solid (js/fp3d.js): each one goes in after everything behind it
   const sols=f3Collect(ht),seq=f3Order(items,sols);
-  const op=p;pc=fctx;
+  const op=p;pc=fctx;fctx.imageSmoothingEnabled=false;
   for(const it of seq){
     if(it.solid){const s=it.solid,nd=Math.max(.3,s.near);f3Draw(s,{f,hz,eye,half,dx,dy,cx,cy,near:nd},env,clamp((nd-5)/(FMAX-5),0,1),night?clamp(litAt(s.px,s.py,nd,-(s.px-cx)*dy+(s.py-cy)*dx)*1.15,0,1):1);pc=fctx;continue}
     const s=f/it.d,sxp=half+it.lat*s,bot=hz+eye*s,fog=clamp((it.d-5)/(FMAX-5),0,1);
     const al=(1-fog*.92)*(night?Math.min(1,litAt(it.wx,it.wy,it.d,it.lat)*1.15):1);if(al<.03)continue;fctx.globalAlpha=al;
     if(it.fn)it.fn(sxp,bot,s);
-    else if(it.tree){const ti=treeKind(it.x,it.y),tk=TKINDS[ti],hh=tk.fh*(.85+hash(it.x,it.y*11)*.3)*s,ww=hh*tk.fw/tk.fh;if(sxp+ww/2<0||sxp-ww/2>RW)continue;if(!tk.solid&&it.d<1.8)fctx.globalAlpha=al*clamp((it.d-.5)/1.3,.12,1);fctx.drawImage(treeImg(treePic(ti,1,Math.floor(hash(it.x*7,it.y*3)*2))),sxp-ww/2,bot-hh*.985,ww,hh)}
-    else if(it.t===BU){const img=FPB[S.picked[it.x+','+it.y]?1:0],hh=.95*s,ww=hh*img.width/img.height;fctx.drawImage(img,sxp-ww/2,bot-hh,ww,hh)}
-    else{const img=FPR[0],hh=(.8+hash(it.x,it.y)*.7)*s,ww=hh*1.4;fctx.drawImage(img,sxp-ww/2,bot-hh*.95,ww,hh)}
+    else if(it.tree){const ti=treeKind(it.x,it.y),tk=TKINDS[ti],hh=tk.fh*(.85+hash(it.x,it.y*11)*.3)*s,ww=hh*tk.fw/tk.fh;if(sxp+ww/2<0||sxp-ww/2>RW)continue;fctx.globalAlpha=!tk.solid&&it.d<1.8?clamp((it.d-.5)/1.3,.12,1):Math.min(1,al*8);fctx.drawImage(fpTint(treeImg(treePic(ti,1,Math.floor(hash(it.x*7,it.y*3)*2))),1-al,env.fog),Math.round(sxp-ww/2),Math.round(bot-hh*.985),Math.round(ww),Math.round(hh))}
+    else if(it.t===BU){fctx.globalAlpha=Math.min(1,al*8);const img=fpTint(FPB[S.picked[it.x+','+it.y]?1:0],1-al,env.fog),hh=.95*s,ww=hh*img.width/img.height;fctx.drawImage(img,sxp-ww/2,bot-hh,ww,hh)}
+    else{fctx.globalAlpha=Math.min(1,al*8);const img=fpTint(FPR[0],1-al,env.fog),hh=(.8+hash(it.x,it.y)*.7)*s,ww=hh*1.4;fctx.drawImage(img,sxp-ww/2,bot-hh*.95,ww,hh)}
   }
   fctx.globalAlpha=1;pc=ctx;p=op;
   if(sq&&dk_>.3){const q=fpScreen(sq.x,sq.y);if(q&&!f3Blocked(q.d,q.lat)&&Math.floor(T*1.3)%7!==0){const u=q.s/16;fctx.fillStyle='#ffa040';fctx.fillRect(q.x+.3*u,q.bot-27.4*u,Math.max(1,.9*u),Math.max(1,.5*u));fctx.fillRect(q.x+2*u,q.bot-27.4*u,Math.max(1,.9*u),Math.max(1,.5*u))}}

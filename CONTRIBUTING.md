@@ -76,7 +76,8 @@ Keep the right version (or combine both), delete the marker lines, then `git add
 | `js/town-maps.js` | Town layouts drawn as text (Stevenson, Carson) and their buildings. Edit the rows to redesign a town; the legend is at the top of the file |
 | `js/core.js` | Helpers, world map generation, game data, save state |
 | `js/audio.js` | Sound |
-| `js/graphics.js` | Rendering setup, watercolor ground, painted sprites |
+| `js/graphics.js` | Rendering setup, ground, painted sprites |
+| `js/people.js` | How every person is drawn: faces, hair, hats, clothes, walking |
 | `js/first-person.js` | First-person view |
 | `js/controls.js` | Map helpers, keyboard/touch input, hotbar, basic UI |
 | `js/actions.js` | Player actions |

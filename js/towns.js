@@ -120,9 +120,9 @@ function drawBldg(b,sx,sy){
 function renderScene(){
   const sc=sc_(),vw=cv.width,vh=cv.height,rows=sc.rows,sw=rows[0].length,shh=rows.length;pc=ctx;
   ctx.fillStyle='#1a1410';ctx.fillRect(0,0,vw,vh);
-  let ox=Math.round(vw/2-pl.x*ts),oy=Math.round(vh/2-pl.y*ts);
+  let ox=pxSnap(pxSnap(vw/2)-pl.x*ts),oy=pxSnap(pxSnap(vh/2)-pl.y*ts);
   ox=sw*ts<vw?Math.round((vw-sw*ts)/2):clamp(ox,vw-sw*ts,0);
-  oy=shh*ts<vh*.75?Math.round((vh-shh*ts)/2):clamp(oy,vh-shh*ts-150*dpr,90*dpr);view={ox,oy};
+  oy=shh*ts<vh*.75?Math.round((vh-shh*ts)/2):clamp(oy,vh-shh*ts-150*dpr,90*dpr);ox=pxSnap(ox);oy=pxSnap(oy);view={ox,oy};
   for(let y=0;y<shh;y++)for(let x=0;x<sw;x++){const c=rows[y][x],X0=x*ts+ox,Y0=y*ts+oy;
     if(c==='#'){if(sc.fin){roomWall(sc,x,y,X0,Y0);continue}ctx.fillStyle=sc.wall;ctx.fillRect(X0,Y0,ts+1,ts+1);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(X0,Y0+ts*.8,ts+1,ts*.2);continue}
     if(sc.fin){roomFloor(sc,c,x,y,X0,Y0);continue}
@@ -136,7 +136,7 @@ function renderScene(){
   for(const n of sc.npc||[])L.push({y:n.sit?n.y+.55:n.y,f:()=>n.cat?drawCat(n.x*ts+ox,n.y*ts+oy):n.sit?drawSitter(n,n.x*ts+ox,n.y*ts+oy):drawPerson(n.x*ts+ox,n.y*ts+oy,n.d,0,n.o)});
   L.push({y:pl.y,f:()=>drawPlayer(pl.x*ts+ox,pl.y*ts+oy)});
   L.sort((a,b)=>a.y-b.y);for(const it of L)it.f();
-  if(sc.over)sc.over(ox,oy);if(sc.fin)roomLight(sc,ox,oy,vw,vh);
+  if(sc.over)sc.over(ox,oy);pixelPass(vw,vh);if(sc.fin)roomLight(sc,ox,oy,vw,vh);
   if(sc.kind==='cave')caveDark(sc,ox,oy,vw,vh);
   paperOverlay(vw,vh);
 }

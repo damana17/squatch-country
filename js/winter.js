@@ -26,16 +26,13 @@ function snowSpeed(){if(!snowOn()||mode!=='foot')return 1;if(!deepSnow(pl.x,pl.y
 function paintSnow(gc,lay,tx0,ty0,S_,tw,th){
   for(let i=0;i<lay.length;i+=3){const x=lay[i],y=lay[i+1];if(x<tx0-1||y<ty0-1||x>tx0+tw||y>ty0+th)continue;const t=map[y*W+x],ox=(x-tx0)*S_,oy=(y-ty0)*S_,hh=k=>h3(x,y,k+90);
     if(t===RV||t===CR)continue;
-    if(t===LK||t===DP){gc.globalAlpha=.92;gc.fillStyle=t===DP?'#cfe0ea':'#dfeaf0';gc.fillRect(Math.floor(ox),Math.floor(oy),Math.floor(ox+S_)-Math.floor(ox),Math.floor(oy+S_)-Math.floor(oy));gc.globalAlpha=.35;gc.strokeStyle='#9ab8c8';gc.lineWidth=Math.max(.6,S_*.02);if(hh(1)<.35){gc.beginPath();gc.moveTo(ox+hh(2)*S_,oy+hh(3)*S_);gc.lineTo(ox+hh(4)*S_,oy+hh(5)*S_);gc.lineTo(ox+hh(6)*S_,oy+hh(7)*S_);gc.stroke()}continue}
+    if(t===LK||t===DP){if(hh(1)<.2){gc.globalAlpha=1;gc.strokeStyle='#9fbccc';gc.lineWidth=Math.max(.6,S_*.025);gc.beginPath();gc.moveTo(ox+hh(2)*S_,oy+hh(3)*S_);gc.lineTo(ox+hh(4)*S_,oy+hh(5)*S_);gc.lineTo(ox+hh(6)*S_,oy+hh(7)*S_);gc.stroke()}continue}
     const deep=deepSnow(x+.5,y+.5),road=t===RD||t===BR||t===PZ;
-    const fx=Math.floor(ox),fy=Math.floor(oy),fw_=Math.floor(ox+S_)-fx,fh=Math.floor(oy+S_)-fy;
-    gc.globalAlpha=road?.74:deep?.96:.86;gc.fillStyle=road?'#e8eaee':'#f3f6fa';gc.fillRect(fx,fy,fw_,fh);
-    if(!road){gc.globalAlpha=.5;gc.fillStyle='#ffffff';gc.beginPath();gc.ellipse(ox+hh(0)*S_,oy+hh(3)*S_,S_*.5,S_*.18,0,0,6.283);gc.fill()}
-    gc.globalAlpha=.18;gc.fillStyle='#a8bcd8';gc.beginPath();gc.ellipse(ox+hh(8)*S_,oy+hh(9)*S_,S_*.35,S_*.12,0,0,6.283);gc.fill();
-    if(!deep&&!road&&hh(10)<.25){gc.globalAlpha=.4;gc.fillStyle=t===G?'#7a8a5a':'#5a5040';gc.beginPath();gc.arc(ox+hh(11)*S_,oy+hh(12)*S_,S_*.12,0,6.283);gc.fill()}
-    if(road){gc.globalAlpha=.25;gc.strokeStyle='#8a8a90';gc.lineWidth=Math.max(.6,S_*.05);gc.beginPath();gc.moveTo(ox+.35*S_,oy);gc.lineTo(ox+.35*S_,oy+S_);gc.moveTo(ox+.65*S_,oy);gc.lineTo(ox+.65*S_,oy+S_);gc.stroke()}
+    // a drift: a blue shadow line with a white crest over it
+    if(!road&&hh(4)<(deep?.5:.3)){const u=ox+(.25+hh(8)*.5)*S_,v=oy+(.25+hh(9)*.5)*S_,r=S_*(.16+hh(5)*.14);gc.globalAlpha=1;gc.lineCap='round';gc.strokeStyle='#bccbdf';gc.lineWidth=Math.max(.8,S_*.05);gc.beginPath();gc.moveTo(u-r,v+S_*.03);gc.quadraticCurveTo(u,v-S_*.07,u+r,v+S_*.03);gc.stroke();gc.strokeStyle='#ffffff';gc.lineWidth=Math.max(.6,S_*.03);gc.beginPath();gc.moveTo(u-r*.9,v-S_*.01);gc.quadraticCurveTo(u,v-S_*.1,u+r*.8,v-S_*.01);gc.stroke()}
+    // dead grass poking through
+    if(!deep&&!road&&hh(10)<.22){gc.globalAlpha=1;gc.lineCap='round';gc.strokeStyle=t===G?'#8f8a52':'#6a5640';gc.lineWidth=Math.max(.7,S_*.03);const u=ox+hh(11)*S_,v=oy+hh(12)*S_;for(let k=-1;k<=1;k++){gc.beginPath();gc.moveTo(u+k*S_*.03,v);gc.lineTo(u+k*S_*.09,v-S_*.14);gc.stroke()}}
   }
-  drawTrails(gc,tx0,ty0,S_,true);
   gc.globalAlpha=1;
 }
 // Snow-capped copies of tree sprites: white wherever a pixel has open sky a few rows above it
