@@ -25,7 +25,7 @@ function snowSpeed(){if(!snowOn()||mode!=='foot')return 1;if(!deepSnow(pl.x,pl.y
 /* ---------- snow on the ground, trees and lakes ---------- */
 function paintSnow(gc,lay,tx0,ty0,S_,tw,th){
   for(let i=0;i<lay.length;i+=3){const x=lay[i],y=lay[i+1];if(x<tx0-1||y<ty0-1||x>tx0+tw||y>ty0+th)continue;const t=map[y*W+x],ox=(x-tx0)*S_,oy=(y-ty0)*S_,hh=k=>h3(x,y,k+90);
-    if(t===RV||t===CR||t===BD)continue;
+    if(t===RV||t===CR)continue;
     if(t===LK||t===DP){gc.globalAlpha=.92;gc.fillStyle=t===DP?'#cfe0ea':'#dfeaf0';gc.fillRect(Math.floor(ox),Math.floor(oy),Math.floor(ox+S_)-Math.floor(ox),Math.floor(oy+S_)-Math.floor(oy));gc.globalAlpha=.35;gc.strokeStyle='#9ab8c8';gc.lineWidth=Math.max(.6,S_*.02);if(hh(1)<.35){gc.beginPath();gc.moveTo(ox+hh(2)*S_,oy+hh(3)*S_);gc.lineTo(ox+hh(4)*S_,oy+hh(5)*S_);gc.lineTo(ox+hh(6)*S_,oy+hh(7)*S_);gc.stroke()}continue}
     const deep=deepSnow(x+.5,y+.5),road=t===RD||t===BR||t===PZ;
     const fx=Math.floor(ox),fy=Math.floor(oy),fw_=Math.floor(ox+S_)-fx,fh=Math.floor(oy+S_)-fy;
