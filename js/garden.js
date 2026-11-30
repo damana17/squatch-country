@@ -2,7 +2,7 @@
 // neglect them and they wilt and die. Deer raid unfenced gardens. New Gardening skill.
 SKILLS.push('Gardening');
 PERK.Gardening='Grow food at camp. Tend it every couple of days';
-SKILL_PERKS.Gardening=[[2,'Tending keeps beds happy 3 days instead of 2'],[3,'Tomatoes and sunflowers; bigger harvests'],[4,'Two more beds'],[5,'Squash and garlic; crops grow 20% faster'],[6,'Huckleberry bushes that keep bearing'],[7,'Two more beds'],[8,'Giant pumpkins; prize harvests sometimes double up'],[9,'Deer and pests do half the damage'],[10,'Master gardener: your produce sells for 25% more']];
+SKILL_PERKS.Gardening=[[2,'Tending keeps beds happy 3 days instead of 2; a wider green band when you water'],[3,'Tomatoes and sunflowers; bigger harvests'],[4,'Two more beds'],[5,'Squash and garlic; crops grow 20% faster'],[6,'Huckleberry bushes that keep bearing'],[7,'Two more beds'],[8,'Giant pumpkins; prize harvests sometimes double up'],[9,'Deer and pests do half the damage'],[10,'Master gardener: your produce sells for 25% more']];
 // [name, seed $, days to grow, seasons it grows in, harvest count, Gardening level, sell, energy, colors [leaf, fruit]]
 const CROPS=[
   ['Radishes',3,2,['Spring','Fall'],3,1,4,5,['#5a9a3a','#d8405a']],
@@ -31,12 +31,12 @@ function bedStatus(b){if(!b)return'Empty';const c=cropOf(b);if(b.ready)return`${
 function gardenMenu(sel){
   const G=gardenState(),since=S.day-(G.lastTend||-99),tended=since===0,due=since>=careDays();
   let h=`<h2>Your garden</h2><p class=sub>Crops only grow on days they\'re cared for. Water and weed at least every ${careDays()} days. ${G.lastTend?`Last tended ${since===0?'today':since===1?'yesterday':since+' days ago'}.`:'Never tended yet.'}${due&&G.beds.some(Boolean)?' <b>It needs you.</b>':''}${G.fence?'':' No fence: deer help themselves.'}</p>`;
-  h+=`<div class=btns><button class="btn${due?' hot':''}" data-a=tend ${tended?'disabled':''}>${tended?'Tended today':'Water and weed (30 min)'}</button>${G.beds.some(b=>b&&b.ready)?'<button class="btn hot" data-a=harvest>Pick everything ripe</button>':''}${G.fence?'':`<button class=btn data-a=fence ${S.money>=30&&inv('Firewood')>=10?'':'disabled'}>Build a fence ($30, 10 firewood)</button>`}</div>`;
+  h+=`<div class=btns><button class="btn${due?' hot':''}" data-a=tend ${tended?'disabled':''}>${tended?'Tended today':'Tend: water, weed, slugs'}</button>${G.beds.some(b=>b&&b.ready)?'<button class="btn hot" data-a=harvest>Pick everything ripe</button>':''}${G.fence?'':`<button class=btn data-a=fence ${S.money>=30&&inv('Firewood')>=10?'':'disabled'}>Build a fence ($30, 10 firewood)</button>`}</div>`;
   h+='<h3>Beds</h3>'+G.beds.map((b,i)=>`<div class=row><div><b>Bed ${i+1}</b><small>${esc(bedStatus(b))}${b&&!inSeason(cropOf(b))?' · out of season!':''}</small></div><div class=r>${b?(b.ready?`<button class=btn data-a=pick data-v=${i}>Pick</button>`:`<button class=btn data-a=pull data-v=${i}>Pull it</button>`):`<button class=btn data-a=bed data-v=${i}>Plant</button>`}</div></div>`).join('');
   if(sel!=null){h+=`<h3>Plant bed ${+sel+1}</h3><p class=sub>${season()} now.${cabinHas('garden')?' Your greenhouse keeps things growin\' through winter.':''}</p>`+CROPS.map((c,ci)=>{const ok=GAR()>=c[5],seas=inSeason(c);return`<div class=row><div><b>${esc(c[0])}</b><small>${c[2]} days · grows in ${c[3].join(', ')} · ${c[0]==='Huckleberry Bush'?'keeps bearing huckleberries':c[6]?`sells about $${sellPrice(c[0],'Cougar')}`:''}${ok?'':` · needs Gardening ${c[5]}`}${seas?'':' · wrong season'}</small></div><div class=r><span class=price>$${c[1]}</span><button class=btn data-a=plant data-v=${ci} ${ok&&seas&&S.money>=c[1]?'':'disabled'}>Plant</button></div></div>`}).join('')}
   h+='<div class=btns><button class="btn hot" data-a=close>Done</button></div>';
   openModal(h,{
-    tend:()=>{if(G.lastTend===S.day)return;if(!useEnergy(Math.max(3,7-Math.floor(GAR()/3))))return;G.lastTend=S.day;S.time+=30;for(const b of G.beds)if(b)b.health=Math.min(100,b.health+25);xp('Gardening',8+G.beds.filter(Boolean).length*2);sfx.pick();toast(pick(['Watered, weeded, and you talked to the tomatoes a little.','Pulled a bucket of weeds and soaked every bed.','Dale supervised from his chair. Mostly he napped.']));gardenMenu()},
+    tend:()=>tendGame(),
     bed:i=>gardenMenu(+i),
     plant:ci=>{const c=CROPS[+ci];if(S.money<c[1])return;S.money-=c[1];G.beds[+sel]={crop:c[0],grown:0,health:100,planted:S.day};xp('Gardening',4);sfx.pick();gardenMenu()},
     pull:i=>{G.beds[+i]=null;gardenMenu()},
@@ -46,7 +46,7 @@ function gardenMenu(sel){
   });
 }
 function harvestBed(i){const G=S.garden,b=G.beds[i],c=cropOf(b);if(!b||!b.ready)return;
-  let n=Math.round(c[4]*(1+.06*(GAR()-1))+(GAR()>=3?1:0)*(c[4]>1?1:0));if(GAR()>=8&&rnd()<.2){n*=2;toast('Prize harvest! Double the haul.')}
+  let n=Math.max(1,Math.round((c[4]*(1+.06*(GAR()-1))+(GAR()>=3?1:0)*(c[4]>1?1:0))*(.75+.5*(b.q??.6))));if((b.q??0)>=.85&&rnd()<.3){n++;toast('Blue-ribbon produce! Your care shows.')}if(GAR()>=8&&rnd()<.2){n*=2;toast('Prize harvest! Double the haul.')}
   if(c[0]==='Huckleberry Bush'){give('Huckleberries',n);b.ready=false;b.grown=c[2]-4;toast(`Picked ${n} huckleberries off your bush.`)}
   else{give(c[0],n);G.beds[i]=null;toast(`Picked ${n} ${c[0].toLowerCase()}.`)}
   xp('Gardening',6+c[2]*2);sfx.pick()}
@@ -58,7 +58,7 @@ function gardenDay(){
   G.beds.forEach((b,i)=>{if(!b)return;const c=cropOf(b);
     if(!inSeason(c)){b.health-=50;if(b.health<=0){G.beds[i]=null;died++;return}}
     if(b.ready){b.over=(b.over||0)+1;if(b.over>4&&c[0]!=='Huckleberry Bush'){b.health-=30;if(b.health<=0){G.beds[i]=null;died++}}return}
-    if(watered){b.grown+=GAR()>=5?1.2:1;if(b.grown>=c[2]){b.ready=true;b.over=0;ripe++}}
+    if(watered){b.grown+=(GAR()>=5?1.2:1)*(.85+.3*(G.boost??.6));if(b.grown>=c[2]){b.ready=true;b.over=0;ripe++}}
     else{b.health-=35;if(b.health<=0){G.beds[i]=null;died++}}});
   if(died)lines.push(`${died} bed${died>1?'s':''} wilted and died. They need water every ${careDays()} days.`);
   if(ripe)lines.push(`${ripe} bed${ripe>1?'s are':' is'} ready to pick.`);

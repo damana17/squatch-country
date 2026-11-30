@@ -4,7 +4,7 @@ let last=performance.now(),bbCache='';
 function updBB(){const fb=$('#fireBar');const sit=mode==='sit'&&started&&!paused;if(fb.hidden===sit)fb.hidden=!sit;if(sit){const lt=`Add a log (${inv('Firewood')})`;if($('#fbLog').textContent!==lt)$('#fbLog').textContent=lt;const bt=!pl.burn?'Burn a stick':pl.burn.t>2?'Wave it around':'Hold it there...';if($('#fbBurn').textContent!==bt)$('#fbBurn').textContent=bt}const l=(pov==='fp'&&fpKind!=='drive')?'Lower':(mode==='sit'||mode==='canoe')?`Beer ${inv('Beer')}`:mode==='truck'?'Horn':'Tool';if(l!==bbCache){bbCache=l;$('#bB').textContent=l}}
 function loop(now){
   const dt=clamp((now-last)/1000,0,.05);last=now;T+=dt;
-  devTick();winterTick(dt);sagaTick(dt);lavaTick();
+  devTick();winterTick(dt);sagaTick(dt);huntTick(dt);lavaTick();
   if(started&&!paused){
     S.time+=dt*2;
     if(S.time>=1560){endDay(true)}

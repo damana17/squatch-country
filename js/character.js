@@ -29,10 +29,13 @@ function tryOn(kind,id,back){const L=Object.assign({name:'',kin:'nephew',skin:1,
 function paintLook(c,L,sc){const g=c.getContext('2d');g.fillStyle='#e8dcc0';g.fillRect(0,0,c.width,c.height);const op=p,opc=pc;pc=g;p=sc;drawPerson(c.width/2,c.height-c.height*.07,'d',0,lookFor(L));pc=opc;p=op}
 /* ---------- skills ---------- */
 const SKILLS=['Fishing','Hunting','Tracking','Foraging','Woodcraft','Cooking','Mechanics','Outdoors','Trade','Hospitality','Charm'];
-const XPT=[0,40,100,180,290,430,600,800,1050,1350];
+// XP needed for each level: quick early levels, steeper from 6 to 10
+const XPT=[0,40,100,180,290,486,724,1004,1354,1774];
+// skills that earn XP in small bites get a little extra per action
+const XP_MULT={Hospitality:1.4,Entrepreneur:1.4,'Winter Sports':1.4};
 const PERK={Fishing:'Bigger catch zone and quicker bites',Hunting:'Animals spook less. Extra meat at level 5. Bear tag at 3, cougar tag at 5',Tracking:'Reads more kinds of sign: elk at 2, bear at 4, cougar at 6',Foraging:'More berries per bush',Woodcraft:'Two swings per tree at 4, extra firewood at 6, cabin at 3',Cooking:'Cooked food gives more energy, better festival entries',Mechanics:'Less gas, a little more top speed',Outdoors:'Everything costs less energy',Trade:'Better prices when you sell',Hospitality:'Better bar-shift pay and tips',Charm:'Folks warm up to you faster'};
 function lv(k){const x=(S.xp&&S.xp[k])||0;let l=1;for(let i=1;i<10;i++)if(x>=XPT[i])l=i+1;return l}
-function xp(k,n){if(!S||act()===1||!(n>0))return;S.xp=S.xp||{};const b=lv(k);S.xp[k]=(S.xp[k]||0)+n;const a=lv(k);if(a>b){sfx.goal();toast(`${k} up! Level ${a}.`)}}
+function xp(k,n){if(!S||act()===1||!(n>0))return;n*=XP_MULT[k]||1;S.xp=S.xp||{};const b=lv(k);S.xp[k]=(S.xp[k]||0)+n;const a=lv(k);if(a>b){sfx.goal();toast(`${k} up! Level ${a}.`)}}
 function skillsHTML(){return'<h2>Skills</h2>'+SKILLS.map(k=>{const l=lv(k),x=(S.xp&&S.xp[k])||0,lo=XPT[l-1],hi=XPT[l]||XPT[9];return`<div class=row><div style="flex:1"><b>${k} <span class=price>Lv ${l}</span></b>${perkHTML(k)}<div class=bar style="margin-top:4px;position:relative"><i style="width:${l>=10?100:Math.round((x-lo)/(hi-lo)*100)}%"></i></div></div></div>`}).join('')}
 /* ---------- calendar ---------- */
 const SEASONS=['Spring','Summer','Fall','Winter'];

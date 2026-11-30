@@ -32,7 +32,7 @@ function shotPart(a,x,y,g){
 }
 const KILL=new Set(['head','neck','heart']);
 const PART_TXT={head:'Head shot. Dropped right there.',neck:'Neck shot. Down where it stood.',heart:'Through the boiler room. Clean, ethical shot.'};
-const WOUND_TXT={gut:'Gut shot! It hunches up and bolts. Give it time, then follow the blood.',hind:'Hit in the hindquarter. It\'s runnin\' hard. Follow the blood trail.',leg:'Leg hit. It\'s limpin\' off fast. Follow the blood and finish it.',antler:'You clipped the antler. Chips fly and it\'s gone, unhurt.'};
+const WOUND_TXT={lung:'Lung shot! It bolts, but it won\'t go far. Follow the pink, frothy blood.',liver:'Liver hit. It humps up and walks off. Give it time before you follow.',gut:'Gut shot! It hunches up and bolts. Give it time, then follow the blood.',hind:'Hit in the hindquarter. It\'s runnin\' hard. Follow the blood trail.',leg:'Leg hit. It\'s limpin\' off fast. Follow the blood and finish it.',antler:'You clipped the antler. Chips fly and it\'s gone, unhurt.'};
 
 // Find what the crosshair is on: nearest animal whose drawn pixels cover the center of the scope
 function scopeTarget(ammoK){
@@ -40,9 +40,10 @@ function scopeTarget(ammoK){
   for(const a of animals){if(a.dead)continue;const q=fpScreen(a.x,a.y);if(q)list.push({a,q})}
   list.sort((m,n)=>m.q.d-n.q.d);
   for(const{a,q}of list){
-    const fr=pixelHit(()=>animalFrame(a,q),cx,cy);if(!fr)continue;
-    let x=(cx-fr.bx)/fr.u;if(fr.flip)x=fr.fw-x;const y=(cy-fr.by)/fr.u;
-    return{a,q,part:shotPart(a,x,y,gunHB(ammoK))};
+    // the bullet drops, drifts in the wind, and a moving animal keeps moving while it flies
+    const ap=huntAimPoint(a,q),fr=pixelHit(()=>animalFrame(a,ap.q2),ap.x,ap.y);if(!fr)continue;
+    let x=(ap.x-fr.bx)/fr.u;if(fr.flip)x=fr.fw-x;const y=(ap.y-fr.by)/fr.u;
+    return{a,q,part:huntPart(a,x,y,gunHB(ammoK))};
   }
   return null;
 }
@@ -53,17 +54,19 @@ function squatchUnder(){if(!sq)return null;const q=fpScreen(sq.x,sq.y);if(!q||fp
 /* ---------- wounded animals ---------- */
 function woundAnimal(a,part){
   if(part==='antler'){a.flee=6;return}
-  a.wound=part;a.flee=10+rnd()*5;a.bedT=0;a.lastDrop=null;
+  a.wound=part;a.flee=part==='lung'?2.5+rnd()*1.5:part==='liver'?6+rnd()*3:10+rnd()*5;a.bedT=0;a.lastDrop=null;a.woundT=0;a.pushed=0;
   if(S.st)S.st.wounded=(S.st.wounded||0)+1;
 }
 // Called from updAnimals for wounded animals: drop blood while running, bed down after, gut-shot ones expire in the bed
 function woundTick(a,dt){
-  if(!a.wound||a.dead)return;
-  if(a.sp>.3){if(!a.lastDrop||dist(a.x,a.y,a.lastDrop[0],a.lastDrop[1])>.7){a.lastDrop=[a.x,a.y];blood.push({x:a.x+rr(-.15,.15),y:a.y+rr(-.1,.1),r:rnd()*6})}}
-  else if(a.flee<=0){a.bedT+=dt;a.hold=Math.max(a.hold||0,1);
+  if(!a.wound||a.dead)return;a.woundT=(a.woundT||0)+dt;
+  // a lung-shot animal only makes it to the end of its run; anything else beds down when it stops runnin'
+  if(a.flee<=0){if(a.wound==='lung'&&a.woundT>1){a.dead=true;a.tame=1;return}a.hold=Math.max(a.hold||0,1)}
+  if(a.sp>.3){if(!a.lastDrop||dist(a.x,a.y,a.lastDrop[0],a.lastDrop[1])>(lv('Tracking')>=2?.5:.7)){a.lastDrop=[a.x,a.y];huntBleed(a)}}
+  else if(a.flee<=0){a.bedT+=dt;a.hold=Math.max(a.hold||0,1);huntBedded(a,dt);if(a.dead||!animals.includes(a))return;
     if(a.wound==='gut'&&a.bedT>70&&!a.dead){a.dead=true;a.tame=1}}
 }
-function drawBlood(b,sx,sy){const a=pc.globalAlpha;pc.globalAlpha=a*.85;pc.fillStyle='#8a1a14';pc.beginPath();pc.ellipse(sx,sy,p*1.1,p*.6,b.r,0,6.283);pc.fill();pc.beginPath();pc.ellipse(sx+p*1.4,sy+p*.4,p*.5,p*.35,0,0,6.283);pc.fill();pc.globalAlpha=a}
+function drawBlood(b,sx,sy){const a=pc.globalAlpha;pc.globalAlpha=a*.85;pc.fillStyle=(BLOOD[b.w]||['#8a1a14'])[0];pc.beginPath();pc.ellipse(sx,sy,p*1.1,p*.6,b.r,0,6.283);pc.fill();pc.beginPath();pc.ellipse(sx+p*1.4,sy+p*.4,p*.5,p*.35,0,0,6.283);pc.fill();pc.globalAlpha=a}
 // A hit that isn't a kill shot wounds the animal and it runs (a wounded one is finished by any body hit)
 function woundOrMiss(hit){const a=hit.a;if(KILL.has(hit.part)||(a.wound&&hit.part!=='antler'))return false;
   woundAnimal(a,hit.part);toast(WOUND_TXT[hit.part]);if(hit.part!=='antler')xp('Hunting',3);
