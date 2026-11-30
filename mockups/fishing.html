@@ -27,14 +27,14 @@ button kbd{font:11px 'Pixelify Sans';color:#e1c58a;margin-right:5px}
 #tr button{min-height:34px;font-size:14px;margin-left:4px}
 #toast{position:fixed;top:112px;left:50%;transform:translate(-50%,-10px);opacity:0;transition:.25s;padding:8px 14px;max-width:min(92vw,520px);text-align:center;pointer-events:none;z-index:6}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-#hint{position:fixed;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 132px);transform:translateX(-50%);padding:5px 12px;font-size:15px;pointer-events:none;text-align:center;max-width:94vw;width:max-content}
+#stack{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--bh,100px) + 16px);display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;width:max-content;max-width:96vw}
+#hint{padding:5px 12px;font-size:15px;text-align:center;max-width:96vw}
 #hint em{font-style:normal;color:var(--blaze)}
 #hint.alert{border-color:#ffcf8a;animation:pulse .35s infinite alternate}
-@keyframes pulse{to{transform:translateX(-50%) scale(1.06)}}
+@keyframes pulse{to{transform:scale(1.06)}}
 /* meters */
-.meter{position:fixed;left:50%;transform:translateX(-50%);width:min(300px,76vw);height:18px;background:#2b1a0d;border:3px solid var(--edge);border-radius:9px;overflow:hidden;display:none;pointer-events:none}
-#mA{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 178px)}
-#mB{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 156px);height:14px}
+.meter{position:relative;flex:none;width:min(300px,76vw);height:18px;background:#2b1a0d;border:3px solid var(--edge);border-radius:9px;overflow:hidden;display:none;pointer-events:none}
+#mB{height:14px}
 .meter i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#c0792b,#ffb347)}
 .meter u{position:absolute;top:0;bottom:0;width:4px;background:#fff;box-shadow:0 0 0 1px #000;text-decoration:none}
 .meter s{position:absolute;top:0;bottom:0;background:rgba(139,195,74,.55);text-decoration:none}
@@ -48,27 +48,58 @@ button kbd{font:11px 'Pixelify Sans';color:#e1c58a;margin-right:5px}
 .vl{position:fixed;top:calc(30% - 22px);font-size:12px;color:var(--cream);text-shadow:0 1px 0 #000;display:none;pointer-events:none}
 #lL{left:max(8px,env(safe-area-inset-left))}#lR{right:max(8px,env(safe-area-inset-right))}
 /* bottom bar */
-#bar{position:fixed;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:6px;display:flex;gap:8px;align-items:stretch;max-width:98vw;flex-wrap:wrap;justify-content:center}
+#bar{width:max-content;position:fixed;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:6px;display:flex;gap:8px;align-items:stretch;max-width:98vw;flex-wrap:wrap;justify-content:center}
 #methods{display:grid;gap:4px}
 #methods button{min-height:34px;text-align:left;padding:3px 10px;width:96px}
 #lures{display:flex;gap:5px;align-items:stretch}
 .slot{width:62px;height:76px;padding:2px;display:grid;grid-template-rows:44px auto;place-items:center;font-size:11px;line-height:1.05;text-align:center}
 .slot canvas{width:40px;height:40px;image-rendering:pixelated}
-#extra{display:grid;gap:4px;align-content:center;font-size:13px}
+#extra{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;align-content:center;font-size:13px;max-width:250px}
 #extra .row{display:flex;gap:4px;align-items:center}
 #extra button{min-height:30px;padding:2px 9px;font-size:13px}
-#acts{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:calc(max(8px,env(safe-area-inset-bottom)) + 100px);display:grid;gap:6px}
+#acts{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:calc(var(--bh,100px) + 16px);display:grid;gap:6px}
 #acts button{min-height:52px;min-width:104px;font-size:15px;line-height:1.1}
 #acts button small{display:block;color:#e1c58a;font-weight:400;font-size:11px}
 #acts #bStrike{background:linear-gradient(180deg,#e0702a,#a8460f)}
-@media (max-width:760px){#acts{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 92px)}#methods{grid-template-columns:repeat(3,1fr)}#methods button{width:auto}#bar{gap:5px}.slot{width:56px}#hint{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 150px)}#mA{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 192px)}#mB{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 170px)}}
+
+/* phones: landscape (short) or narrow */
+@media (max-height:520px),(max-width:700px){
+ html,body{font-size:13px}
+ #tl,#tr{padding:4px 8px;font-size:11px;top:max(4px,env(safe-area-inset-top))}
+ #tl{max-width:48vw;left:max(6px,env(safe-area-inset-left))}#tr{max-width:46vw;right:max(6px,env(safe-area-inset-right))}
+ #tl .t{font-size:12px}#tl small,#tr small{font-size:10px}#cond{display:none}
+ #tr button{min-height:30px;font-size:11px;padding:2px 8px;margin:0}#tr button kbd,#bar kbd,#acts kbd{display:none}
+ #tr .t{font-size:12px}.xp{margin:2px 0 3px;height:5px}
+ #toast{top:66px;font-size:12px;padding:5px 10px;max-width:64vw}
+ #bar{padding:4px;gap:3px 8px;bottom:max(4px,env(safe-area-inset-bottom));border-width:2px}
+ #methods{grid-template-columns:repeat(3,1fr);gap:3px}
+ #methods button{width:auto;min-height:36px;font-size:12px;padding:2px 7px;text-align:center}
+ .slot{width:46px;height:46px;grid-template-rows:1fr;padding:1px}.slot span{display:none}.slot canvas{width:36px;height:36px}
+ #lures{gap:3px}
+ #extra{font-size:11px;gap:3px 5px;max-width:none}#extra button{min-height:36px;padding:2px 8px;font-size:11px}
+ #extra .row{gap:3px}
+ #hint{font-size:12px;padding:3px 9px}
+ .meter{height:14px}#mB{height:12px}.meter span{font-size:9px;top:-1px}
+ #acts{gap:4px}#acts button{min-height:46px;min-width:86px;font-size:13px;padding:3px 6px}#acts button small{font-size:9px}
+ .vg{width:24px;top:26%;height:min(32vh,160px)}.vl{top:calc(26% - 16px);font-size:10px}
+ #card{padding:10px 12px;max-height:96vh}#card h2{font-size:18px}.fc{grid-template-columns:96px 1fr;gap:6px}.fc canvas{width:92px;height:40px}
+ .stats{font-size:13px;margin:4px 0}.lc{grid-template-columns:40px 1fr}.lc img{width:40px;height:40px}
+ button{min-height:36px}
+}
+@media (max-height:520px){.cb{display:grid;grid-template-columns:1fr 1.15fr;gap:10px;align-items:center}.cb .polaroid{width:min(100%,calc(46vh*2.285));margin:0 auto}}
+@media (orientation:portrait) and (max-width:700px){
+ #acts{grid-auto-flow:column;left:50%;right:auto;transform:translateX(-50%)}
+ #stack{bottom:calc(var(--bh,100px) + 70px)}
+ #toast{top:160px}
+}
 /* modal */
 #modal{position:fixed;inset:0;background:rgba(10,20,14,.72);display:none;align-items:center;justify-content:center;padding:12px;z-index:9;touch-action:auto}
 #modal.on{display:flex}
-#card{max-width:860px;width:100%;max-height:92vh;overflow:auto;padding:14px 16px;background:linear-gradient(180deg,#f3e3b6,#e4cf98);color:var(--ink);border:4px solid var(--edge);border-radius:10px;box-shadow:0 5px 0 #1a0f06}
+#card{touch-action:pan-y;overscroll-behavior:contain;max-width:860px;width:100%;max-height:92vh;overflow:auto;padding:14px 16px;background:linear-gradient(180deg,#f3e3b6,#e4cf98);color:var(--ink);border:4px solid var(--edge);border-radius:10px;box-shadow:0 5px 0 #1a0f06}
 #card h2{font-size:24px;margin-bottom:4px}#card h3{font-size:16px;margin:12px 0 6px}
 #card .sub{margin:0 0 8px;color:#5b4524;font-size:14px}
 #card button{color:var(--cream)}
+#card .lc{color:var(--ink)}
 .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
 .lc{background:#fff8dd;border:3px solid #8a6a3a;border-radius:8px;padding:8px;cursor:pointer;display:grid;grid-template-columns:48px 1fr;gap:8px;align-items:center;text-align:left;color:var(--ink);font:inherit;min-height:0;box-shadow:none}
@@ -83,8 +114,8 @@ button kbd{font:11px 'Pixelify Sans';color:#e1c58a;margin-right:5px}
 .rate span.m{color:#7a4e2a;font-weight:600}.rate span.l{color:var(--ink)}
 .star{color:#d0861a;letter-spacing:1px}.star i{color:#c8b88a;font-style:normal}
 .stats{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:8px 0;font-size:15px}.stats dt{color:#7a4e2a}.stats dd{margin:0;font-weight:600}
-.polaroid{display:block;margin:6px auto;width:min(100%,384px);image-rendering:pixelated;background:linear-gradient(#bfd8d6,#7fa6a8);border:6px solid #fff8e8;box-shadow:0 3px 8px rgba(0,0,0,.4);transform:rotate(-1.2deg)}
-.btns{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+.polaroid{display:block;margin:6px auto;aspect-ratio:64/28;height:auto;width:min(100%,384px,calc(34vh*2.285));image-rendering:pixelated;background:linear-gradient(#bfd8d6,#7fa6a8);border:6px solid #fff8e8;box-shadow:0 3px 8px rgba(0,0,0,.4);transform:rotate(-1.2deg)}
+.btns{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap;position:sticky;bottom:-14px;padding:8px 0 2px;background:linear-gradient(180deg,rgba(228,207,152,0),#e4cf98 35%)}
 .btn.hot{background:linear-gradient(180deg,#e0702a,#a8460f)}
 .logrow{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #b89a5a;padding:3px 0;font-size:14px}
 </style>
@@ -92,15 +123,12 @@ button kbd{font:11px 'Pixelify Sans';color:#e1c58a;margin-right:5px}
 <body>
 <canvas id="c"></canvas>
 
-<div id="tl" class="sign"><b class="t">Lewis River · Below the Falls</b><span id="clock"></span><small id="cond"></small><small id="hatch" class="hatch"></small></div>
+<div id="tl" class="sign"><b class="t">Lewis River · Below the Falls</b><span id="clock"></span><small id="rig"></small><small id="cond"></small><small id="hatch" class="hatch"></small></div>
 <div id="tr" class="sign"><span>Fishing Lv <b id="lv" class="t">1</b> · Caught <b id="ct" class="t">0</b></span>
   <div class="xp"><i id="xp"></i></div>
   <button id="bTackle"><kbd>Tab</kbd>Tackle box &amp; guide</button></div>
 <div id="toast" class="sign"></div>
-<div id="hint" class="sign"></div>
-
-<div id="mA" class="meter"><i></i><u></u><span></span></div>
-<div id="mB" class="meter"><s></s><em></em><span></span></div>
+<div id="stack"><div id="mA" class="meter"><i></i><u></u><span></span></div><div id="mB" class="meter"><s></s><em></em><span></span></div><div id="hint" class="sign"></div></div>
 <div class="vl" id="lL"></div><div class="vl" id="lR"></div>
 <div class="vg" id="gL"><s></s><i></i><b></b></div>
 <div class="vg" id="gR"><i></i><b></b></div>
@@ -475,9 +503,9 @@ function openCatch(c){CATCH=c;const{f,S,len,wt,gr,xp,pb,up}=c;
  const note={S:'Textbook fight. Dale will not believe you.',A:'Well played.',B:'You got there in the end.',C:'More luck than skill, but it counts.'}[gr];
  const sw={fly:'Fly',spinner:'Spinner',bobber:'Bobber'}[f.method];
  $('card').innerHTML=`<h2>${S.name}!${pb?' <small style="font-size:14px;color:#c0501a">New personal best</small>':''}</h2>
- <img class="polaroid" src="${cc.toDataURL()}" alt="Your ${S.name}">
+ <div class="cb"><img class="polaroid" src="${cc.toDataURL()}" alt="Your ${S.name}"><div>
  <dl class="stats"><dt>Length</dt><dd>${len} in</dd><dt>Weight</dt><dd>${wt}</dd><dt>Fight grade</dt><dd>${gr} &middot; ${note}</dd><dt>Method</dt><dd>${sw} &middot; ${f.lure.name}</dd><dt>Caught</dt><dd>Day ${G.day}, ${fmtTime(G.clock)}</dd><dt>Skill</dt><dd>+${xp} Fishing XP${up?` &middot; <b style="color:#c0501a">LEVEL UP! Lv ${G.lvl}</b>`:''}</dd></dl>
- ${G.dex[f.id].n===1?`<p class="sub"><b>New species in your guide.</b> Open the Tackle box to see which lures it likes.</p>`:''}
+ ${G.dex[f.id].n===1?`<p class="sub"><b>New species in your guide.</b> Open the Tackle box to see which lures it likes.</p>`:''}</div></div>
  <div class="btns"><button class="btn" data-a="release">Release him</button><button class="btn hot" data-a="keep">Keep him</button></div>`;
  $('modal').classList.add('on')}
 
@@ -507,7 +535,7 @@ function hintFor(){
 function updHUD(){
  $('clock').textContent=`Day ${G.day} · ${fmtTime(G.clock)}${G.ff?'  ▶▶ time passing':''}`;
  const h=hatchNow();$('cond').textContent=`Fall · ${G.clarity[0].toUpperCase()+G.clarity.slice(1)} water · 54°F · Overcast`;$('hatch').textContent=h.t;
- $('lv').textContent=G.lvl;$('ct').textContent=G.caught;$('xp').style.width=(100*G.xp/needXp(G.lvl))+'%';
+ $('rig').textContent='Rigged: '+curLure().name;$('lv').textContent=G.lvl;$('ct').textContent=G.caught;$('xp').style.width=(100*G.xp/needXp(G.lvl))+'%';
  const ph=G.phase,m=G.method;
  // meters
  const mA=$('mA'),mB=$('mB'),gL=$('gL'),gR=$('gR'),lL=$('lL'),lR=$('lR');
@@ -547,7 +575,7 @@ function renderTackle(){
  if(TAB==='tackle'){h+='<p class="sub">Match the lure to the fish. Check the Fish guide to see what each species wants. Tap a lure to rig it up.</p>';
   for(const m of['fly','spinner','bobber']){h+=`<h3>${METHOD_NAME[m]} · ${{fly:'False cast, drift, wait for the rise',spinner:'Cast, then hold the reel speed the fish wants',bobber:'Set the depth, then be patient'}[m]}</h3><div class="grid">`;
    LURES[m].forEach(l=>{const c=iconCanvas(l.id).toDataURL();h+=`<button class="lc ${G.method===m&&G.lure[m]===l.id?'sel':''}" data-pick="${m}:${l.id}"><img src="${c}" width="48" height="48" style="image-rendering:pixelated;background:#cfe0d8;border-radius:6px;border:2px solid #8a6a3a"><span><b>${l.name}</b><small>${l.d}</small></span></button>`});h+='</div>'}}
- if(TAB==='guide'){h+='<p class="sub">Catch a species once to learn what it bites. Until then you only have rumors.</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(330px,1fr))">';
+ if(TAB==='guide'){h+='<p class="sub">Catch a species once to learn what it bites. Until then you only have rumors.</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr))">';
   SPK.forEach(k=>{const S=SP[k],d=G.dex[k],known=!!d;const c=document.createElement('canvas');c.width=64;c.height=28;c.getContext('2d').drawImage(SPR[k],0,0);
    h+=`<div class="fc ${known?'':'unk'}"><canvas width="64" height="28" data-spr="${k}"></canvas><div><b>${known?S.name:'Unknown fish'}</b><p>${S.notes}</p>`;
    if(known)h+=`<p>Caught ${d.n} · best ${d.best} in</p>`;
@@ -566,14 +594,22 @@ $('modal').addEventListener('click',e=>{
  if(t.dataset.a==='close'||t.dataset.a==='keep'||t.dataset.a==='release'){if(t.dataset.a==='release')toast('You ease him back into the current.');closeModal()}});
 
 /* ---------- input ---------- */
-function toGame(e){const r=cv.getBoundingClientRect(),s=Math.max(r.width/W,r.height/H),ox=(r.width-W*s)/2,oy=(r.height-H*s)/2;return[(e.clientX-r.left-ox)/s,(e.clientY-r.top-oy)/s]}
-let btnHeld=false;
-window.addEventListener('pointermove',e=>{const[x,y]=toGame(e);G.aim.x=clamp(x,0,W);G.aim.y=clamp(y,WT+6,WB-6)});
-cv.addEventListener('pointerdown',e=>{if(G.paused)return;const[x,y]=toGame(e);G.aim.x=clamp(x,0,W);G.aim.y=clamp(y,WT+6,WB-6);G.held=true;G.heldT=0;if(G.phase==='idle')startCharge()});
-window.addEventListener('pointerup',()=>{if(G.held){G.held=false||btnHeld;if(G.phase==='charge')releaseCast()}});
-window.addEventListener('pointercancel',()=>{G.held=false});
-const bR=$('bReel');bR.addEventListener('pointerdown',e=>{e.stopPropagation();btnHeld=true;G.held=true;G.heldT=1});
-window.addEventListener('pointerup',()=>{btnHeld=false});
+const portrait=()=>innerHeight>innerWidth;
+function fit(){cv.style.objectFit=portrait()?'contain':'cover';document.documentElement.style.setProperty('--bh',$('bar').offsetHeight+'px')}
+function toGame(e){const r=cv.getBoundingClientRect(),s=(portrait()?Math.min:Math.max)(r.width/W,r.height/H),ox=(r.width-W*s)/2,oy=(r.height-H*s)/2;return[(e.clientX-r.left-ox)/s,(e.clientY-r.top-oy)/s]}
+let cvHeld=false,btnHeld=false,cvPtr=null;
+function syncHeld(){const h=cvHeld||btnHeld;if(h&&!G.held)G.heldT=0;G.held=h}
+function setAim(e){const[x,y]=toGame(e),lift=e.pointerType==='touch'?12:0;G.aim.x=clamp(x,0,W);G.aim.y=clamp(y-lift,WT+6,WB-6)}
+window.addEventListener('pointermove',e=>{if(e.pointerType==='touch'&&e.pointerId!==cvPtr)return;setAim(e)});
+cv.addEventListener('pointerdown',e=>{if(G.paused)return;setAim(e);
+ if(e.pointerType==='touch'){cvPtr=e.pointerId;if(G.phase==='idle'){cvHeld=true;syncHeld();startCharge()}return} // on touch: canvas = cast + steer, REEL button = reel
+ cvPtr=e.pointerId;cvHeld=true;syncHeld();if(G.phase==='idle')startCharge()});
+window.addEventListener('pointerup',e=>{if(e.pointerId===cvPtr){cvPtr=null;cvHeld=false;syncHeld();if(G.phase==='charge')releaseCast()}});
+window.addEventListener('pointercancel',e=>{if(e.pointerId===cvPtr){cvPtr=null;cvHeld=false;syncHeld()}btnHeld=false;syncHeld()});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+const bR=$('bReel');bR.addEventListener('pointerdown',e=>{e.stopPropagation();btnHeld=true;syncHeld();if(G.heldT<.4)G.heldT=.5});
+window.addEventListener('pointerup',e=>{if(btnHeld&&e.pointerId!==cvPtr){btnHeld=false;syncHeld()}});
+addEventListener('resize',fit);addEventListener('orientationchange',fit);
 $('bStrike').addEventListener('pointerdown',e=>{e.stopPropagation();strike()});
 $('bMend').addEventListener('pointerdown',e=>{e.stopPropagation();mend()});
 document.querySelectorAll('#methods button').forEach(b=>b.addEventListener('click',()=>setMethod(b.dataset.m)));
@@ -711,8 +747,8 @@ function frame(now){
   if(G.ff&&G.phase!=='fish')G.ff=false;
  }
  render(dt);updHUD();requestAnimationFrame(frame)}
-buildScenery();buildBar();
-toast('Cool morning on the Lewis. Mayflies are due around ten. Pick a rod.');
+buildScenery();buildBar();fit();new ResizeObserver(fit).observe($('bar'));
+toast(portrait()&&innerWidth<700?'Turn your phone sideways for a much bigger view.':'Cool morning on the Lewis. Mayflies are due around ten. Pick a rod.');
 requestAnimationFrame(t=>{last=t;frame(t)});
 </script>
 </body>
