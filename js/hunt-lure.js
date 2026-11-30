@@ -26,6 +26,7 @@ const huntS=()=>(S.hunt=S.hunt||{});
 const inBlind=()=>{const b=huntS().blind;return!!(b&&mode==='foot'&&dist(pl.x,pl.y,b.x,b.y)<1.1)};
 const covered=()=>(huntS().cover||0)>S.day*1440+S.time;
 
+function placeSpot(ahead){for(const d of[ahead,ahead*.6,0]){const x=pl.x+pl.dx*d,y=pl.y+pl.dy*d,t=at(Math.floor(x),Math.floor(y));if(footOK(t)&&t!==BD&&!WATER(t))return{x:Math.floor(x)+.5,y:Math.floor(y)+.6}}return{x:pl.x,y:pl.y}}
 function kitMenu(){
   const H=huntS(),rows=[];
   for(const c of Object.keys(CALLS))if(inv(c))rows.push(`<div class=row><div><b>${esc(c)}</b><small>${esc(ITEMS[c].desc)}</small></div><div class=r><button class="btn hot" data-a=call data-v="${esc(c)}">Call</button></div></div>`);
@@ -34,10 +35,10 @@ function kitMenu(){
   if(inv('Bait Apples'))rows.push(`<div class=row><div><b>Bait apples</b><small>${H.pile?'You\'ve already got a pile out. ':''}${esc(ITEMS['Bait Apples'].desc)}</small></div><div class=r><button class=btn data-a=pile>Pour it here</button></div></div>`);
   if(inv('Ground Blind')&&!H.blind)rows.push(`<div class=row><div><b>Ground blind</b><small>${esc(ITEMS['Ground Blind'].desc)}</small></div><div class=r><button class=btn data-a=blind>Pop it up</button></div></div>`);
   openModal(`<h2>Hunting kit</h2><p class=sub>Wind: ${HUNT.ws>.7?'strong':HUNT.ws>.4?'steady':'light'}. ${season()==='Fall'?'It\'s the rut. Bucks and bulls are lookin\' for a fight.':'Not the rut. Calls work, but not like fall.'}</p>${rows.join('')||'<p class=sub>Nothin\' in the kit. Gorge Hardware and the Carson Store sell calls and gear.</p>'}<div class=btns><button class="btn hot" data-a=close>Done</button></div>`,
-    {call:c=>callGame(c),scent:()=>{give('Cover Scent',-1);H.cover=S.day*1440+S.time+90;closeModal();toast('Pssst. You smell like a pine tree with a cold. Scent\'s covered for a while.')},
-     decoy:()=>{give('Deer Decoy',-1);H.decoy={x:pl.x+pl.dx*1.2,y:pl.y+pl.dy*1.2};closeModal();toast('Decoy\'s up. Back off and find a spot with the wind right.')},
-     pile:()=>{give('Bait Apples',-1);H.pile={x:pl.x+pl.dx*1.2,y:pl.y+pl.dy*1.2,day:S.day};closeModal();toast('Apples poured. Deer and elk will work it at dawn and dusk for three days.')},
-     blind:()=>{give('Ground Blind',-1);H.blind={x:pl.x,y:pl.y};closeModal();toast('Blind\'s up. Stand inside it and they\'ll barely know you\'re there.')}})}
+    {call:c=>callGame(c),scent:()=>{give('Cover Scent',-1);H.cover=S.day*1440+S.time+90;for(let i=0;i<14;i++)parts.push({x:pl.x+rr(-.6,.6),y:pl.y-.4+rr(-.5,.3),vx:rr(-.4,.4),vy:rr(-.8,-.2),life:rr(.8,1.6),c:'#9ac88a',s:rr(.6,1.1)});closeModal();toast('Pssst. You smell like a pine tree with a cold. Scent\'s covered for a while.')},
+     decoy:()=>{give('Deer Decoy',-1);H.decoy=placeSpot(1.5);puff(H.decoy.x,H.decoy.y,'#c8a878',8);closeModal();toast('Decoy\'s up. Back off and find a spot with the wind right.')},
+     pile:()=>{give('Bait Apples',-1);H.pile={...placeSpot(1.3),day:S.day};puff(H.pile.x,H.pile.y,'#c8302a',8);closeModal();toast('Apples poured. Deer and elk will work it at dawn and dusk for three days.')},
+     blind:()=>{give('Ground Blind',-1);H.blind=placeSpot(0);pl.x=H.blind.x;pl.y=H.blind.y-.2;puff(H.blind.x,H.blind.y,'#4a5a32',10);closeModal();toast('Blind\'s up. Stand inside it and they\'ll barely know you\'re there.')}})}
 
 /* --- the calling minigame: notes scroll in; press when one reaches the line, let go when it ends --- */
 function callGame(name){
@@ -67,7 +68,7 @@ function doCall(name,q){
   const word=q>=.85?'Perfect':q>=.65?'Good':q>=.4?'Rough':'Sour';
   // calling too often makes them call-shy
   if(H.lastCall&&now-H.lastCall<25){H.lastCall=now;for(const a of animals)if(!a.dead&&dist(a.x,a.y,pl.x,pl.y)<C.R)a.alert=Math.min(1.2,(a.alert||0)+.5);return toast(`${word} call, but you\'re overdoin\' it. Give it a while between calls.`)}
-  H.lastCall=now;
+  H.lastCall=now;HUNT.wave={x:pl.x,y:pl.y,t:0,R:(C.R+12*q)};
   if(q<.35){for(const a of animals)if(!a.dead&&dist(a.x,a.y,pl.x,pl.y)<C.R)a.alert=Math.min(1.2,(a.alert||0)+.7);return toast('That came out sour. Anything listenin\' knows somethin\'s off.')}
   const rut=season()==='Fall'?(C.rut||1):(C.off||1),R=(C.R+12*q)*Math.min(1.4,rut*.8+.2);let n=0;
   for(const a of animals){if(a.dead||a.flee>0||a.wound||!C.kinds.includes(a.k))continue;if(C.bucks&&!a.buck&&rnd()<C.bucks)continue;const d=dist(a.x,a.y,pl.x,pl.y);if(d>R)continue;if(rnd()<q*rut*.9){lureTo(a,pl.x,pl.y,4.5+rnd()*2.5,q>.8);n++}}
@@ -95,13 +96,19 @@ function huntLureTick(dt){
     if(feed&&dist(pl.x,pl.y,H.pile.x,H.pile.y)<45&&animals.filter(a=>!a.dead&&dist(a.x,a.y,H.pile.x,H.pile.y)<14).length<2&&rnd()<.2){const k=rnd()<.7?'deer':rnd()<.75||lv('Hunting')<3?'elk':'bear';const a=spawnNear(H.pile.x,H.pile.y,14,18,k,null);if(a)lureTo(a,H.pile.x,H.pile.y,.5,false)}}}
 
 /* --- the gear out in the woods --- */
+OBJ.push({t:'callwave',get x(){return HUNT.wave?HUNT.wave.x:-999},get y(){return HUNT.wave?HUNT.wave.y+2:-999},draw:(o,sx,sy)=>{const w=HUNT.wave;if(!w)return;const u=16*p,cy=sy-2*u;
+  for(let k=0;k<3;k++){const f=((w.t*1.2)+k/3)%1,r=f*Math.min(w.R,14)*u;pc.strokeStyle=`rgba(243,220,143,${(1-f)*.7})`;pc.lineWidth=Math.max(1,u*.08);pc.beginPath();pc.ellipse(sx,cy,r,r*.55,0,0,6.283);pc.stroke()}
+  pc.fillStyle=`rgba(243,220,143,${Math.max(0,1-w.t/2)})`;pc.font=`${Math.round(u*.7)}px serif`;pc.textAlign='center';pc.fillText('♪',sx+u*.6,cy-u*(1+w.t*.6));pc.fillText('♫',sx-u*.5,cy-u*(1.3+w.t*.5))}});
 OBJ.push(
   {t:'decoy',get x(){const d=S&&S.hunt&&S.hunt.decoy;return d?d.x:-999},get y(){const d=S&&S.hunt&&S.hunt.decoy;return d?d.y:-999},lab:'Pick up the decoy',fn:()=>{S.hunt.decoy=null;give('Deer Decoy');toast('Decoy back in your pack.')},
-    draw:(o,sx,sy)=>{bx=sx-10*p;by=sy-14*p;fl=false;fw=20;SHD(10,13.6,7,1.2);RR('#8a6a42',3,5,13,5,2);RR('#8a6a42',14,1,3,6,1);E('#7a5a36',17,2,2.4,1.6);for(const x of[4,6,13,15])LN('#5a3a22',.8,[[x,9.6],[x,13.6]]);LN('#5a3a22',.5,[[17,0],[19,-3],[20,-1]]);LN('#5a3a22',.5,[[16,0],[15,-3],[13,-2]])}},
+    draw:(o,sx,sy)=>{bx=sx-10*p;by=sy-14*p;fl=false;fw=20;SHD(10,13.6,7,1.2);LN('#5a4a2a',.6,[[1,14],[1,2]]);RR('#ff7a1a',1,2,4,2,.3,0);RR('#8a6a42',3,5,13,5,2);RR('#8a6a42',14,1,3,6,1);E('#7a5a36',17,2,2.4,1.6);for(const x of[4,6,13,15])LN('#5a3a22',.8,[[x,9.6],[x,13.6]]);LN('#5a3a22',.5,[[17,0],[19,-3],[20,-1]]);LN('#5a3a22',.5,[[16,0],[15,-3],[13,-2]])}},
   {t:'applepile',get x(){const d=S&&S.hunt&&S.hunt.pile;return d?d.x:-999},get y(){const d=S&&S.hunt&&S.hunt.pile;return d?d.y:-999},
-    draw:(o,sx,sy)=>{bx=sx-6*p;by=sy-4*p;fl=false;fw=12;for(let i=0;i<9;i++)E(i%3?'#c8302a':'#e8c040',2+(i%4)*2.6+(i>3?1.3:0),3-Math.floor(i/4)*1.6,1.3,1.1,0,0)}},
+    draw:(o,sx,sy)=>{bx=sx-12*p;by=sy-10*p;fl=false;fw=24;SHD(12,9.6,11,1.4);RR('#b8955a',1,0,8,9,2);LN('#8a6a3a',.5,[[2,2],[8,2]]);for(let i=0;i<16;i++){const x=7+(i*5.3)%15,y=4+(i*3.7)%5.4;E('rgba(0,0,0,.25)',x+.4,y+.6,1.5,.6,0,0);E(i%4?'#c8302a':'#e8c040',x,y,1.5,1.3,0,0);E('rgba(255,255,255,.5)',x-.5,y-.4,.4,.3,0,0)}}},
   {t:'blind',get x(){const d=S&&S.hunt&&S.hunt.blind;return d?d.x:-999},get y(){const d=S&&S.hunt&&S.hunt.blind;return d?d.y+.45:-999},get lab(){return inBlind()&&(toolIs('Rifle')||toolIs('Hunting Kit'))?null:'Take down the blind'},fn:()=>{S.hunt.blind=null;give('Ground Blind');toast('Blind folded up and back in your pack.')},
-    draw:(o,sx,sy)=>{if(inBlind())return;bx=sx-12*p;by=sy-18*p;fl=false;fw=24;SHD(12,17.6,12,1.6);PG('#4a5a32',[[0,17],[2,3],[22,3],[24,17]]);for(let i=0;i<10;i++)E(['#3a4a28','#6a6a3a','#2e3a22'][i%3],3+(i*7)%19,5+(i*5)%11,3,2,0,0);RR('#1a1a12',8,8,8,3,.4,0)}});
+    draw:(o,sx,sy)=>{const ga=pc.globalAlpha;if(inBlind())pc.globalAlpha=ga*.5;bx=sx-17*p;by=sy-34*p;fl=false;fw=34;SHD(17,33.6,17,2);
+      PG('#4a5a32',[[0,33],[3,6],[17,0],[31,6],[34,33]]);PG('#3e4c2a',[[17,0],[31,6],[34,33],[20,33]],0);
+      for(let k=0;k<18;k++)E(['#2e3a22','#6a6a3a','#5a4a2a'][k%3],4+(k*7.3)%26,8+(k*5.1)%22,3.2,2,(k%5)*.5,0);
+      RR('#141410',8,13,18,4,.6,0);LN('#2a2a1a',.8,[[3,6],[17,0],[31,6]]);for(const x of[3,31])LN('#5a4a2a',.6,[[x,33],[x-1,35]]);pc.globalAlpha=ga}});
 // tool bar icon: a wooden grunt call on a lanyard
 const _tIcon=toolIcon;
 toolIcon=function(name){if(name!=='Hunting Kit')return _tIcon(name);const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),P=(col,x,y,w=1,h=1)=>{g.fillStyle=col;g.fillRect(x*2,y*2,w*2,h*2)};
