@@ -28,6 +28,8 @@ function huntTick(dt){
     if((t===F||t===TR)&&HUNT.step>.45){HUNT.step=0;if(rnd()<.22){tone(1400,.03,'square',.02);for(const a of animals)if(!a.dead&&dist(a.x,a.y,pl.x,pl.y)<10)a.alert=Math.min(1.2,(a.alert||0)+.45)}}}
   // thistle fluff shows which way the wind blows
   if(pov!=='fp'&&!S.scene&&mode==='foot'&&rnd()<dt*(toolIs('Rifle')?3:.6))parts.push({x:pl.x+rr(-6,6),y:pl.y+rr(-5,4),vx:Math.cos(HUNT.wa)*HUNT.ws*1.6,vy:Math.sin(HUNT.wa)*HUNT.ws*1.6-.1,life:rr(1.5,2.5),c:'#f4f0e4',s:rr(.35,.6)});
+  if(HUNT.wave){HUNT.wave.t+=dt;if(HUNT.wave.t>2.2)HUNT.wave=null}
+  if(typeof covered==='function'&&covered()&&pov!=='fp'&&rnd()<dt*3)parts.push({x:pl.x+rr(-.5,.5),y:pl.y-.3+rr(-.4,.2),vx:rr(-.2,.2),vy:-.4,life:1.2,c:'#9ac88a',s:.6});
   // the shot: sway and breath
   if(pov==='fp'&&fpKind==='aim'){
     const holding=!!(keys.ShiftLeft||keys.ShiftRight||HUNT.hold);
@@ -49,7 +51,7 @@ function huntDetect(a,d,det,dt){
   if(a.alert>=1){a.alert=.35;if(a.scent&&d<14&&!a.wound)toast(pick(['It winded you. Wind\'s at your back.','Nose up, then gone. It caught your scent.']));return true}
   return false}
 // head-up "!" over an animal that's getting suspicious
-function drawAlert(a,sx,sy){if(a.dead||!a.alert||a.alert<.25||a.flee>0)return;const k=Math.min(1,a.alert);bx=sx-3*p;by=sy-(a.k==='elk'?22:18)*p;fl=false;fw=6;
+function drawAlert(a,sx,sy){if(!a.dead&&a.lure&&!a.lure.arrived&&a.flee<=0){pc.fillStyle='#f3dc8f';pc.font=`bold ${Math.round(9*p)}px serif`;pc.textAlign='center';pc.fillText('?',sx,sy-(a.k==='elk'?20:16)*p);return}if(a.dead||!a.alert||a.alert<.25||a.flee>0)return;const k=Math.min(1,a.alert);bx=sx-3*p;by=sy-(a.k==='elk'?22:18)*p;fl=false;fw=6;
   RR(k>.7?'#e8402a':k>.45?'#e8a030':'#f3dc8f',2,0,2,4.5,.6,0);RR(k>.7?'#e8402a':k>.45?'#e8a030':'#f3dc8f',2,5.6,2,1.6,.6,0)}
 
 /* --- the shot --- */
@@ -116,7 +118,8 @@ function drawScopeHUD(vw,vh){
 // a little flag that points where the wind is going (relative to the view in the scope, north-up on foot)
 function drawWindGauge(x,y,ang,u){ctx.save();ctx.translate(x,y);ctx.fillStyle='rgba(26,15,6,.75)';ctx.beginPath();ctx.arc(0,0,18*u,0,6.283);ctx.fill();ctx.rotate(ang);ctx.fillStyle='#f3dc8f';ctx.beginPath();ctx.moveTo(0,-13*u);ctx.lineTo(6*u,4*u);ctx.lineTo(0,0);ctx.lineTo(-6*u,4*u);ctx.closePath();ctx.fill();ctx.restore();
   ctx.fillStyle='#f3dc8f';ctx.font=`${Math.round(10*u)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='center';ctx.fillText(`WIND ${HUNT.ws>.7?'strong':HUNT.ws>.4?'steady':'light'}`,x,y+30*u)}
-function drawWindHUD(vw,vh){if(!S||S.scene||pov==='fp'||mode!=='foot'||!toolIs('Rifle'))return;const R=Math.min(vw,vh)*.13,u=dpr;drawWindGauge(vw-R-12*u,R*2+(miniTop+10)*u+36*u,HUNT.wa+Math.PI/2,u)}
+function drawWindHUD(vw,vh){if(!S||S.scene||pov==='fp'||mode!=='foot'||!(toolIs('Rifle')||toolIs('Hunting Kit')))return;const R=Math.min(vw,vh)*.13,u=dpr,x=vw-R-12*u,y=R*2+(miniTop+10)*u+36*u;drawWindGauge(x,y,HUNT.wa+Math.PI/2,u);
+  const tags=[];if(typeof covered==='function'&&covered())tags.push(`Scent covered ${Math.max(1,Math.round(S.hunt.cover-S.day*1440-S.time))} min`);if(typeof inBlind==='function'&&inBlind())tags.push('In the blind');ctx.font=`${Math.round(11*u)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='center';tags.forEach((t,i)=>{const w=ctx.measureText(t).width+12*u,ty=y+46*u+i*17*u;ctx.fillStyle='rgba(26,15,6,.8)';ctx.fillRect(x-w/2,ty-11*u,w,15*u);ctx.fillStyle='#b8e0a8';ctx.fillText(t,x,ty)})}
 
 // touch button to hold your breath in the scope
 (function(){const b=document.createElement('button');b.id='breathBtn';b.className='sign';b.textContent='Hold breath';b.hidden=true;
