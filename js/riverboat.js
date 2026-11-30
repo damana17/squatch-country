@@ -1,19 +1,8 @@
-/* ---------- The Columbia Belle: a sternwheeler that works the river once a month ----------
-   Day 13 of every month she steams upriver from Portland and ties up at the Stevenson dock that evening.
-   She stays through day 16, then heads back downriver on the morning of day 17.
+/* ---------- The Columbia Belle: a sternwheeler tied up for good at the Stevenson dock ----------
    On board: blackjack, five-card draw with Gamblin' Gus, coffee and pie, and the view. */
-const BOAT={dock:[71.2,177.4],moor:78.5,y:179.6,arrive:13,leave:17};
-function boatPos(){
-  if(!S||act()===1||S.scene)return null;const d=dom(),t=S.time;
-  if(d>BOAT.arrive&&d<BOAT.leave)return{x:BOAT.moor,docked:true,dir:1,moving:false};
-  if(d===BOAT.arrive){const f=clamp((t-480)/600,0,1);if(f<=0)return null;return{x:-10+(BOAT.moor+10)*f,docked:f>=1,dir:1,moving:f<1}}
-  if(d===BOAT.leave){const f=clamp((t-480)/600,0,1);if(f>=1)return null;return{x:BOAT.moor-(BOAT.moor+12)*f,docked:f<=0,dir:-1,moving:f>0}}
-  return null}
-const boatDocked=()=>{const b=boatPos();return!!(b&&b.docked)};
-function boatNote(){const d=dom();return d<BOAT.arrive?` The Columbia Belle docks in Stevenson on day ${BOAT.arrive}.`:d<BOAT.leave?` The Columbia Belle is tied up at the Stevenson dock until day ${BOAT.leave}.`:' The Columbia Belle is back next month.'}
-function riverDay(){if(act()===1)return'';const d=dom();
-  if(d===BOAT.arrive)return`\nThe Columbia Belle is steamin' upriver. She ties up at the Stevenson dock this evenin', through day ${BOAT.leave-1}. Cards on board.`;
-  if(d===BOAT.leave)return'\nThe Columbia Belle pulls out of Stevenson this mornin\'. Back next month.';return''}
+const BOAT={dock:[71.2,177.4],moor:78.5,y:179.6};
+function boatPos(){if(!S||act()===1||S.scene)return null;return{x:BOAT.moor,docked:true,dir:1,moving:false}}
+const boatDocked=()=>!!boatPos();
 OBJ.push(
   {t:'riverboat',get x(){const b=boatPos();return b?b.x:-999},y:BOAT.y,draw:drawBoat},
   {t:'gangway',x:BOAT.dock[0],y:BOAT.dock[1],get lab(){return boatDocked()?'Board the Columbia Belle':null},fn:()=>boatMenu()});
