@@ -27,7 +27,7 @@ function render(){
     if(questsOn()){for(const n of npcs)if(n.x>x0-2&&n.x<x1+2&&n.y>y0-2&&n.y<y1+3)L.push({y:n.y,f:()=>drawNPC(n,n.x*ts+ox,n.y*ts+oy)});for(const m of qMarks)if(m.x>x0-2&&m.x<x1+2&&m.y>y0-2&&m.y<y1+3)L.push({y:m.y,f:()=>drawQMark(m,m.x*ts+ox,m.y*ts+oy)});for(const m of rqMarks)if(m.x>x0-2&&m.x<x1+2&&m.y>y0-2&&m.y<y1+3)L.push({y:m.y,f:()=>drawLost(m,m.x*ts+ox,m.y*ts+oy)});if(biscuit)L.push({y:biscuit.y,f:()=>drawBiscuit(biscuit.x*ts+ox,biscuit.y*ts+oy)})}
     for(const o of PROPS)if(o.x>x0-2&&o.x<x1+2&&o.y>y0-2&&o.y<y1+3)L.push({y:o.y,f:()=>drawProp(o,o.x*ts+ox,o.y*ts+oy)});
     for(const o of storyObjs())if(o.x>x0-3&&o.x<x1+3&&o.y>y0-3&&o.y<y1+4)L.push({y:o.y,f:()=>drawStoryObj(o,o.x*ts+ox,o.y*ts+oy)});
-    for(const a of animals)if(a.x>x0-2&&a.x<x1+2&&a.y>y0-2&&a.y<y1+3)L.push({y:a.y,f:()=>drawAnimal(a,a.x*ts+ox,a.y*ts+oy)});
+    for(const a of animals)if(a.x>x0-2&&a.x<x1+2&&a.y>y0-2&&a.y<y1+3)L.push({y:a.y,f:()=>{drawAnimal(a,a.x*ts+ox,a.y*ts+oy);drawAlert(a,a.x*ts+ox,a.y*ts+oy)}});
     if(dogActive())L.push({y:dogP.y,f:()=>drawDog(dogP.x*ts+ox,dogP.y*ts+oy)});
     if(rivalOn()&&S.rival&&S.rival.away<=0){const R_=S.rival;L.push({y:R_.y,f:()=>{drawRival(R_.x*ts+ox,R_.y*ts+oy);if(R_.down<=0)drawDrone(R_.x*ts+ox,R_.y*ts+oy)}})}
     if(FL&&FL.stage==='warn')for(const[fx,fy,sc]of[[24,19,1],[25.6,19.6,.6],[22.6,20,.55]])L.push({y:fy,f:()=>{const op=p;p=op*sc;drawSquatch({fx:1,sp:0,anim:0},fx*ts+ox,fy*ts+oy);p=op}});
@@ -68,10 +68,10 @@ function frame(){
   if(act()===1&&!(S&&S.scene)){if(pov==='fp'){updCam();renderFP();ctx.imageSmoothingEnabled=true;ctx.drawImage(fp,0,0,vw,vh);paperOverlay(vw,vh);if(fpKind==='aim')drawScope(vw,vh);else if(fpKind==='cam')drawViewfinder(vw,vh)}else render();sepia(vw,vh);drawMini(vw,vh);return}
   if(S&&S.scene){renderScene();return}
   if(pov==='fp'&&S){updCam();renderFP();ctx.imageSmoothingEnabled=true;ctx.drawImage(fp,0,0,vw,vh);paperOverlay(vw,vh);
-    if(fpKind==='aim')drawScope(vw,vh);else if(fpKind==='cam')drawViewfinder(vw,vh);else drawCab(vw,vh);
+    if(fpKind==='aim'){drawScope(vw,vh);drawScopeHUD(vw,vh)}else if(fpKind==='cam')drawViewfinder(vw,vh);else drawCab(vw,vh);
     if(flash>0){ctx.fillStyle=`rgba(255,255,240,${Math.min(.85,flash*2.4)})`;ctx.fillRect(0,0,vw,vh)}}
   else render();
   if(S)seasonFX(vw,vh);
-  if(S&&started&&!(fpKind==='drive'))drawMini(vw,vh);
+  if(S&&started&&!(fpKind==='drive')){drawMini(vw,vh);drawWindHUD(vw,vh)}
 }
 

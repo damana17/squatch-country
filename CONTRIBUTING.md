@@ -108,6 +108,7 @@ Keep the right version (or combine both), delete the marker lines, then `git add
 | `js/saga.js` | The long story: act 2 clue favors, acts 3-6 as step lists (the 1980 trail, the threat, the home, fire season), endings, world markers |
 | `js/riverboat.js` | The Columbia Belle sternwheeler (docked in Stevenson), blackjack and five-card draw, map marks, Cletus's contact |
 | `js/garden-tend.js` | Hands-on garden tending minigame: watering, weeds and slugs, graded per bed |
+| `js/hunt.js` | Skillful hunting: wind and scent, alert meters, snapping sticks, scope sway and breath, bullet drop and drift, lead, shot angles, blood reading, pushing, kill grades |
 | `js/shady.js` | Shady score (drugs, Rusty's lab, poaching, foraging) |
 | `js/photography.js` | Photography skill, painted landmark photos, Pioneer photo assignments, album |
 | `js/photo-spots.js` | More photo spots (Columbia Gorge, Beaver, Wind Mountain, Drano Lake, Mt. Hood from Underwood, Ape Cave, Panther Creek Falls, Falls Creek Falls): their viewpoints, paintings and photo jobs. Add new spots here |
