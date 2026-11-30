@@ -135,18 +135,18 @@ const TOWN_MAPS=[
       'TTTTTTTTT.TTTTTTTTTT==TTT.TTTTTTTTTTTT~~~.TTTTTT'
     ],
     buildings:[
-      {x:12,y:16,w:5,h:3,name:'WIND RIVER SALOON',kind:'bar',scene:'bar_carson',wall:'#7a5a3a',roof:'#3a2a1e',sign:'#3a2a1a'},
-      {x:41,y:3,w:6,h:4,name:'HOT SPRINGS RESORT',kind:'lodge',price:45,wall:'#c8b898',roof:'#6a3a2a',sign:'#5a2a1a'},
-      {x:24,y:16,w:6,h:4,name:'CARSON STORE',scene:'carson_store',kind:'shop',wall:'#a8753f',roof:'#6a2e22',sign:'#3a2a1a'},
-      {x:31,y:16,w:4,h:3,name:'GAS',kind:'gas',wall:'#e0e0e0',scene:'gas_carson',roof:'#c0392b',sign:'#b8322a'},
-      {x:12,y:8,w:6,h:4,name:'FOREST SERVICE',scene:'forest_service',kind:'ranger',wall:'#8a7a5a',roof:'#2f4a35',sign:'#2f4a35'},
-      {x:24,y:8,w:6,h:4,name:'POST OFFICE',scene:'post_office',kind:'shop',wall:'#c8c0a8',roof:'#3a4a5a',sign:'#2a3a5a'},
-      {x:3,y:3,w:4,h:3,kind:'house'},
-      {x:7,y:2,w:4,h:3,kind:'house'},
-      {x:3,y:20,w:4,h:3,kind:'house'},
-      {x:3,y:26,w:4,h:3,kind:'house'},
-      {x:9,y:26,w:4,h:3,kind:'house'},
-      {x:14,y:26,w:4,h:3,kind:'house'}
+      {x:12,y:16,w:5,h:3,name:'WIND RIVER SALOON',art:'crs_saloon',kind:'bar',scene:'bar_carson',wall:'#7a5a3a',roof:'#3a2a1e',sign:'#3a2a1a'},
+      {x:41,y:3,w:6,h:4,name:'HOT SPRINGS RESORT',art:'crs_springs',kind:'lodge',price:45,wall:'#c8b898',roof:'#6a3a2a',sign:'#5a2a1a'},
+      {x:24,y:16,w:6,h:4,name:'CARSON STORE',art:'crs_store',scene:'carson_store',kind:'shop',wall:'#a8753f',roof:'#6a2e22',sign:'#3a2a1a'},
+      {x:31,y:16,w:4,h:3,name:'GAS',art:'crs_gas',kind:'gas',wall:'#e0e0e0',scene:'gas_carson',roof:'#c0392b',sign:'#b8322a'},
+      {x:12,y:8,w:6,h:4,name:'FOREST SERVICE',art:'crs_fs',scene:'forest_service',kind:'ranger',wall:'#8a7a5a',roof:'#2f4a35',sign:'#2f4a35'},
+      {x:24,y:8,w:6,h:4,name:'POST OFFICE',art:'crs_po',scene:'post_office',kind:'shop',wall:'#c8c0a8',roof:'#3a4a5a',sign:'#2a3a5a'},
+      {x:3,y:3,w:4,h:3,kind:'house',art:'crs_farm'},
+      {x:7,y:2,w:4,h:3,kind:'house',art:'crs_aframe'},
+      {x:3,y:20,w:4,h:3,kind:'house',art:'crs_wood'},
+      {x:3,y:26,w:4,h:3,kind:'house',art:'crs_trailer'},
+      {x:9,y:26,w:4,h:3,kind:'house',art:'crs_logger'},
+      {x:14,y:26,w:4,h:3,kind:'house',art:'crs_moss'}
     ]
   },
   {
@@ -279,10 +279,10 @@ const TOWN_MAPS=[
       'TT...TT....T.TTT'
     ],
     buildings:[
-      {x:2,y:2,w:4,h:3,name:'STABLER STORE',kind:'shop',scene:'stabler_store',wall:'#8a6a4a',roof:'#3e5a40',sign:'#3a2a1a'},
-      {x:8,y:2,w:5,h:3,name:'CANOPY CRANE',kind:'research',blurb:'Field station for the Wind River Canopy Crane, a 250-foot construction crane parked in the old growth so scientists can ride a gondola up into the treetops. Charts of lichens and owls cover the walls.',wall:'#c8c0a8',roof:'#2f4a35',sign:'#2f4a35'},
-      {x:1,y:7,w:4,h:3,kind:'house'},
-      {x:7,y:7,w:4,h:3,kind:'house'}
+      {x:2,y:2,w:4,h:3,name:'STABLER STORE',art:'stb_store',kind:'shop',scene:'stabler_store',wall:'#8a6a4a',roof:'#3e5a40',sign:'#3a2a1a'},
+      {x:8,y:2,w:5,h:3,name:'CANOPY CRANE',art:'stb_crane',kind:'research',blurb:'Field station for the Wind River Canopy Crane, a 250-foot construction crane parked in the old growth so scientists can ride a gondola up into the treetops. Charts of lichens and owls cover the walls.',wall:'#c8c0a8',roof:'#2f4a35',sign:'#2f4a35'},
+      {x:1,y:7,w:4,h:3,kind:'house',art:'stb_lookout'},
+      {x:7,y:7,w:4,h:3,kind:'house',art:'stb_canoe'}
     ]
   }
 ];

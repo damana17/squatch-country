@@ -115,6 +115,7 @@ Keep the right version (or combine both), delete the marker lines, then `git add
 | `js/lodges.js` | Insides of the lodges and motels, camp host cabins, the Canopy Crane station and the Cougar Store: rooms, people and what you can do in each |
 | `js/bldg-art.js` | Toolkit for one-of-a-kind buildings: outside painters, room floors, walls and decor. Read the top of the file before adding a building |
 | `js/stevenson.js` | Stevenson's look: every building's outside, and its rooms |
+| `js/carson.js` | Carson and Stabler's look, the Carson hatchery and the Wind River camp hosts: outsides and rooms |
 | `js/main.js` | Game loop and startup |
 
 ### Rules for the script files
