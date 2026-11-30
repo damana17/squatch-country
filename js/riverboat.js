@@ -38,38 +38,15 @@ const BOAT_NAME='COLUMBIA BELLE';
 function boatMenu(){
   if(!boatDocked())return toast('She\'s not tied up right now.');
   say('The Columbia Belle','Brass rails, red velvet, and the river slidin\' by under the windows. A piano somewhere. Cards in the main salon, pie in the galley.',
-    [['Blackjack','bj'],['Five-card draw with Gus','pk'],['Coffee and pie ($6)','pie'],['Watch the river','view'],['Go ashore','close']],
-    {bj:()=>bjTable(),pk:()=>pokerTable(),pie:()=>{if(S.money<6)return toast('Six bucks for pie. You don\'t have it.');S.money-=6;S.energy=Math.min(100,S.energy+25);S.time+=20;closeModal();toast('Marionberry pie and coffee strong enough to float a horseshoe. +25 energy.')},
+    [['Blackjack table','bj'],['Texas Hold\'em (4 players)','pk'],['Coffee and pie ($6)','pie'],['Watch the river','view'],['Go ashore','close']],
+    {bj:()=>blackjackTable(),pk:()=>holdemLobby(),pie:()=>{if(S.money<6)return toast('Six bucks for pie. You don\'t have it.');S.money-=6;S.energy=Math.min(100,S.energy+25);S.time+=20;closeModal();toast('Marionberry pie and coffee strong enough to float a horseshoe. +25 energy.')},
      view:()=>{S.time+=60;xp('Outdoors',8);closeModal();toast(pick(['Barges, a tug, and a sturgeon that rolls like a log. You watch for an hour.','The Bridge of the Gods slides past. Wind surfers out by Hood River.','An osprey takes a fish right off the bow.']))}})}
 
 /* --- cards --- */
 const SUITS=['♠','♥','♦','♣'],RANKS=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 function newDeck(){const d=[];for(let s=0;s<4;s++)for(let r=0;r<13;r++)d.push({r,s});for(let i=d.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
 const cardHTML=(c,o={})=>c&&!o.back?`<span class="card${c.s===1||c.s===2?' r':''}${o.sel?' sel':''}"${o.i!==undefined?` data-a=tog data-v=${o.i}`:''}>${RANKS[c.r]}<i>${SUITS[c.s]}</i></span>`:'<span class="card back"></span>';
-const STAKES=[10,25,100];
-function stakeRow(cur,act_){return`<div class=btns>${STAKES.map(s=>`<button class="btn${s===cur?' hot':''}" data-a=${act_} data-v=${s} ${S.money>=s?'':'disabled'}>$${s}</button>`).join('')}</div>`}
-
-/* Blackjack: dealer stands on 17, blackjack pays 3 to 2, double down on your first two cards */
-let BJ=null;
-const bjVal=h=>{let v=0,a=0;for(const c of h){const r=c.r;v+=r===12?11:r>=8?10:r+2;if(r===12)a++}while(v>21&&a){v-=10;a--}return v};
-function bjTable(msg){
-  const b=BJ,bet=(b&&b.bet)||10;
-  let h=`<h2>Blackjack</h2><p class=sub>The dealer\'s got a gold tooth and a fresh deck. $${S.money.toLocaleString()} on you.</p>`;
-  if(b&&b.p.length){const hide=!b.done;h+=`<p class=sub>Dealer${hide?'':` (${bjVal(b.d)})`}</p><div class=cards>${b.d.map((c,i)=>cardHTML(c,{back:hide&&i===1})).join('')}</div><p class=sub>You (${bjVal(b.p)}) · bet $${b.bet}</p><div class=cards>${b.p.map(c=>cardHTML(c)).join('')}</div>`}
-  h+=`<p class=quote>${esc(msg||'Place your bet.')}</p>`;
-  if(b&&b.p.length&&!b.done)h+=`<div class=btns><button class="btn hot" data-a=hit>Hit</button><button class=btn data-a=stand>Stand</button>${b.p.length===2&&S.money>=b.bet?'<button class=btn data-a=dbl>Double</button>':''}</div>`;
-  else h+='<p class=sub>Bet:</p>'+stakeRow(bet,'deal');
-  h+='<div class=btns><button class=btn data-a=back>Leave the table</button></div>';
-  openModal(h,{deal:v=>bjDeal(+v),hit:()=>{b.p.push(b.deck.pop());if(bjVal(b.p)>21)bjEnd('Bust.');else bjTable('Hit or stand?')},stand:()=>bjDealer(),dbl:()=>{S.money-=b.bet;b.bet*=2;b.p.push(b.deck.pop());if(bjVal(b.p)>21)bjEnd('Doubled and bust. Ouch.');else bjDealer()},back:()=>{BJ=null;boatMenu()}})}
-function bjDeal(bet){if(S.money<bet)return toast('Not enough cash for that bet.');S.money-=bet;const deck=newDeck();BJ={bet,deck,p:[deck.pop(),deck.pop()],d:[deck.pop(),deck.pop()],done:false};S.time+=5;
-  const pb=bjVal(BJ.p)===21,db=bjVal(BJ.d)===21;if(pb||db){BJ.done=true;if(pb&&db){S.money+=bet;return bjTable('Both blackjack. Push.')}if(pb){S.money+=Math.round(bet*2.5);xp('Charm',4);sfx.goal();return bjTable(`Blackjack! +$${Math.round(bet*1.5)}.`)}return bjTable('Dealer\'s got blackjack.')}
-  bjTable('Hit or stand?')}
-function bjDealer(){const b=BJ;while(bjVal(b.d)<17)b.d.push(b.deck.pop());const p=bjVal(b.p),d=bjVal(b.d);
-  if(d>21||p>d){S.money+=b.bet*2;xp('Charm',3);sfx.pick();bjEnd(d>21?`Dealer busts. +$${b.bet}.`:`You win. +$${b.bet}.`,1)}else if(p===d){S.money+=b.bet;bjEnd('Push. Your money back.',1)}else bjEnd(`Dealer\'s ${d} beats your ${p}.`,1)}
-function bjEnd(m){BJ.done=true;bjTable(m)}
-
-/* Five-card draw against Gamblin' Gus: ante, draw up to 3, then check or raise. Gus may fold to a raise. */
-let PK=null;
+/* --- poker hand ranking, shared with the hold'em table --- */
 const HANDS=['High card','a pair','two pair','three of a kind','a straight','a flush','a full house','four of a kind','a straight flush'];
 function pkEval(h){const rs=h.map(c=>c.r).sort((a,b)=>b-a),cnt={};for(const r of rs)cnt[r]=(cnt[r]||0)+1;
   const groups=Object.entries(cnt).map(([r,n])=>[n,+r]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]),fl_=h.every(c=>c.s===h[0].s);
@@ -77,37 +54,6 @@ function pkEval(h){const rs=h.map(c=>c.r).sort((a,b)=>b-a),cnt={};for(const r of
   let cat=st&&fl_?8:groups[0][0]===4?7:groups[0][0]===3&&groups[1][0]===2?6:fl_?5:st?4:groups[0][0]===3?3:groups[0][0]===2&&groups[1][0]===2?2:groups[0][0]===2?1:0;
   return[cat,...(st?[top]:groups.map(g=>g[1]))]}
 const pkCmp=(a,b)=>{for(let i=0;i<Math.max(a.length,b.length);i++){const d=(a[i]||0)-(b[i]||0);if(d)return d}return 0};
-// which cards Gus throws back
-function gusDiscard(h){const e=pkEval(h);if(e[0]>=4)return[];const cnt={};for(const c of h)cnt[c.r]=(cnt[c.r]||0)+1;
-  if(e[0]>=1)return h.map((c,i)=>cnt[c.r]>1?-1:i).filter(i=>i>=0).slice(0,3);
-  const bs={};for(const c of h)bs[c.s]=(bs[c.s]||0)+1;const fs=Object.keys(bs).find(s=>bs[s]===4);if(fs!==undefined)return h.map((c,i)=>c.s!=+fs?i:-1).filter(i=>i>=0);
-  return h.map((c,i)=>[c.r,i]).sort((a,b)=>a[0]-b[0]).slice(0,3).map(x=>x[1])}
-function pokerTable(msg){
-  const k=PK;let h=`<h2>Five-card draw</h2><p class=sub>Gamblin\' Gus: waxed mustache, pinky ring, smells like cigars and cologne. $${S.money.toLocaleString()} on you.</p>`;
-  if(k){const show=k.phase==='done';h+=`<p class=sub>Gus${show?` (${HANDS[pkEval(k.gus)[0]]})`:''} · pot $${k.pot}</p><div class=cards>${k.gus.map(c=>cardHTML(c,{back:!show})).join('')}</div>
-    <p class=sub>You (${HANDS[pkEval(k.me)[0]]})${k.phase==='draw'?' · tap up to 3 cards to throw back':''}</p><div class=cards>${k.me.map((c,i)=>cardHTML(c,{sel:k.toss.has(i),i:k.phase==='draw'?i:undefined})).join('')}</div>`}
-  h+=`<p class=quote>${esc(msg||'Ante up.')}</p>`;
-  if(k&&k.phase==='draw')h+=`<div class=btns><button class="btn hot" data-a=draw>${k.toss.size?`Draw ${k.toss.size}`:'Stand pat'}</button></div>`;
-  else if(k&&k.phase==='bet')h+=`<div class=btns><button class="btn hot" data-a=raise ${S.money>=k.stake?'':'disabled'}>Raise $${k.stake}</button><button class=btn data-a=check>Check</button></div>`;
-  else h+='<p class=sub>Ante:</p>'+stakeRow((k&&k.stake)||10,'ante');
-  h+='<div class=btns><button class=btn data-a=back>Leave the table</button></div>';
-  openModal(h,{ante:v=>pkDeal(+v),tog:i=>{i=+i;if(k.toss.has(i))k.toss.delete(i);else if(k.toss.size<3)k.toss.add(i);pokerTable(msg)},draw:()=>pkDraw(),raise:()=>pkRaise(),check:()=>pkShow(false),back:()=>{PK=null;boatMenu()}})}
-function pkDeal(stake){if(S.money<stake)return toast('Not enough cash for that ante.');S.money-=stake;const deck=newDeck();
-  PK={stake,deck,me:[...Array(5)].map(()=>deck.pop()),gus:[...Array(5)].map(()=>deck.pop()),toss:new Set(),phase:'draw',pot:stake*2};S.time+=5;
-  pokerTable('Gus shuffles like a magician. "Your draw, friend."')}
-function pkDraw(){const k=PK;for(const i of k.toss)k.me[i]=k.deck.pop();const gd=gusDiscard(k.gus);for(const i of gd)k.gus[i]=k.deck.pop();k.toss=new Set();k.phase='bet';
-  let tell=`Gus draws ${gd.length||'none'}.`;
-  if(lv('Charm')>=4){const strong=pkEval(k.gus)[0]>=2,right=rnd()<.8;tell+=' '+((strong===right)?'He\'s tappin\' his chips and tryin\' not to smile.':'He keeps glancin\' at the door.')+' (Charm)'}
-  pokerTable(tell+' Check, or raise?')}
-function pkRaise(){const k=PK;S.money-=k.stake;k.pot+=k.stake;const g=pkEval(k.gus)[0];
-  const call=g>=2||(g===1&&rnd()<.75)||(g===0&&rnd()<.25);
-  if(!call){S.money+=k.pot;xp('Charm',4);sfx.pick();k.phase='done';k.gusFold=true;return pokerTable(`Gus folds. "Too rich for me." You take $${k.pot}.`)}
-  k.pot+=k.stake;pkShow(true)}
-function pkShow(){const k=PK;k.phase='done';const a=pkEval(k.me),b=pkEval(k.gus),c=pkCmp(a,b);
-  if(c>0){S.money+=k.pot;xp('Charm',5);sfx.goal();S.cardsWon=(S.cardsWon||0)+1;pokerTable(`Your ${HANDS[a[0]]} beats his ${HANDS[b[0]]}. You rake in $${k.pot}.`)}
-  else if(c===0){S.money+=Math.round(k.pot/2);pokerTable('Dead even. Split the pot.')}
-  else pokerTable(`Gus lays down ${HANDS[b[0]]}. "Better luck next time, friend."`)}
-
 /* --- map marks: things worth a dot on the map and minimap --- */
 function mapMarks(){const m=[];if(!S||act()===1)return m;
   if(S.cl&&S.cl.pkg)m.push([195.4,101.6,'#e0402a']);
