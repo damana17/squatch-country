@@ -112,6 +112,7 @@ Keep the right version (or combine both), delete the marker lines, then `git add
 | `js/dev.js` | Developer mode (jump to any act, set money, skills, season) |
 | `js/render.js` | Main render |
 | `js/interiors.js` | Insides of the town storefronts (hardware, gas stations, Carson Store, Home Valley Store, museum, church, Forest Service, post office, hatcheries): room layouts, what you can do in each, and their shop stock |
+| `js/lodges.js` | Insides of the lodges and motels, camp host cabins, the Canopy Crane station and the Cougar Store: rooms, people and what you can do in each |
 | `js/main.js` | Game loop and startup |
 
 ### Rules for the script files

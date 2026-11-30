@@ -15,7 +15,7 @@ const GROC={F:['Cold Drinks',[['Beer',8,6],['Soda',2,1],['Energy Drink',4,1],['C
 const SHELFCOL={F:['#d8402a','#2a6ad8','#e8c030','#f0f0f0'],P:['#c8302a','#e8c030','#5a9a3a','#5b4a9c'],C:['#c8402a','#e8802a','#d8c8a0'],S:['#e8c030','#2a6ad8','#d8402a'],M:['#d86a6a','#b83a3a','#e8b0a0'],D:['#f4f0e4','#e8d070','#f8f8f8'],B:['#c8904a','#a8703a','#5b4a9c']};
 const sc_=()=>SCN[S.scene];
 const sct=(x,y)=>{const r=sc_().rows[Math.floor(y)];return r?(r[Math.floor(x)]||'#'):'#'};
-const sWalk=c=>c==='.'||c==='s'||c==='E'||(typeof caveWalk==='function'&&caveWalk(c));
+const sWalk=c=>c==='.'||c==='s'||c==='E'||(typeof caveWalk==='function'&&!!S.scene&&sc_().kind==='cave'&&caveWalk(c));
 function sceneFree(x,y){const r=.28;return sWalk(sct(x-r,y-r*.5))&&sWalk(sct(x+r,y-r*.5))&&sWalk(sct(x-r,y+r*.5))&&sWalk(sct(x+r,y+r*.5))}
 function enterScene(id){exitFP();fishing=null;S.sceneRet={x:pl.x,y:pl.y};S.scene=id;const rows=SCN[id].rows,ex=rows[rows.length-1].indexOf('E');pl.x=ex+1;pl.y=rows.length-1.5;pl.dx=0;pl.dy=-1;hudCache='';lastZone=SCN[id].name;sfx.click();toast(`Welcome to ${SCN[id].name}.`)}
 function exitScene(){const r=S.sceneRet||{x:66,y:102};S.scene=null;pl.x=r.x;pl.y=r.y+.4;pl.dx=0;pl.dy=1;hudCache='';lastZone='';updZone()}
@@ -42,7 +42,7 @@ function sceneAction(){
     else if(c==='T'&&sc.kind==='diner')cand(d+.3,'Grab a table and order',()=>dinerMenu());
     else interiorCands(sc,c,d,cand);
   }
-  for(const n of sc.npc||[])if(n.act)cand(dist(pl.x,pl.y,n.x,n.y),n.cat?'Pet the cat':`Talk to ${n.name}`,()=>INTERIOR_ACTS[n.act]());else if(n.marla)cand(dist(pl.x,pl.y,n.x,n.y),'Talk to Doc Marla',marlaMenu);else if(n.quiet){if(!n.cell)cand(dist(pl.x,pl.y,n.x,n.y)+.2,'Talk to Sheriff Pruitt',sheriffTalk)}else if(!n.bartender){const d=dist(pl.x,pl.y,n.x,n.y);if(sc.kind==='diner')cand(d,`Order from ${n.name}`,()=>dinerMenu());else if(n.lines)cand(d,`Talk to ${n.name}`,()=>chatNPC(n));else cand(d,`Talk to ${n.name}`,()=>say(n.name,pick(LORE)))}
+  for(const n of sc.npc||[])if(n.act)cand(dist(pl.x,pl.y,n.x,n.y)+.25,n.cat?'Pet the cat':`Talk to ${n.name}`,()=>INTERIOR_ACTS[n.act]());else if(n.marla)cand(dist(pl.x,pl.y,n.x,n.y),'Talk to Doc Marla',marlaMenu);else if(n.quiet){if(!n.cell)cand(dist(pl.x,pl.y,n.x,n.y)+.2,'Talk to Sheriff Pruitt',sheriffTalk)}else if(!n.bartender){const d=dist(pl.x,pl.y,n.x,n.y);if(sc.kind==='diner')cand(d,`Order from ${n.name}`,()=>dinerMenu());else if(n.lines)cand(d,`Talk to ${n.name}`,()=>chatNPC(n));else cand(d,`Talk to ${n.name}`,()=>say(n.name,pick(LORE)))}
   return best;
 }
 const LORE=["Back in 1924, miners up Ape Canyon swore a bunch of hairy apes chucked rocks at their cabin all night. Been called Ape Canyon ever since.","Skamania County passed a law in 1969 makin' it illegal to kill a Sasquatch. Law's still on the books, more or less.","I heard 'em knockin' on trees up the Wind River one night. Wood knocks. Ain't no woodpecker does that at midnight.","Fella found a footprint by Ape Cave, seventeen inches. Plaster cast's in somebody's garage.","You want to see him, you gotta sit still. Real still. And bring food. He likes sweets."];
