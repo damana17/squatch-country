@@ -55,24 +55,48 @@ function armGame(){
 }
 
 const DARTN=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+// Darts: flick to throw. Swipe up from the bottom of the board area (finger or mouse).
+//  Which way you swipe steers left and right. How hard you swipe sets the height: soft throws drop low, hard ones fly high.
+//  A wobbly swipe sprays the dart. Steadier hands (Hunting) tighten the spread, and from Hunting 4 you see where it's headed.
 function dartsGame(){
   if(S.money<3)return toast('Three bucks for darts.');S.money-=3;S.time+=15;
   const opp=pick(['Hank','Old Earl','Lou','a trucker named Gus']),target=Math.round(rr(110,190));
-  openModal(`<h2>Darts</h2><p class=sub>Nine darts. Beat ${esc(opp)}'s ${target}. Touch and drag anywhere on the board to steer the sight and fight the drift. Let go to throw.${buzz>=2?' You\'ve had a few. It drifts more.':''}</p><canvas id=dart width=300 height=300 style="width:100%;max-width:320px;display:block;margin:0 auto;touch-action:none;border-radius:6px"></canvas><p id=dinfo class=sub></p>`,{_lock:1});
-  const c=$('#dart'),g=c.getContext('2d'),C=150,Rb=120;let darts=[],t=0,run=true,last=performance.now(),total=0,lastMsg='',cool=0;
-  const wob=1+(buzz>=2?buzz*.35:0)-Math.min(.35,(lv('Hunting')-1)*.04);
-  const info=()=>{$('#dinfo').textContent=`Darts left: ${9-darts.length} · Score: ${total}${lastMsg?' · '+lastMsg:''}`};info();
-  const scoreAt=(x,y)=>{const dx=x-C,dy=y-C,r=Math.hypot(dx,dy)/Rb;if(r<.05)return[50,'Bullseye!'];if(r<.12)return[25,'Outer bull'];if(r>1)return[0,'Missed the board'];let a=Math.atan2(dx,-dy)*180/Math.PI;a=(a+360+9)%360;const n=DARTN[Math.floor(a/18)];if(r>.58&&r<.65)return[n*3,'Triple '+n];if(r>.93)return[n*2,'Double '+n];return[n,''+n]};
-  let ax=C,ay=C+60,hold=false,tgt=null;const aim=()=>({x:ax+(Math.sin(t*1.7)*16+Math.sin(t*4.3)*6)*wob,y:ay+(Math.cos(t*1.3)*14+Math.sin(t*3.1)*5)*wob});const bpos=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*300/r.width,y:(e.clientY-r.top)*300/r.height}};
-  const throwD=()=>{if(!run||cool>0||darts.length>=9)return;const p_=aim(),x=p_.x+rr(-4,4),y=p_.y+rr(-4,4),[sc,m]=scoreAt(x,y);darts.push({x,y});total+=sc;lastMsg=m;cool=.35;tone(sc?600:200,.05,'triangle',.05);info();if(darts.length>=9)setTimeout(()=>{run=false;const win=total>target;if(win){S.money+=8;addRep(TOWN_OF[S.scene],3);xp('Charm',5)}closeModal();say('Darts',`You scored ${total}. ${opp} had ${target}. ${win?'You win $8!':'Pay up. You\'re out three bucks.'}`)},700)};
-  let f0=null,a0=null;c.addEventListener('pointerdown',e=>{e.preventDefault();c.setPointerCapture(e.pointerId);hold=true;f0=bpos(e);a0={x:ax,y:ay};tgt={x:ax,y:ay}});c.addEventListener('pointermove',e=>{if(hold){const q=bpos(e);tgt={x:a0.x+(q.x-f0.x)*1.2,y:a0.y+(q.y-f0.y)*1.2}}});c.addEventListener('pointerup',()=>{if(hold){hold=false;tgt=null;throwD()}});
-  const ks={};const kd=e=>{ks[e.code]=e.type==='keydown';if(e.type==='keydown'&&(e.code==='Space'||e.code==='Enter')&&!e.repeat){e.preventDefault();throwD()}};addEventListener('keyup',kd);addEventListener('keydown',kd);
-  const draw=()=>{g.fillStyle='#3a2a1c';g.fillRect(0,0,300,300);g.fillStyle='#111';g.beginPath();g.arc(C,C,Rb+18,0,6.3);g.fill();
-    for(let i=0;i<20;i++){const a0=(i*18-9-90)*Math.PI/180,a1=a0+Math.PI/10;const ring=(r0,r1,col)=>{g.fillStyle=col;g.beginPath();g.arc(C,C,r1,a0,a1);g.arc(C,C,r0,a1,a0,true);g.closePath();g.fill()};const dk=i%2===0;ring(0,Rb,dk?'#1a1a1a':'#efe6c8');ring(Rb*.58,Rb*.65,dk?'#c8302a':'#2a8a4a');ring(Rb*.93,Rb,dk?'#c8302a':'#2a8a4a');g.fillStyle='#f3dc8f';g.font='bold 12px sans-serif';g.textAlign='center';g.textBaseline='middle';const am=a0+Math.PI/20;g.fillText(DARTN[i],C+Math.cos(am)*(Rb+10),C+Math.sin(am)*(Rb+10))}
-    g.fillStyle='#2a8a4a';g.beginPath();g.arc(C,C,Rb*.12,0,6.3);g.fill();g.fillStyle='#c8302a';g.beginPath();g.arc(C,C,Rb*.05,0,6.3);g.fill();
-    for(const d of darts){g.strokeStyle='#e8e8e8';g.lineWidth=2;g.beginPath();g.moveTo(d.x,d.y);g.lineTo(d.x+7,d.y+10);g.stroke();g.fillStyle='#e05030';g.beginPath();g.moveTo(d.x+7,d.y+10);g.lineTo(d.x+12,d.y+11);g.lineTo(d.x+8,d.y+15);g.fill();g.fillStyle='#222';g.beginPath();g.arc(d.x,d.y,1.6,0,6.3);g.fill()}
-    if(run&&darts.length<9){const p_=aim();g.strokeStyle='rgba(255,240,180,.9)';g.lineWidth=2;g.beginPath();g.arc(p_.x,p_.y,9,0,6.3);g.moveTo(p_.x-14,p_.y);g.lineTo(p_.x+14,p_.y);g.moveTo(p_.x,p_.y-14);g.lineTo(p_.x,p_.y+14);g.stroke()}};
-  const tick=now=>{if(!run){removeEventListener('keydown',kd);removeEventListener('keyup',kd);return}const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;cool-=dt;if(tgt){ax+=(tgt.x-ax)*Math.min(1,dt*5);ay+=(tgt.y-ay)*Math.min(1,dt*5)}const kv=140*dt;if(ks.ArrowLeft||ks.KeyA)ax-=kv;if(ks.ArrowRight||ks.KeyD)ax+=kv;if(ks.ArrowUp||ks.KeyW)ay-=kv;if(ks.ArrowDown||ks.KeyS)ay+=kv;ax=clamp(ax,10,290);ay=clamp(ay,10,290);draw();requestAnimationFrame(tick)};requestAnimationFrame(tick);
+  const W_=300,H_=430,C=150,CY=135,Rb=110,S0=1300,lvH=lv('Hunting');
+  openModal(`<h2>Darts</h2><p class=sub>Nine darts. Beat ${esc(opp)}'s ${target}. Flick up from the bottom to throw: the direction aims, the speed sets the height (harder flies higher).${buzz>=2?' You\'ve had a few. Your hand\'s shaky.':''}</p><canvas id=dart width=${W_} height=${H_} style="width:100%;max-width:330px;display:block;margin:0 auto;touch-action:none;border-radius:6px;cursor:grab"></canvas><p id=dinfo class=sub></p>`,{_lock:1});
+  const c=$('#dart'),g=c.getContext('2d');let darts=[],fly=null,run=true,last=performance.now(),total=0,lastMsg='',t=0;
+  const spread=(6+(buzz>=2?buzz*4:0))*Math.max(.35,1-.07*(lvH-1));
+  const info=()=>{$('#dinfo').textContent=`Darts left: ${9-darts.length-(fly?1:0)} · Score: ${total}${lastMsg?' · '+lastMsg:''}`};info();
+  const scoreAt=(x,y)=>{const dx=x-C,dy=y-CY,r=Math.hypot(dx,dy)/Rb;if(r<.05)return[50,'Bullseye!'];if(r<.12)return[25,'Outer bull'];if(r>1)return[0,'Missed the board'];let a=Math.atan2(dx,-dy)*180/Math.PI;a=(a+360+9)%360;const n=DARTN[Math.floor(a/18)];if(r>.58&&r<.65)return[n*3,'Triple '+n];if(r>.93)return[n*2,'Double '+n];return[n,''+n]};
+  const pos=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*W_/r.width,y:(e.clientY-r.top)*H_/r.height,t:performance.now()/1000}};
+  // where a flick lands: direction steers x, upward speed sets y
+  const landing=(pts)=>{if(pts.length<2)return null;const e=pts[pts.length-1];let k=pts.length-1;while(k>0&&e.t-pts[k-1].t<.12)k--;const s=pts[Math.max(0,k-1)],dt=Math.max(.016,e.t-s.t),vx=(e.x-s.x)/dt,vy=(e.y-s.y)/dt;
+    if(vy>-250)return{soft:true};const up=-vy,x=C+(vx/up)*230+(pts[0].x-C)*.25,y=CY+clamp((S0-up)/S0,-1,1.2)*170;
+    // wobble: how far the swipe strays from a straight line
+    const a=pts[0],L=Math.hypot(e.x-a.x,e.y-a.y)||1;let dev=0;for(const q of pts)dev=Math.max(dev,Math.abs((q.x-a.x)*(e.y-a.y)-(q.y-a.y)*(e.x-a.x))/L);
+    return{x,y,up,dev}};
+  let pts=null;
+  c.addEventListener('pointerdown',e=>{if(!run||fly||darts.length>=9)return;const q=pos(e);if(q.y<H_*.62)return;e.preventDefault();c.setPointerCapture(e.pointerId);pts=[q]});
+  c.addEventListener('pointermove',e=>{if(pts){pts.push(pos(e));if(pts.length>40)pts.shift()}});
+  const release=()=>{if(!pts)return;const L_=landing(pts),from=pts[pts.length-1];pts=null;if(!L_)return;
+    if(L_.soft){lastMsg='Too soft. Flick it up, quick.';info();return}
+    const err=spread+L_.dev*.35,x=L_.x+(rnd()+rnd()-1)*err,y=L_.y+(rnd()+rnd()-1)*err;
+    fly={x0:from.x,y0:from.y,x,y,f:0,speed:L_.up};tone(420,.04,'triangle',.03)};
+  c.addEventListener('pointerup',release);c.addEventListener('pointercancel',()=>{pts=null});
+  const land=()=>{const{x,y,speed}=fly;fly=null;const[sc,m]=scoreAt(x,y);darts.push({x,y});total+=sc;const hint=speed<S0*.8?' (a touch soft)':speed>S0*1.25?' (a touch hard)':'';lastMsg=m+hint;tone(sc?600:200,.05,'triangle',.05);info();
+    if(darts.length>=9)setTimeout(()=>{run=false;const win=total>target;if(win){S.money+=8;addRep(TOWN_OF[S.scene],3);xp('Charm',5)}xp('Hunting',2);closeModal();say('Darts',`You scored ${total}. ${opp} had ${target}. ${win?'You win $8!':'Pay up. You\'re out three bucks.'}`)},700)};
+  const dartAt=(x,y,s,ang)=>{g.save();g.translate(x,y);g.rotate(ang||0);g.scale(s,s);g.strokeStyle='#e8e8e8';g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.lineTo(7,10);g.stroke();g.fillStyle='#e05030';g.beginPath();g.moveTo(7,10);g.lineTo(12,11);g.lineTo(8,15);g.fill();g.fillStyle='#222';g.beginPath();g.arc(0,0,1.6,0,6.3);g.fill();g.restore()};
+  const draw=()=>{g.fillStyle='#3a2a1c';g.fillRect(0,0,W_,H_);for(let y=0;y<H_;y+=24){g.fillStyle='rgba(0,0,0,.08)';g.fillRect(0,y,W_,2)}
+    g.fillStyle='#111';g.beginPath();g.arc(C,CY,Rb+18,0,6.3);g.fill();
+    for(let i=0;i<20;i++){const a0=(i*18-9-90)*Math.PI/180,a1=a0+Math.PI/10;const ring=(r0,r1,col)=>{g.fillStyle=col;g.beginPath();g.arc(C,CY,r1,a0,a1);g.arc(C,CY,r0,a1,a0,true);g.closePath();g.fill()};const dk=i%2===0;ring(0,Rb,dk?'#1a1a1a':'#efe6c8');ring(Rb*.58,Rb*.65,dk?'#c8302a':'#2a8a4a');ring(Rb*.93,Rb,dk?'#c8302a':'#2a8a4a');g.fillStyle='#f3dc8f';g.font='bold 12px sans-serif';g.textAlign='center';g.textBaseline='middle';const am=a0+Math.PI/20;g.fillText(DARTN[i],C+Math.cos(am)*(Rb+10),CY+Math.sin(am)*(Rb+10))}
+    g.fillStyle='#2a8a4a';g.beginPath();g.arc(C,CY,Rb*.12,0,6.3);g.fill();g.fillStyle='#c8302a';g.beginPath();g.arc(C,CY,Rb*.05,0,6.3);g.fill();
+    for(const d of darts)dartAt(d.x,d.y,1);
+    // the throwing line and the dart in your hand
+    g.strokeStyle='rgba(243,220,143,.35)';g.setLineDash([6,6]);g.beginPath();g.moveTo(10,H_*.62);g.lineTo(W_-10,H_*.62);g.stroke();g.setLineDash([]);
+    if(run&&!fly&&darts.length<9){if(!pts){const bob=Math.sin(t*3)*3;dartAt(C,H_-60+bob,2.2,-.6);g.fillStyle='rgba(243,220,143,.6)';g.font="12px 'Tiny5','Pixelify Sans',sans-serif";g.textAlign='center';g.fillText('Flick up to throw',C,H_-14)}
+      else{const q=pts[pts.length-1];dartAt(q.x,q.y,2.2,-.6);g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=3;g.beginPath();g.moveTo(pts[0].x,pts[0].y);for(const p_ of pts)g.lineTo(p_.x,p_.y);g.stroke();
+        if(lvH>=4){const L_=landing(pts);if(L_&&!L_.soft){const r=spread*1.4;g.strokeStyle='rgba(255,240,180,.8)';g.lineWidth=1.5;g.beginPath();g.arc(L_.x,L_.y,r,0,6.3);g.stroke()}}}}
+    if(fly){const f=fly.f,x=fly.x0+(fly.x-fly.x0)*f,y=fly.y0+(fly.y-fly.y0)*f-Math.sin(f*Math.PI)*40;dartAt(x,y,2.2-1.2*f,-.6+.6*f)}};
+  const tick=now=>{if(!run)return;const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;if(fly){fly.f+=dt/.32;if(fly.f>=1)land()}draw();requestAnimationFrame(tick)};requestAnimationFrame(tick);
 }
 function cornholeGame(f){
   if(S.money<5)return toast('Five bucks for cornhole.');S.money-=5;
