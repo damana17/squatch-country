@@ -85,19 +85,8 @@ for(const b of BLDGS){const k={'LAVA ROCK TAVERN':'cg_tavern','COUGAR MOTEL':'cg
 function drawStoreArt(sx,sy){bx=sx-56*p;by=sy-80*p;fl=false;fw=112;SHD(56,80,60,2.6);const night=dark()>.3;BLDG_ART.cg_store({W:112,B:80,night,snow:typeof snowOn==='function'&&snowOn(),glow:night?'#ffd97a':'#a8cad8'})}
 
 /* ---------- rooms ---------- */
-Object.assign(SCN.bar_cougar,{
-  rows:["##################","#J..FFFF.OOOOOOOO#","#................#","#........KKKKKKKK#","#.PPP....ssssssss#","#.PPP............#","#..TT...TT....gg.#","#..TT...TT....gg.#","#................#","#xx............yy#","########EE########"],
-  fin:{floor:'plank',floorCol:['#5e4430','#543c2a'],wall:'stone',wallCol:'#4a4440',trim:'#6a4830',mat:'#7a2a1e',decor:[['trophy',2,0,1,'#8a6238'],['neon',13,0,3,'LAVA','#ff6a3a'],['pic',11,0,2,'#b8b0a8','#4a4440','mtn'],['rug',3,2,5,1.6,'#7a2a1e','#d8a060'],['trophy',9,0,1,'#6a4a2a'],['stain',7,5,2,1]]},
-  spots:{F:['Sit by the lava rock fireplace','fire'],g:['Look at the eruption display','cgash'],x:['Look at the carved Bigfoot','cgcarve'],y:['Look over Dale\'s tab','cgtab']},
-  npc:[{...SCN.bar_cougar.npc[0],x:12.5,y:2.7},{...SCN.bar_cougar.npc[1],x:11.5,y:4.75},{x:8.6,y:2.9,d:'l',o:{shirt:'#8a3a4a',plaid:'#5a2a34',hair:'#8a8a8a',long:1,beard:null,hat:'none'},name:'Nadine',act:'cgnadine'}],
-  furn:{F:(x,y,r,sc)=>stvOnce(x,y,sc,4,1,()=>{mtLava(0,-12,64,27,5);RR('#1a1210',18,-2,28,17,3);const f=Math.sin(T*8)*1.4;PG('#ff8a2a',[[22,14],[26,4+f],[30,9],[33,1-f],[37,8],[41,3+f],[43,14]],0);PG('#ffd060',[[27,14],[31,7],[34,5+f],[38,14]],0);RR('#5a3a22',-1,-6,66,3.4,.6)}),
-    K:(x,y,r,sc)=>{mtLava(0,4,16.2,11.4,x);RR('#6a4830',-.1,1,16.3,4,.4,0);LN('#8a6444',.8,[[0,1.6],[16,1.6]]);if(x%4===2){RR('#d8a030',6,-2,3,4,.6);E('#f8f4ec',7.5,-2,1.6,.7,0,0)}},
-    s:(x,y)=>{E('#6a4424',8,12,4.6,2.6);RR('#8a6038',4,7,8,6,1);E('#b88a52',8,7,4.2,2.2)},
-    T:(x,y,r,sc)=>stvOnce(x,y,sc,2,2,()=>{E('#3a2414',16,19,14,11);E('#9a6e42',16,16,14,11);for(let i=3;i>0;i--){pc.globalAlpha=.5;pc.beginPath();pc.ellipse(X(16),Y(16),i*4*p,i*3*p,0,0,6.283);pc.strokeStyle='#6a4424';pc.lineWidth=.6*p;pc.stroke();pc.globalAlpha=1}RR('#d8a030',11,11,3,4,.6);E('#f8f4ec',12.5,11,1.6,.7,0,0)}),
-    g:(x,y,r,sc)=>stvOnce(x,y,sc,2,2,()=>{RR('#5a4030',0,12,32,20,.8);RR('rgba(200,225,235,.55)',1,-4,30,18,1);PG('#6a6460',[[4,13],[13,0],[16,2],[19,0],[28,13]]);PG('#f4f6fa',[[10,5],[13,0],[14,4]],0);for(let i=0;i<3;i++)E('#8a8480',16+Math.sin(i)*2,-2-i*2,3+i,2,0,0);baText('5.18.1980',16,22,26,5,'#e8dcc0')}),
-    x:(x,y,r,sc)=>stvOnce(x,y,sc,2,1,()=>{RR('#5a3a22',4,11,24,4,.6);mtSquatch(16,12,26,'#7a5030')}),
-    y:(x,y,r,sc)=>stvOnce(x,y,sc,2,1,()=>{RR('#6a4a2a',1,6,30,9,.6);RR('#f4f0e4',5,-8,8,15,.3);baLines('#6a6a6a',.4,[[6,-5,12,-5],[6,-3,12,-3],[6,-1,12,-1],[6,1,12,1],[6,3,12,3]]);PG('#f4f0e4',[[8,7],[14,7],[15,15],[9,15]]);E('rgba(200,225,235,.8)',23,3,4,4.4);E('#8a8480',23,5,3.4,2,0,0)})}
-});
+// The tavern's and the store's rooms are in js/rooms.js; their people are here
+SCN.bar_cougar.npc=[...SCN.bar_cougar.npc,{x:8.6,y:2.9,d:'l',o:{shirt:'#8a3a4a',plaid:'#5a2a34',hair:'#8a8a8a',long:1,beard:null,hat:'none'},name:'Nadine',act:'cgnadine'}];
 Object.assign(SCN.cougar_motel,{
   rows:["##############","#vv...VV.I.BB#","#............#","#.kkk....SS..#","#........oo..#","#............#","#tt..........#","######EE######"],
   fin:{floor:'wide',floorCol:['#8a6a44','#7e5f3c'],wall:'log',wallCol:'#7a5434',trim:'#3a5a3a',mat:'#2a4a2a',decor:[['trophy',4,0,1,'#8a6238'],['rug',8,3,4,2,'#3a5a3a','#d8c080'],['window',9,0,1,'#e8d8b0','trees'],['sign',1,0,3,'COUGAR','#2a4a2a']]},
@@ -109,17 +98,7 @@ Object.assign(SCN.cougar_motel,{
     o:(x,y,r,sc)=>stvOnce(x,y,sc,2,1,()=>{RR('#6a4424',1,3,30,10,1);for(const a of[8,20]){E('#f0ece0',a,9,3.4,3.6);for(let i=0;i<5;i++)E('#f0ece0',a-3.2+i*1.6,4.4,.9,.9,0,0)}}),
     t:(x,y,r,sc)=>stvOnce(x,y,sc,2,1,()=>{RR('#5a3a22',4,10,24,5,.6);E('#a8845a',16,6,6,4.6);E('#a8845a',21,1,3.4,3.2);LN('#a8845a',1.8,[[20,-1],[18,-8]]);LN('#a8845a',1.8,[[22,-1],[22,-8]]);LN('#d8c8a0',.9,[[20,-2],[15,-8],[13,-12]]);LN('#d8c8a0',.9,[[23,-2],[27,-8],[29,-12]]);E('#1a1a1a',22,.6,.6,.6,0,0)})}
 });
-Object.assign(SCN.cougar_store,{
-  rows:["##################","#HHHHHH.ccc.FFFF.#","#................#","#..HH..HH...ff...#","#..HH..HH...ff...#","#................#","#.xx.........kkkk#","#.xx.........k...#","#................#","########EE########"],
-  fin:{floor:'plank',floorCol:['#a87c4c','#9c7042'],wall:'log',wallCol:'#8a5c38',trim:'#2f4b30',mat:'#2f4b30',decor:[['trophy',7,0,1,'#8a6238'],['sign',8,0,3,'MAPLE BARS','#a82a1e'],['fish',12,0,1,'#8aa0a8'],['fish',13,0,1,'#c86a5a'],['posters',1,0,2,['#3a6a44','#a82a1e']],['rug',6,6,4,2.4,'#2f4b30','#f3dc8f'],['trophy',15,0,1,'#6a4a2a']]},
-  spots:{...SCN.cougar_store.spots,c:['Pour a coffee ($1)','cscoffee'],F:['Look in the bait cooler','csbait'],f:['Look over the tackle','cstackle'],x:['Browse the Squatch souvenirs','cssouv']},
-  npc:[{...SCN.cougar_store.npc[0],x:15.5,y:7.7},{x:5.4,y:5.7,d:'l',o:{shirt:'#7a5a8a',plaid:'#5a3a6a',hair:'#c86a3a',bun:1},name:'Birdie',act:'csbirdie'}],
-  furn:{k:stvWood,H:stvShelf('#6a4424',['#a82a1e','#e8c030','#3a6a44','#f0e2bc','#4a7a9a','#8a5a3a']),
-    c:(x,y,r,sc)=>stvOnce(x,y,sc,3,1,()=>{RR('#7a5030',0,4,48,11,.5);RR('#b88a52',0,2,48,3.4,.3,0);RR('#2a2a2a',5,-6,9,9,1);E('#5a3a22',9.5,0,2.6,2,0,0);RR('#2a2a2a',17,-6,9,9,1);E('#5a3a22',21.5,0,2.6,2,0,0);RR('rgba(220,235,240,.7)',30,-5,15,8,.6);for(let i=0;i<3;i++)E('#b8742a',33+i*4.4,.4,2,1.2)}),
-    F:(x,y,r)=>{RR('#8a9298',0,-5,16.2,20,.3);RR('#bfe0ee',1.4,-3.6,13.4,15,.4,0);for(let j=0;j<3;j++)for(let i=0;i<3;i++)RR(['#e8e0c8','#5a9a3a','#c86a3a','#f4f4f4'][Math.floor(r()*4)],2.4+i*4,-2.6+j*4.8,3,3.6,.4,0);LN('#6a7278',.8,[[14,2],[14,8]])},
-    f:(x,y,r)=>{RR('#5a3a22',0,-2,16.2,17,.3);for(let j=0;j<3;j++)for(let i=0;i<4;i++){const c=['#e8602a','#e8c030','#2a6ad8','#c8302a','#5a9a3a'][Math.floor(r()*5)];E(c,2.4+i*3.9,.6+j*5,1.1,1.7);LN('#c8ccd0',.4,[[2.4+i*3.9,2.2+j*5],[2.4+i*3.9,3.6+j*5]])}},
-    x:(x,y,r,sc)=>stvOnce(x,y,sc,2,2,()=>{E('#4a2e1a',16,27,15,6);RR('#6a4424',2,16,28,12,1);mtSquatch(9,17,14,'#6a4424');mtSquatch(17,16,18,'#5a3820',1);mtSquatch(25,17,14,'#7a5434');for(let i=0;i<4;i++)RR(['#c8302a','#2a6ad8','#e8c030','#3a6a44'][i],4+i*6.4,20,5,5,.6);baText('SQUATCH STUFF',16,30.4,26,3.4,'#f3dc8f')})}
-});
+SCN.cougar_store.npc=[...SCN.cougar_store.npc,{x:5.4,y:5.7,d:'l',o:{shirt:'#7a5a8a',plaid:'#5a3a6a',hair:'#c86a3a',bun:1},name:'Birdie',act:'csbirdie'}];
 Object.assign(SCN.cafe,{
   rows:["################","#GGGG.hh.WWWWWW#","#..............#","#CCCCCCC.......#","#sssssss....TT.#","#...........TT.#","#..TT...TT.....#","#..TT...TT..UU.#","#..............#","#######EE#######"],
   fin:{floor:'parquet',floorCol:['#c89a62','#a87a48'],wall:'plaster',wallCol:'#f0e6d0',trim:'#5b4a9c',mat:'#5b4a9c',decor:[['garland',1,0,6,'#5b4a9c','#8a5ac8'],['rug',11,6,4,2.2,'#5b4a9c','#e8dcc8'],['clock',7,0,1]]},
