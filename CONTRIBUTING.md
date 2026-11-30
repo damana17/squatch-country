@@ -127,6 +127,7 @@ Keep the right version (or combine both), delete the marker lines, then `git add
 | `js/trees.js` | Tree species and ages, where each grows, which you can walk through. Add a kind to TKINDS and give it a habitat in pickTree |
 | `js/talk.js` | Conversations: choices, personal trust, and how people share what they've seen. Anyone who just says a line gets one automatically |
 | `js/saloon.js` | The Wind River Saloon. The detail standard for rooms: big pieces painted whole, every object a real thing with a reason to be there |
+| `js/rooms.js` | Rooms rebuilt to the saloon's standard: Lava Rock Tavern, Cougar Store, Riverside Diner |
 | `js/main.js` | Game loop and startup |
 
 ### Rules for the script files

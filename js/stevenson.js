@@ -199,19 +199,8 @@ Object.assign(SCN.hardware,{
     S:(x,y,r,sc)=>stvOnce(x,y,sc,2,1,()=>{E('#2a2a2c',16,9,8,6.4);RR('#2a2a2c',9,2,14,10,3);RR('#ff8a2a',13,7,6,3.4,.8,0);E('#ffd060',16+Math.sin(T*6),9,1.6,1.2,0,0);RR('#3a3a3e',14.6,-14,2.8,17,.4);E('#4a4a4e',16,2,6,1.6);RR('#8a8a8a',12,-1,5,3,1)}),
     a:(x,y)=>{RR('#7a5a3a',0,6,16,9,.5);RR('#e8762a',2,2,7,5,1);RR('#2a2a2a',3,0,5,2,.8);RR('#b8bcc0',9,3.6,6,2,.8);LN('#3a3a3a',.6,[[9,3.4],[15,3.4]])}}
 });
-Object.assign(SCN.diner,{
-  rows:["##################","#GGG.yy.GGGG....j#","#................#","#CCCCCCCCCCCC...j#","#ssssssssssss....#","#................#","#bTb.bTb..bTb.bTb#","#bTb.bTb..bTb.bTb#","########EE########"],
-  fin:{floor:'check',floorCol:['#f0ece4','#2a3a5a'],wall:'chrome',wallCol:'#aab4bc',trim:'#c8342a',mat:'#c8342a',decor:[['stripe',1,3,12,1,'rgba(0,0,0,0)'],['neon',5,0,3,'EAT','#ff5a8a'],['sign',9,0,4,'PIE FIRST','#2a4a7a'],['clock',14,0,1],['pic',15,0,2,'#a8d0e4','#5a3a22','boat'],['pic',1,0,2,'#e8dcc0','#8aa0a8','fish']]},
-  spots:{y:['Refill your own coffee','dinercoffee'],j:['Admire the pie case','dinerpie']},
-  npc:[{...SCN.diner.npc[0],x:6.5,y:2.7},{x:2.5,y:2.5,d:'u',o:{shirt:'#f4f4f4',plaid:null,apron:'#e8e4d8',cap:'#ffffff',beard:'#3a2a1a'},name:'Stan (the cook)',act:'dinercook'},{x:10.5,y:4.75,d:'u',o:{shirt:'#4a5a3a',plaid:'#2a3a2a',cap:'#c8402a',beard:'#6a4a2a'},name:'Trucker Moe',act:'dinermoe'}],
-  furn:{C:(x,y,r,sc)=>{const q=stvRun(sc,x,y);RR('#c8342a',0,5,16.2,10,q.l&&q.r?0:1,0);baLines('#e8ecf0',.8,[[0,8,16,8],[0,11,16,11]]);RR('#e8e4dc',-.1,1.4,16.3,4.4,.4,0);LN('#aab4bc',1,[[0,5.8],[16.2,5.8]]);if(x%3===1){RR('#c8302a',4,-1,1.8,3.4,.4);RR('#e8c030',6.6,-1,1.8,3.4,.4);RR('#d8d8d8',9.6,0,3,2.4,.3)}},
-    s:(x,y)=>{LN('#c8ccd0',1.4,[[8,9],[8,14.6]]);E('#8a9298',8,14.6,3,1);E('#c8342a',8,8,4.4,2.6);E('#e05a4a',8,7.4,3,1.4,0,0);LN('#e8ecf0',.7,[[3.8,9],[12.2,9]])},
-    b:(x,y,r,sc)=>{const q=stvRun(sc,x,y);RR('#2a8a9a',1,q.u?0:1,14,q.d?16:14,q.u||q.d?0:3);RR('#4ab0c0',3,q.u?0:3,10,q.d?16:10,q.u||q.d?0:2,0)},
-    T:(x,y,r,sc)=>{const q=stvRun(sc,x,y);RR('#f0ece4',.4,q.u?0:1,15.2,q.d?16:14,q.u||q.d?0:1.4);LN('#aab4bc',.9,[[.6,q.u?0:2],[.6,q.d?16:14]]);LN('#aab4bc',.9,[[15.4,q.u?0:2],[15.4,q.d?16:14]]);if(!q.u){RR('#c8302a',6,3,1.8,3,.4);RR('#e8c030',8.6,3,1.8,3,.4)}else E('#fff',8,7,3,2.2)},
-    G:(x,y,r)=>{RR('#8a9298',0,-2,16.2,17,.3);RR('#4a4e52',1,3,14,5,.4,0);if(r()<.7){E('#8a4a2a',5,5,2,1.2,0,0);E('#f4e8c0',11,5.4,2.2,1.4,0,0);E('#e8b030',11,5.2,.9,.7,0,0)}RR('#2a2a2a',1,10,14,3.4,.4,0);E('#c8402a',4,9,.7,.7,0,0);E('#c8402a',8,9,.7,.7,0,0)},
-    y:(x,y)=>{RR('#aab4bc',1,4,14,11,.6);RR('#c8ccd0',3,-4,10,9,2);E('#2a2a2a',8,3,2.4,2.6,0,0);E('#c8402a',8,-1,.8,.8,0,0)},
-    j:(x,y)=>{RR('#aab4bc',1,-3,14,18,1);RR('#eaf4f8',2,-2,12,15,.6,0);for(let i=0;i<3;i++){E('#d8a860',8,2+i*5,4.6,1.6);E(['#5b3a6a','#c8302a','#e8c030'][i],8,1.4+i*5,3.6,1,0,0)}}}
-});
+// The diner's room is in js/rooms.js; its people are here
+SCN.diner.npc=[{...SCN.diner.npc[0],x:6.5,y:2.7},{x:2.5,y:2.5,d:'u',o:{shirt:'#f4f4f4',plaid:null,apron:'#e8e4d8',cap:'#ffffff',beard:'#3a2a1a'},name:'Stan (the cook)',act:'dinercook'},{x:10.5,y:4.75,d:'u',o:{shirt:'#4a5a3a',plaid:'#2a3a2a',cap:'#c8402a',beard:'#6a4a2a'},name:'Trucker Moe',act:'dinermoe'}];
 Object.assign(SCN.grocery,{
   rows:["##################","#BBBB.........FFF#","#......MMMMMM...F#","#...............F#","#.PPP..CC..SS...F#","#.PPP..CC..SS...F#","#......CC..SS....#","#.PPP..CC..SS..DD#","#.PPP..........DD#","#................#","#.RRR..RRR.....zz#","#................#","########EE########"],
   fin:{floor:'tile',floorCol:['#e8e2d0','#cfc8b4'],wall:'clap',wallCol:'#7a9a80',trim:'#f2ede0',mat:'#2a5a3a',decor:[['stripe',1,9,16,.2,'rgba(42,90,58,.25)'],['garland',1,0,4,'#5a9a3a','#c8302a'],['sign',7,0,6,'BUTCHER','#8a2a24'],['window',13,0,2,'#f2ede0','street'],['clock',5,0,1]]},

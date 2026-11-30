@@ -55,8 +55,8 @@ const SAL_BAR=(x,y,r,sc)=>{const n=salRun(sc,x,y);if(sc.rows[y][x-1]==='K')retur
   // the taps: a brass tower with four beers, over a drip tray
   const tx=W_*.46;RR('#3a3a3a',tx-9,-.3,18,2,.4,.2);for(let i=0;i<9;i++)LN('#8a8a8a',.25,[[tx-8+i*2,0],[tx-8+i*2,1.4]]);RR('#8a6420',tx-1.6,-6.6,3.2,6.6,.6,.2);RR(salWood.brassHi,tx-1,-6.4,.7,6,.3,0);RR('#8a6420',tx-8.6,-9.4,17.2,3.4,1.6,.2);RR(salWood.brass,tx-8.4,-9.4,16.8,2.6,1.3,0);RR(salWood.brassHi,tx-7.6,-9.1,15.2,.6,.3,0);E(salWood.brass,tx,-10.4,1.4,1.4);E(salWood.brassHi,tx-.4,-10.8,.4,.4,0,0);
   [['#a82a20','R'],['#e8c030','G'],['#2a5a8a','B'],['#2a6a3a','F']].forEach(([c,l],i)=>{const hx=tx-6.3+i*4.2;LN('#8a6420',.9,[[hx,-6.6],[hx,-4.6],[hx+.5,-3.6]]);LN(salWood.brassHi,.3,[[hx-.2,-6.4],[hx-.2,-4.6]]);PG(c,[[hx-1,-14.6],[hx+1,-14.6],[hx+.6,-9.2],[hx-.6,-9.2]],.25);LN('rgba(255,255,255,.5)',.3,[[hx-.5,-14],[hx-.3,-9.8]]);E('#f4ecd8',hx,-13,.7,.8,0,0);baText(l,hx,-13,1.4,1.2,'#2a1a10')});
-  // what folks have left on the bar
-  for(const[q,f]of[[.08,1],[.63,.55],[.8,1]])salMug(W_*q,.6,f);
+  // Dusty's beer, and what's out for everybody
+  salMug(W_*.735,.6,.55);
   {const px_=W_*.2;E('rgba(0,0,0,.25)',px_,.9,2.8,.8,0,0);E('#b08a5a',px_,.2,2.6,1.2,0,.2);E('#6a4424',px_,-.2,2.1,.8,0,0);for(const[a,b2]of[[-1.1,-.4],[0,-.7],[1,-.4],[.2,-.2]])E('#d8b070',px_+a,b2,.6,.4,.4,0)}
   {const jx=W_*.31;RR('rgba(214,232,232,.6)',jx-1.6,-4,3.2,4.6,.6,.2);RR('#6a9a5a',jx-1.2,-1.6,2.4,1.8,.2,0);RR('#7aa86a',jx-.8,-2.6,1.8,1.4,.2,0);RR('#f4ecd8',jx-1.4,-1,2.8,1.2,.1,0);baText('TIPS',jx,-.4,2.6,.95,'#7a2a20')}
   {const nx=W_*.93;RR('#c8ccd0',nx-1.6,-3.4,3.2,3.8,.3,.2);RR('#f8f4ea',nx-1.1,-4,2.2,2.6,.1,0)}
@@ -77,7 +77,7 @@ Object.assign(SCN.bar_carson,{
   spots:{y:['Listen to Clem play','salfiddle'],q:['Sit in on a hand of cards ($5)','salcards'],S:['Warm up by the stove','fire']},
   npc:[{...SCN.bar_carson.npc[0],x:5.2,y:2.55},{...SCN.bar_carson.npc[1],x:9.5,y:4.62,d:'u',sit:1},{...SCN.bar_carson.npc[2],x:5.1,y:7.34,d:'l',sit:1},{x:17.3,y:2.3,d:'d',o:{shirt:'#5a4a2a',plaid:null,overalls:'#3a4a6a',hat:'cowboy',cap:'#8a6a42',beard:'#c8c8c8'},name:'Clem',act:'salfiddle'}],
   furn:{B:SAL_BACK,K:SAL_BAR,y:SAL_STAGE,s:()=>salStool(8,6),
-    T:(x,y,r,sc)=>stvOnce(x,y,sc,2,2,()=>{salChair(-1,14,-1);salTable(16,13,13,8.4,'#8a5a36',{grain:1});salMug(11,12.4,.7);salMug(21,15,1);E('#5a3a22',16.4,10.2,1.6,.9,0,.2);E('#ffd27a',16.4,8.4+Math.sin(T*7)*.15,.5,.9,0,0);RR('rgba(230,240,240,.4)',15.2,6.8,2.4,3.4,.6,0);salChair(33,14,1)}),
+    T:(x,y,r,sc)=>stvOnce(x,y,sc,2,2,()=>{salChair(-1,14,-1);salTable(16,13,13,8.4,'#8a5a36',{grain:1});if(y===6){salMug(20.4,14.6,.6);E('#f8f4ea',13.4,14.6,2.6,1.3,0,.15);RR('#f4ecd8',11.8,12.6,4.4,3,.1,.15);LN('#5a5a5a',.25,[[12.4,13.6],[15.4,13.6]]);LN('#5a5a5a',.25,[[12.4,14.5],[14.6,14.5]])}E('#5a3a22',16.4,10.2,1.6,.9,0,.2);E('#ffd27a',16.4,8.4+Math.sin(T*7)*.15,.5,.9,0,0);RR('rgba(230,240,240,.4)',15.2,6.8,2.4,3.4,.6,0);salChair(33,14,1)}),
     q:(x,y,r,sc)=>stvOnce(x,y,sc,2,2,()=>{salChair(-2,14,-1);salChair(34,14,1);salTable(16,14,15.6,10,'#1f5a3c');E('rgba(0,0,0,.12)',16,14,9,5.6,0,0);E('#1f5a3c',16,14,8.6,5.3,0,0);
       const card=(cx,cy,a,face)=>{const c=Math.cos(a),s=Math.sin(a),q=(u,v)=>[cx+u*c-v*s*.8,cy+u*s+v*c*.8];PG('#fbf8f0',[q(-1.3,-2),q(1.3,-2),q(1.3,2),q(-1.3,2)],.2);if(face)E(face,cx,cy,.6,.6,0,0);else PG('#8a2a30',[q(-.9,-1.5),q(.9,-1.5),q(.9,1.5),q(-.9,1.5)],0)};
       for(let i=0;i<5;i++)card(11+i*2.6,14,0,['#c8302a','#1a1a1a','#c8302a','#1a1a1a','#1a1a1a'][i]);for(const[a,b2,k]of[[5,12.6,.5],[6.6,11.8,.5],[25.4,12,-.5],[27,12.8,-.5],[14.8,19.6,0],[17,19.6,0]])card(a,b2,k,0);

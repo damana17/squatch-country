@@ -11,7 +11,7 @@
    ROOMS. A room (SCN entry) can have:
      fin:{floor,floorCol:[a,b],wall,wallCol,trim,decor:[[kind,x,y,w,...]]}
      furn:{letter:(x,y,r,sc)=>{...}}   its own furniture painters, 16 units/tile
-   Floors: plank wide check tile hex stone carpet concrete brick parquet
+   Floors: plank wide check checker tile hex stone carpet concrete brick parquet
    Walls:  plank panel brick plaster paper log stone tile chrome clap canvas wainscot
    Decor:  see ROOM_DECOR. y=0 hangs on the back wall, others lie on the floor.
 */
@@ -73,6 +73,8 @@ function roomFloor(sc,c,x,y,X0,Y0){
     case'hex':fillc(a);ctx.save();ctx.beginPath();ctx.rect(X0,Y0,ts+1,ts+1);ctx.clip();for(const[qx,qy]of[[4,4],[12,4],[0,12],[8,12],[16,12]])E((Math.round((x*16+qx)/8)+y)%3?b2:sh(a,-.12),qx,qy,3.4,3.4,0,0);ctx.restore();break;
     case'stone':fillc(sh(a,-.14));for(const[qx,qy,w,h]of[[.6,.6,8,6.6],[9.4,.6,6,9],[.6,8,5,7.4],[6.4,8.2,9,7.2]])RR(sh(r()<.5?a:b2,(r()-.5)*.14),qx,qy,w,h,1.6,0);break;
     case'carpet':fillc(a);for(let i=0;i<4;i++)E(b2,(i%2)*8+4,Math.floor(i/2)*8+4,1.5,1.5,0,0);break;
+    // waxed tiles, two to a side, each with a lit edge
+    case'checker':for(let j=0;j<2;j++)for(let i=0;i<2;i++){pc.fillStyle=(x*2+i+y*2+j)%2?a:b2;pc.fillRect(X(i*8),Y(j*8),8*p+1,8*p+1);baLines('rgba(255,255,255,.22)',.35,[[i*8,j*8+.2,i*8+8,j*8+.2],[i*8+.2,j*8,i*8+.2,j*8+8]]);baLines('rgba(10,16,26,.28)',.35,[[i*8,j*8+7.8,i*8+8,j*8+7.8],[i*8+7.8,j*8,i*8+7.8,j*8+8]])}break;
     case'concrete':fillc(a);if(r()<.3)E(sh(b2,-.12),r()*16,r()*16,2+r()*3,1+r()*2,0,0);if(x%3===0)LN(sh(b2,-.2),.4,[[0,0],[0,16]],.5);if(y%3===0)LN(sh(b2,-.2),.4,[[0,0],[16,0]],.5);break;
     case'brick':fillc(a);baLines(b2,.5,[[0,4,16,4],[0,8,16,8],[0,12,16,12],[0,16,16,16],[8,0,8,4],[0,4,0,8],[8,8,8,12],[0,12,0,16]],.8);break;
     case'parquet':fillc(a);{const h=(x+y)%2,s=[];for(let i=1;i<4;i++)s.push(h?[i*4,0,i*4,16]:[0,i*4,16,i*4]);s.push([0,0,16,0],[0,0,0,16]);baLines(b2,.5,s,.8)}break;
@@ -92,8 +94,9 @@ function roomWall(sc,x,y,X0,Y0){
     case'clap':baLines(sh(w,-.18),.4,[[0,3,16,3],[0,6,16,6],[0,9,16,9],[0,12,16,12]],.7);break;
     case'panel':RR(sh(w,-.12),1.5,1.5,13,10,.4,0);RR(sh(w,.08),2.5,2.5,11,8,.3,0);break;
     case'brick':baLines(sh(w,-.25),.4,[[0,3,16,3],[0,6,16,6],[0,9,16,9],[0,12,16,12],[8,0,8,3],[0,3,0,6],[8,6,8,9],[0,9,0,12]],.75);break;
-    case'stone':for(let i=0;i<6;i++)E(sh(w,(r()-.5)*.35),2.6+(i%3)*5.4,3+Math.floor(i/3)*5.6,2.6,2.4,0,0);break;
-    case'log':for(let i=0;i<3;i++){RR(sh(w,(i%2?.06:-.06)),0,i*4.4,16,4.2,.5,0);LN(sh(w,-.35),.4,[[0,i*4.4+4.2],[16,i*4.4+4.2]],.7)}break;
+    case'stone':lavStones(-.2,-.2,16.6,13,x*31+7,w);break;
+    // round logs with pale chinking between
+    case'log':for(let i=0;i<3;i++){RR(sh(w,(i%2?.04:-.05)),0,i*4.4,16.2,4,0,0);RR(sh(w,.2),0,i*4.4+.4,16.2,.7,0,0);RR(sh(w,-.3),0,i*4.4+3.1,16.2,.9,0,0);RR('#cfc0a0',0,i*4.4+4,16.2,.45,0,0);if((x+i*2)%6===3){E(sh(w,-.4),8,i*4.4+2,1.1,.6,0,0);E(sh(w,-.55),8,i*4.4+2,.5,.25,0,0)}}break;
     case'tile':baLines(sh(w,-.16),.4,[[0,3.2,16,3.2],[0,6.4,16,6.4],[0,9.6,16,9.6],[4,0,4,13],[8,0,8,13],[12,0,12,13],[0,0,0,13]],.8);break;
     case'canvas':baLines(sh(w,-.1),.5,[[0,0,0,14],[8,0,8,14]],.8);baLines(sh(w,-.3),.9,[[8,0,10,3]],.7);break;
     case'chrome':baLines(sh(w,.35),.7,[[0,2,16,2],[0,6,16,6],[0,10,16,10]],.8);baLines(sh(w,-.25),.5,[[0,4,16,4],[0,8,16,8]],.7);break;
