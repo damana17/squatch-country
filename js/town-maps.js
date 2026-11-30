@@ -22,6 +22,9 @@
             js/interiors.js), with actLabel as the button text
      blurb  no interior yet: a look-in-the-window line
      price  for lodges: cost of a night
+     art    its own outside painter (BLDG_ART in js/bldg-art.js and the
+            town files such as js/stevenson.js); without one it gets the
+            plain town style
    People and signs that belong to a town are set up in js/core.js (OBJ)
    and js/npcs.js (NPCDEF, AMB).
 
@@ -78,19 +81,19 @@ const TOWN_MAPS=[
       'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW'
     ],
     buildings:[
-      {x:11,y:21,w:5,h:4,name:'GAS',kind:'gas',wall:'#e2ded2',scene:'gas_stevenson',roof:'#8a2a24',sign:'#b8322a'},
-      {x:17,y:21,w:6,h:4,name:'GORGE GROCERY',kind:'grocery',scene:'grocery',wall:'#c8bfa8',roof:'#4a5a6a',sign:'#2a5a3a'},
-      {x:26,y:21,w:5,h:4,name:'RIVERSIDE DINER',kind:'diner',scene:'diner',wall:'#d8c8a0',roof:'#8a2a24',sign:'#2a3a5a'},
-      {x:32,y:20,w:8,h:5,name:'SHERIFF',kind:'sheriff',scene:'jail',wall:'#c8c0a8',roof:'#3a4a3a',sign:'#3a3a3a'},
-      {x:40,y:21,w:4,h:4,name:'HARDWARE',scene:'hardware',kind:'shop',wall:'#b8a888',roof:'#5a4a3a',sign:'#6a3a22'},
-      {x:47,y:21,w:8,h:4,name:'COLUMBIA GORGE INN',kind:'lodge',price:35,wall:'#d8d0c0',roof:'#3a4a6a',sign:'#2a3a5a'},
-      {x:21,y:5,w:7,h:4,name:'GORGE MUSEUM',scene:'museum',kind:'museum',wall:'#d0c8b4',roof:'#4a3a2e',sign:'#3a2a1a'},
-      {x:8,y:3,w:9,h:5,name:'THE LODGE',kind:'lodge',price:90,wall:'#8a6a4a',roof:'#2e3a2e',sign:'#3a2a1a'},
-      {x:41,y:11,w:4,h:4,name:'CHURCH',scene:'church',kind:'church',wall:'#ece6d6',roof:'#5a3a2a',sign:'#4a4a4a'},
-      {x:26,y:12,w:4,h:3,kind:'house',wall:'#c9b28a',roof:'#6a3a2a'},
-      {x:31,y:12,w:4,h:3,kind:'house',wall:'#a8b8c0',roof:'#3a4a5a'},
-      {x:36,y:12,w:4,h:3,kind:'house',wall:'#d8c8b0',roof:'#5a5a5a'},
-      {x:50,y:12,w:4,h:3,kind:'house',wall:'#b89a7a',roof:'#6a3a2a'}
+      {x:11,y:21,w:5,h:4,name:'GAS',art:'stv_gas',kind:'gas',wall:'#e2ded2',scene:'gas_stevenson',roof:'#8a2a24',sign:'#b8322a'},
+      {x:17,y:21,w:6,h:4,name:'GORGE GROCERY',art:'stv_grocery',kind:'grocery',scene:'grocery',wall:'#c8bfa8',roof:'#4a5a6a',sign:'#2a5a3a'},
+      {x:26,y:21,w:5,h:4,name:'RIVERSIDE DINER',art:'stv_diner',kind:'diner',scene:'diner',wall:'#d8c8a0',roof:'#8a2a24',sign:'#2a3a5a'},
+      {x:32,y:20,w:8,h:5,name:'SHERIFF',art:'stv_sheriff',kind:'sheriff',scene:'jail',wall:'#c8c0a8',roof:'#3a4a3a',sign:'#3a3a3a'},
+      {x:40,y:21,w:4,h:4,name:'HARDWARE',art:'stv_hardware',scene:'hardware',kind:'shop',wall:'#b8a888',roof:'#5a4a3a',sign:'#6a3a22'},
+      {x:47,y:21,w:8,h:4,name:'COLUMBIA GORGE INN',art:'stv_inn',kind:'lodge',price:35,wall:'#d8d0c0',roof:'#3a4a6a',sign:'#2a3a5a'},
+      {x:21,y:5,w:7,h:4,name:'GORGE MUSEUM',art:'stv_museum',scene:'museum',kind:'museum',wall:'#d0c8b4',roof:'#4a3a2e',sign:'#3a2a1a'},
+      {x:8,y:3,w:9,h:5,name:'THE LODGE',art:'stv_lodge',kind:'lodge',price:90,wall:'#8a6a4a',roof:'#2e3a2e',sign:'#3a2a1a'},
+      {x:41,y:11,w:4,h:4,name:'CHURCH',art:'stv_church',scene:'church',kind:'church',wall:'#ece6d6',roof:'#5a3a2a',sign:'#4a4a4a'},
+      {x:26,y:12,w:4,h:3,kind:'house',art:'stv_bungalow',wall:'#c9b28a',roof:'#6a3a2a'},
+      {x:31,y:12,w:4,h:3,kind:'house',art:'stv_victorian',wall:'#a8b8c0',roof:'#3a4a5a'},
+      {x:36,y:12,w:4,h:3,kind:'house',art:'stv_cottage',wall:'#d8c8b0',roof:'#5a5a5a'},
+      {x:50,y:12,w:4,h:3,kind:'house',art:'stv_surfer',wall:'#b89a7a',roof:'#6a3a2a'}
     ]
   },
   {

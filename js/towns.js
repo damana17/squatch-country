@@ -92,6 +92,7 @@ function bStyle(b){if(b.style)return b.style;let bi=0,bd=1e9;TOWNS.forEach(([x,y
 const STY={log:{wall:'#7a5434',roof:'#3e5a40',trim:'#4a2e1a'},river:{roof:'#3e4a5e',trim:'#f2ede0'},west:{wall:'#9a7a52',roof:'#5a4632',trim:'#5a3c22'},alpine:{wall:'#e4dac6',roof:'#3a3a40',trim:'#5a3a24'}};
 function signText(txt,cx,cy,maxW,maxH){let fs=maxH*.72;pc.font=`${fs}px 'Alfa Slab One',serif`;let w=pc.measureText(txt).width;if(w>maxW){fs*=maxW/w;pc.font=`${fs}px 'Alfa Slab One',serif`}pc.fillStyle='#f3dc8f';pc.textAlign='center';pc.textBaseline='middle';pc.fillText(txt,cx,cy+fs*.04)}
 function drawBldg(b,sx,sy){
+  if(drawBldgArt(b,sx,sy))return; // its own look (js/bldg-art.js)
   const Wd=b.w*16,Ht=b.h*16,night=dark()>.3,st=bStyle(b),T_=STY[st],wc=night?'#ffd97a':'#a8cad8';bx=sx-Wd/2*p;by=sy-(Ht+10)*p;fl=false;fw=Wd;
   const wall=st==='river'?b.wall:(st==='west'&&b.kind!=='house'?sh(T_.wall,(hash(b.x,b.y)-.5)*.2):st==='log'?sh(T_.wall,(hash(b.x,b.y)-.5)*.25):T_.wall),roof=st==='river'?b.roof:T_.roof,trim=T_.trim;
   SHD(Wd/2,Ht+10,Wd/2+3,2.4);
@@ -130,11 +131,13 @@ function renderScene(){
   ox=sw*ts<vw?Math.round((vw-sw*ts)/2):clamp(ox,vw-sw*ts,0);
   oy=shh*ts<vh*.75?Math.round((vh-shh*ts)/2):clamp(oy,vh-shh*ts-150*dpr,90*dpr);view={ox,oy};
   for(let y=0;y<shh;y++)for(let x=0;x<sw;x++){const c=rows[y][x],X0=x*ts+ox,Y0=y*ts+oy;
-    if(c==='#'){ctx.fillStyle=sc.wall;ctx.fillRect(X0,Y0,ts+1,ts+1);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(X0,Y0+ts*.8,ts+1,ts*.2);continue}
+    if(c==='#'){if(sc.fin){roomWall(sc,x,y,X0,Y0);continue}ctx.fillStyle=sc.wall;ctx.fillRect(X0,Y0,ts+1,ts+1);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(X0,Y0+ts*.8,ts+1,ts*.2);continue}
+    if(sc.fin){roomFloor(sc,c,x,y,X0,Y0);continue}
     ctx.fillStyle=sc.kind==='bar'?sc.floor[y%2]:sc.floor[(x+y)%2];ctx.fillRect(X0,Y0,ts+1,ts+1);
     if(sc.kind==='bar'){ctx.fillStyle='rgba(0,0,0,.15)';ctx.fillRect(X0,Y0+ts*.48,ts+1,Math.max(1,ts*.03))}
     if(c==='E'){ctx.fillStyle='#7a5a3a';ctx.fillRect(X0,Y0+ts*.6,ts+1,ts*.4)}
   }
+  if(sc.fin)roomDecor(sc,ox,oy);
   const L=[],seen={};
   for(let y=0;y<shh;y++)for(let x=0;x<sw;x++){const c=rows[y][x];if('#.E'.includes(c))continue;L.push({y:y+1,f:()=>drawFurn(sc,c,x,y,x*ts+ox,y*ts+oy)});if(sc.kind==='grocery'&&GROC[c]&&!seen[c]){seen[c]=1;L.push({y:999,f:()=>{const X0=x*ts+ox,Y0=y*ts+oy-ts*.55,t=GROC[c][0];ctx.font=`${Math.round(ts*.26)}px 'Tiny5','Pixelify Sans',sans-serif`;const w=ctx.measureText(t).width+ts*.3;ctx.fillStyle='#2a5a3a';ctx.fillRect(X0,Y0,w,ts*.42);ctx.fillStyle='#f3dc8f';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(t,X0+ts*.15,Y0+ts*.22)}})}}
   for(const n of sc.npc||[])L.push({y:n.y,f:()=>n.cat?drawCat(n.x*ts+ox,n.y*ts+oy):drawPerson(n.x*ts+ox,n.y*ts+oy,n.d,0,n.o)});
@@ -146,9 +149,10 @@ function renderScene(){
 function drawFurn(sc,c,x,y,X0,Y0){
   if(sc.kind==='cave')return drawCaveTile(c,x,y,X0,Y0);
   bx=X0;by=Y0;fl=false;fw=16;const r=mulberry(x*31+y*7+c.charCodeAt(0));
+  if(sc.furn&&sc.furn[c])return sc.furn[c](x,y,r,sc);
   if(sc.kind==='grocery'&&GROC[c]){const cols=SHELFCOL[c];if(c==='F'){RR('#8a9aa4',0,0,16,15,1);RR('#bfe0ee',1,1,14,12,.6,0)}else RR('#8a6a48',.5,1,15,14,1);for(let row=0;row<3;row++)for(let i=0;i<5;i++)RR(cols[Math.floor(r()*cols.length)],1.6+i*2.7,2.4+row*4,2.2,3,.5,0);return}
   switch(c){
-    case'R':RR('#7a5a3a',0,4,16,10,1);if(x===12)RR('#4a4a4a',4,0,8,6,1);break;
+    case'R':RR('#7a5a3a',0,4,16,10,1);if(sc.rows[y][x-1]==='R'&&sc.rows[y][x+1]==='R')RR('#4a4a4a',4,0,8,6,1);break;
     case'O':RR('#3a2418',0,0,16,14,.5);RR('#7a8a90',1,1,14,5,.4,0);for(let i=0;i<5;i++)RR(['#2a6a3a','#8a5a2a','#d8c070','#6a2a2a','#2a4a8a'][Math.floor(r()*5)],1.5+i*3,7,1.6,6,.6,0);break;
     case'K':RR('#5a3a24',0,2,16,12,.6);LN('#8a6040',.8,[[0,3],[16,3]]);break;
     case'C':RR('#c8c0b0',0,2,16,12,.6);LN('#a8a090',.8,[[0,3],[16,3]]);break;
@@ -159,7 +163,7 @@ function drawFurn(sc,c,x,y,X0,Y0){
     case'G':RR('#8a8a8a',0,2,16,12,.6);E('#ff9a2a',8,8,4,1.5,0,0);break;
     case'|':LN('#2a2a2a',1,[[3,0],[3,16]]);LN('#2a2a2a',1,[[8,0],[8,16]]);LN('#2a2a2a',1,[[13,0],[13,16]]);LN('#3a3a3a',1.2,[[0,1],[16,1]]);break;
     case'c':RR('#9a9a8a',1,2,14,12,1);RR('#e8e0d0',2,3,5,4,1);break;
-    case'D':RR('#6b4423',0,2,16,12,.8);if(x===10){RR('#2a2a2a',3,3,7,5,.5);E('#e8e0c8',12,6,1.6,1.2)}break;
+    case'D':RR('#6b4423',0,2,16,12,.8);if(sc.rows[y][x-1]!=='D'){RR('#2a2a2a',3,3,7,5,.5);E('#e8e0c8',12,6,1.6,1.2)}break;
     case'f':RR('#7a8a7a',2,1,12,14,.6);LN('#5a6a5a',.4,[[2,6],[14,6]]);LN('#5a6a5a',.4,[[2,10],[14,10]]);break;
     case'J':RR('#c0602a',2,0,12,15,4);E('#ffd060',8,5,4,3);E('#ff5a8a',8,5,2.2,1.6,0,0);break;
     default:drawFurnX(sc,c,x,y,r);
