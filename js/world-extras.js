@@ -6,15 +6,22 @@ const WXMSG={clear:'Clear skies today.',cloudy:'Gray and overcast today.',rain:'
 function pickWeather(){const t=WX[season()];let r=rnd(),w=t[0][0];for(const[k,p]of t){if(r<p){w=k;break}r-=p}S.wxY=S.weather;S.weather=w;return w}
 function wx(){return!S||act()===1?'clear':(S.weather||'clear')}
 let boltT=0,boltF=0;
+// Fog you can see move: clear around you, thicker with distance, with soft banks drifting through
+function drawFog(vw,vh){
+  if(pov==='fp'){const hz=cam.hz/RH*vh,g=ctx.createLinearGradient(0,hz-vh*.3,0,hz+vh*.32);g.addColorStop(0,'rgba(214,220,222,.25)');g.addColorStop(.45,'rgba(220,225,226,.78)');g.addColorStop(1,'rgba(220,225,226,0)');ctx.fillStyle=g;ctx.fillRect(0,0,vw,vh);return}
+  const px=pl.x*ts+view.ox,py=(pl.y-.6)*ts+view.oy,far=Math.max(vw,vh)*.72,g=ctx.createRadialGradient(px,py,ts*3.2,px,py,far);
+  g.addColorStop(0,'rgba(214,220,222,0)');g.addColorStop(.35,'rgba(214,220,222,.16)');g.addColorStop(1,'rgba(216,222,224,.7)');ctx.fillStyle=g;ctx.fillRect(0,0,vw,vh);
+  for(let i=0;i<7;i++){const span=vw+ts*16,x=((hash(i,5)*span+T*ts*(.22+hash(i,6)*.3)+view.ox*.9)%span+span)%span-ts*8,y=((hash(i,9)*(vh+ts*6)+view.oy*.9)%(vh+ts*6)+vh+ts*6)%(vh+ts*6)-ts*3,rx=ts*(4+hash(i,3)*4),ry=rx*.26,k=clamp(Math.hypot(x-px,(y-py)*1.4)/(ts*7),0,1);if(k<.15)continue;
+    ctx.save();ctx.translate(x,y);ctx.scale(1,ry/rx);const b=ctx.createRadialGradient(0,0,0,0,0,rx);b.addColorStop(0,`rgba(236,240,241,${.5*k})`);b.addColorStop(.6,`rgba(232,237,238,${.26*k})`);b.addColorStop(1,'rgba(232,237,238,0)');ctx.fillStyle=b;ctx.fillRect(-rx,-rx,rx*2,rx*2);ctx.restore()}}
 function seasonFX(vw,vh){if(!S||act()===1||S.scene)return;const se=season(),w=wx();
   if(FL){ctx.save();ctx.globalCompositeOperation='saturation';ctx.globalAlpha=.75;ctx.fillStyle='hsl(0,0%,50%)';ctx.fillRect(0,0,vw,vh);ctx.restore();ctx.fillStyle=`rgba(120,112,100,${.18+(75-FL.t)/75*.2})`;ctx.fillRect(0,0,vw,vh);return}
-  if(se==='Winter'){ctx.fillStyle='rgba(235,242,255,.18)';ctx.fillRect(0,0,vw,vh)}
+  if(se==='Winter'){ctx.fillStyle='rgba(235,242,255,.05)';ctx.fillRect(0,0,vw,vh)}
   else if(se==='Fall'){ctx.fillStyle='rgba(200,110,40,.05)';ctx.fillRect(0,0,vw,vh)}
   else if(se==='Summer'&&w==='clear'){ctx.fillStyle='rgba(255,220,140,.05)';ctx.fillRect(0,0,vw,vh)}
-  if(w==='cloudy'){ctx.fillStyle='rgba(90,100,115,.12)';ctx.fillRect(0,0,vw,vh)}
+  if(w==='cloudy'){ctx.fillStyle='rgba(90,100,115,.08)';ctx.fillRect(0,0,vw,vh)}
   if(w==='rain'||w==='storm'){const n=w==='storm'?170:110;ctx.fillStyle=`rgba(50,65,90,${w==='storm'?.22:.14})`;ctx.fillRect(0,0,vw,vh);ctx.strokeStyle='rgba(200,215,235,.55)';ctx.lineWidth=1.2*dpr;ctx.beginPath();for(let i=0;i<n;i++){const sp=900+hash(i,2)*400,x=((hash(i,3)*vw*1.3+T*sp*.35*dpr)%(vw*1.3))-vw*.15,y=(hash(i,7)*vh+T*sp*dpr)%vh;ctx.moveTo(x,y);ctx.lineTo(x-4*dpr,y+16*dpr)}ctx.stroke();ctx.fillStyle='rgba(220,230,245,.5)';for(let i=0;i<25;i++){const ph=(T*2+hash(i,11))%1;ctx.globalAlpha=1-ph;ctx.beginPath();ctx.ellipse(hash(i,13)*vw,hash(i,17)*vh,ph*6*dpr,ph*2.5*dpr,0,0,6.3);ctx.fill()}ctx.globalAlpha=1}
   if(w==='storm'){boltT-=1/60;if(boltT<=0){boltT=rr(5,14);boltF=.5;setTimeout(()=>{noiz(1.6,.35,180);tone(45,1.2,'sawtooth',.06,30)},rr(300,1500))}if(boltF>0){boltF-=1/60;ctx.fillStyle=`rgba(235,240,255,${Math.max(0,boltF)*(Math.sin(boltF*40)>0?1:.4)})`;ctx.fillRect(0,0,vw,vh)}}
-  if(w==='fog'){ctx.fillStyle='rgba(205,210,212,.32)';ctx.fillRect(0,0,vw,vh);for(let i=0;i<6;i++){const x=((hash(i,5)*vw+T*8*dpr*(1+i*.2))%(vw*1.6))-vw*.3,y=hash(i,9)*vh,R=(120+hash(i,3)*140)*dpr,g=ctx.createRadialGradient(x,y,0,x,y,R);g.addColorStop(0,'rgba(225,228,230,.35)');g.addColorStop(1,'rgba(225,228,230,0)');ctx.fillStyle=g;ctx.fillRect(x-R,y-R,R*2,R*2)}}
+  if(w==='fog')drawFog(vw,vh);
   if(w==='snow'||se==='Winter'&&w==='cloudy'){const n=w==='snow'?120:30;ctx.fillStyle='rgba(255,255,255,.88)';for(let i=0;i<n;i++){const s_=(1.5+hash(i,4)*2)*dpr,x=(hash(i,3)*vw+Math.sin(T*.8+i)*18*dpr+T*14*dpr)%vw,y=(hash(i,7)*vh+T*(30+hash(i,5)*40)*dpr)%vh;ctx.fillRect(x,y,s_,s_)}}
 }
 /* ---------- mushrooms & sheds ---------- */

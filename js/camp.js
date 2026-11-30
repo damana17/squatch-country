@@ -138,7 +138,7 @@ function campDay(){
 function regrowTrees(){
   if(!S.chopped)return;let n=0;
   S.chopped=S.chopped.filter(k=>{const a=k.split(',').map(Number);if(a.length<3||S.day-a[2]<REGROW)return true;
-    const[x,y]=a;if(at(x,y)!==F||dist(x+.5,y+.5,S.truck.x,S.truck.y)<1.5)return true;set(x,y,TR);n++;return false});
+    const[x,y]=a;if(at(x,y)!==F||dist(x+.5,y+.5,S.truck.x,S.truck.y)<1.5)return true;growTree(x,y);n++;return false});
   if(n){mmCanvas=null;chunks.clear()}}
 
 /* --- the site plan --- */

@@ -20,7 +20,7 @@ function render(){
     if(bait){bx=bait.x*ts+ox-5*p;by=bait.y*ts+oy-6*p;fl=false;fw=10;RR('#f2a0c0',0,0,10,6,.8);E('#c9893a',3,3,1.3,1.3,0,0);E('#c9893a',7,3,1.3,1.3,0,0)}
   }
   const L=[],px=pl.x,py=pl.y;
-  for(let y=Math.max(0,y0-1);y<=Math.min(H-1,y1+3);y++)for(let x=Math.max(0,x0-1);x<=Math.min(W-1,x1+1);x++)if(map[y*W+x]===TR)L.push({y:y+1,tr:1,x,ty:y});
+  for(let y=Math.max(0,y0-1);y<=Math.min(H-1,y1+6);y++)for(let x=Math.max(0,x0-2);x<=Math.min(W-1,x1+2);x++){const u_=UND[y*W+x];if(u_||map[y*W+x]===TR)L.push({y:y+(map[y*W+x]===TR?1:.8),tr:1,x,ty:y})}
   if(S){
     for(const o of OBJ)if(o.x>x0-8&&o.x<x1+8&&o.y>y0-3&&o.y<y1+(o.t==='bldg'?9:6))L.push({y:o.y,f:()=>drawObj(o,o.x*ts+ox,o.y*ts+oy)});
     for(const c_ of S.cams||[])if(c_.x>x0-2&&c_.x<x1+2&&c_.y>y0-2&&c_.y<y1+3)L.push({y:c_.y+.05,f:()=>{const sx=c_.x*ts+ox,sy=c_.y*ts+oy;bx=sx-3*p;by=sy-12*p;fl=false;fw=6;RR('#3a4a2a',0,0,6,7,1);RR('#5a6a3a',.6,.6,4.8,5.8,.8,0);E('#111',3,3,1.3,1.3,0,0);E('#6a8ab0',2.7,2.7,.4,.4,0,0);if(Math.floor(T*2)%3===0)E('#ff3030',5,.9,.35,.35,0,0);LN('#2a2a2a',.4,[[0,2],[-1,2.4]])}});
@@ -42,7 +42,7 @@ function render(){
     for(const r of rocks)L.push({y:r.y,f:()=>{bx=r.x*ts+ox;by=(r.y-r.z)*ts+oy;fl=false;if(r.stick){LN('#6b4423',.7,[[-2.4,-.8+Math.sin(r.t*12)],[2.4,.8-Math.sin(r.t*12)]])}else{E('#8a8a8a',0,0,1.2,1);E('#b8b8b8',-.4,-.3,.4,.3,0,0)}}});
   }
   L.sort((a,b)=>a.y-b.y);
-  for(const it of L){if(it.tr){const v=Math.floor(hash(it.x*7,it.ty*3)*3),s=.9+hash(it.x,it.ty*11)*.25,w=ts*2*s,h=ts*3*s;const near=S&&mode==='foot'&&Math.abs(it.x+.5-px)<1.3&&it.y>py&&it.y-py<2.4;if(near)ctx.globalAlpha=.45;ctx.drawImage(treeImg(TRC[v]),(it.x+.5+tjx(it.x,it.ty))*ts+ox-w/2,(it.ty+1)*ts+oy-h+ts*.15*s,w,h);ctx.globalAlpha=1}else it.f()}
+  for(const it of L){if(it.tr)drawMapTree(it.x,it.ty,ox,oy,px,py);else it.f()}
   for(const pt of parts){ctx.globalAlpha=Math.min(1,pt.life*2)*.85;ctx.fillStyle=pt.c;ctx.beginPath();ctx.arc(pt.x*ts+ox,pt.y*ts+oy,pt.s*p*.6,0,6.283);ctx.fill()}ctx.globalAlpha=1;
   ctx.restore();
   if(!S){paperOverlay(vw,vh);return}
