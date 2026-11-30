@@ -258,6 +258,7 @@ function drawSquatch(s,sx,sy){
   fl=false;
 }
 function drawStore(sx,sy){
+  if(typeof drawStoreArt==='function')return drawStoreArt(sx,sy); // js/mountain-towns.js
   bx=sx-56*p;by=sy-80*p;fl=false;fw=112;const night=dark()>.3;
   RR('#5a3a24',-3,72,118,8,1);RR('#8c5c36',0,14,112,60,1);for(let y=18;y<74;y+=4)LN('#6e4528',.35,[[0,y],[112,y]],.6);
   PG('#4a2618',[[-5,15],[56,-3],[117,15]]);for(let i=1;i<5;i++)LN('#5e3322',.5,[[-5+i*15.25,15-i*4.5],[117-i*15.25,15-i*4.5]],.5);
