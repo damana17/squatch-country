@@ -110,6 +110,7 @@ Keep the right version (or combine both), delete the marker lines, then `git add
 | `js/garden-tend.js` | Hands-on garden tending minigame: watering, weeds and slugs, graded per bed |
 | `js/hunt.js` | Skillful hunting: wind and scent, alert meters, snapping sticks, scope sway and breath, bullet drop and drift, lead, shot angles, blood reading, pushing, kill grades |
 | `js/hunt-lure.js` | Hunting Kit: game calls (rhythm minigame), cover scent, deer decoy, bait pile, ground blind; lured animals walk in and stand broadside |
+| `js/belts.js` | Tool belts: saved tool bar loadouts, switch button and B key, belt editor in the Tools tab |
 | `js/shady.js` | Shady score (drugs, Rusty's lab, poaching, foraging) |
 | `js/photography.js` | Photography skill, painted landmark photos, Pioneer photo assignments, album |
 | `js/photo-spots.js` | More photo spots (Columbia Gorge, Beaver, Wind Mountain, Drano Lake, Mt. Hood from Underwood, Ape Cave, Panther Creek Falls, Falls Creek Falls): their viewpoints, paintings and photo jobs. Add new spots here |
