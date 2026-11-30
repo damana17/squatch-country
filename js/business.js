@@ -74,13 +74,7 @@ const CABIN_ADDONS=[
 ];
 ITEMS['Garden Veggies']={sell:8,en:10};
 function cabinHas(k){return!!(S&&S.base&&S.base.cabin&&S.base.add&&S.base.add[k])}
-function cabinAddons(){
-  const b=S.base,w=lv('Woodcraft');b.add=b.add||{};
-  let h=`<h2>Add on to the cabin</h2><p class=sub>Money, firewood and know-how. You have $${S.money} and ${inv('Firewood')} firewood. Woodcraft ${w}.</p>`;
-  for(const[k,n,c,fw,need,d]of CABIN_ADDONS)h+=`<div class=row><div><b>${esc(n)}</b><small>${esc(d)}${!b.add[k]?` · ${fw} firewood${w<need?` · needs Woodcraft ${need}`:''}`:''}</small></div><div class=r>${b.add[k]?'<span class=price>Built</span>':`<span class=price>$${c.toLocaleString()}</span><button class=btn data-a=b data-v=${k} ${w>=need&&S.money>=c&&inv('Firewood')>=fw?'':'disabled'}>Build</button>`}</div></div>`;
-  h+='<div class=btns><button class="btn hot" data-a=close>Done</button></div>';
-  openModal(h,{b:k=>{const a=CABIN_ADDONS.find(x=>x[0]===k);if(!a||b.add[k]||w<a[4]||S.money<a[2]||inv('Firewood')<a[3])return;S.money-=a[2];give('Firewood',-a[3]);b.add[k]=1;xp('Woodcraft',20+a[3]*2);S.time+=120;sfx.goal();toast(`${a[1]} built. It\'s lookin\' like a real homestead.`);cabinAddons()}});
-}
+// cabinAddons lives in js/camp.js (add-ons take days to build)
 // Drawn with the cabin sprite: things behind it first, then things in front
 function cabinBack(){
   if(cabinHas('tower')){LN('#5a3a22',.8,[[-9,21],[-6,-14]]);LN('#5a3a22',.8,[[-1,21],[-4,-14]]);LN('#5a3a22',.4,[[-8,10],[-2,4]]);LN('#5a3a22',.4,[[-2,10],[-8,4]]);RR('#7a5030',-9,-20,8,6,.5);PG('#3a3a3a',[[-10,-20],[-5,-25],[0,-20]])}

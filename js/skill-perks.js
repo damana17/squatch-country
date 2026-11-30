@@ -34,6 +34,7 @@ function skillSellMult(n){const it=ITEMS[n]||{};let m=1;
   if(it.dish)m*=1+.05*(L_('Cooking')-1)+(L_('Cooking')>=6?.25:0);
   if(it.craft)m*=(1+.04*(L_('Woodcraft')-1))*(cabinHas('shop')?1.15:1);
   if(/(Head|Hide|Pelt)$/.test(n)&&L_('Hunting')>=9)m*=2;
+  if(it.crop&&lv('Gardening')>=10)m*=1.25;
   return m*coolerMult(n)}
 
 /* ---------- fishing ---------- */

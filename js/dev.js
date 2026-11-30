@@ -42,7 +42,7 @@ function devApply(f){
   S.xp=S.xp||{};for(const k of SKILLS)S.xp[k]=XPT[f.skills[k]-1];
   S.shady=f.shady;
   if(f.items)devAllItems();
-  if(f.own){S.biz=S.biz||{};S.bizUp={};for(const id of BIZ_ORDER){S.biz[id]=1;S.bizUp[id]={};for(const u of BUSINESS[id].ups)S.bizUp[id][u[0]]=1}S.base=S.base||{};S.base.cabin=1;S.base.add={};for(const a of CABIN_ADDONS)S.base.add[a[0]]=1}
+  if(f.own){S.biz=S.biz||{};S.bizUp={};for(const id of BIZ_ORDER){S.biz[id]=1;S.bizUp[id]={};for(const u of BUSINESS[id].ups)S.bizUp[id][u[0]]=1}S.base=S.base||{};S.base.cabin=1;S.base.add={};for(const a of CABIN_ADDONS)S.base.add[a[0]]=1;S.base.chest=1;S.base.smoke=1;S.storage=S.storage||{}}
   if(act()!==1){S.day=SEASONS.indexOf(f.season)*28+f.day;S.time=f.hour*60;S.weather=f.weather}
   hudCache='';save();
 }
