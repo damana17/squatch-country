@@ -70,9 +70,9 @@ function drawSled(sx,sy,h,rider){
     if(rider)vRider(sx-3.6*p,sy,2,5.4,fl?'l':'r');
     psh(gls,pPg([[16,6.6],[14.6,2.4],[17,3.6],[19.4,6.4]]),{ink:.36,dark:0});cLimb('#3c4448',[[.5,[[15,6.4],[13.2,4.6]]]]);
   }else{bx=sx-8*p;by=sy-20*p;fl=false;fw=16;const down=dy>0;SHD(8,19.2,8,1.6);
-    for(const x of[1.6,14.4])cLimb('#3c4448',[[.9,down?[[x,12],[x,20]]:[[x,2],[x,9]]]]);
-    if(down){psh(blk,vBox(4.6,0,6.8,10,1.2),vInk({dark:0}));for(let i=0;i<4;i++)LN('#5a5456',.4,[[5.2,1.4+i*1.6],[10.8,1.4+i*1.6]]);if(rider)vRider(sx,sy-7*p,4,-1.4,'d');psh(red,pCv([[3,10],[8,8.6],[13,10],[13.6,15],[11,18.6],[5,18.6],[2.4,15]]),vInk({dark:.6}));PG('#f4e8d0',[[7,10],[9,10],[8.6,17.6],[7.4,17.6]],0);psh(gls,pCv([[4.6,10.4],[8,9],[11.4,10.4],[11,12.4],[5,12.4]]),{ink:.36,dark:0});for(const x of[5.4,10.6])psh('#fff2b0',pEl(x,16.6,.9,.8),{ink:.34,dark:0})}
-    else{psh(red,pCv([[3.4,4],[8,.4],[12.6,4],[13,9],[8,10.4],[3,9]]),vInk({dark:.6}));psh(gls,pCv([[5,5.4],[8,4],[11,5.4],[10.6,7],[5.4,7]]),{ink:.36,dark:0});psh(blk,vBox(4.4,8,7.2,11.6,1.2),vInk({dark:0}));for(let i=0;i<4;i++)LN('#5a5456',.4,[[5,14.4+i*1.3],[11,14.4+i*1.3]]);psh(blk,pCv([[5.2,8],[10.8,8],[11,13],[5,13]]),vInk({dark:.3}));RR('#e04428',6,13,4,.8,.2,.3);if(rider)vRider(sx,sy-5*p,3,-.4,'u')}
+    for(const x of[.6,15.4])cLimb('#3c4448',[[.9,down?[[x,12],[x,20]]:[[x,2],[x,9]]]]);
+    if(down){psh(blk,vBox(4.6,0,6.8,10,1.2),vInk({dark:0}));for(let i=0;i<4;i++)LN('#5a5456',.4,[[5.2,1.4+i*1.6],[10.8,1.4+i*1.6]]);if(rider)vRider(sx,sy-7*p,4,3.2,'d');psh(red,pCv([[3,10],[8,8.6],[13,10],[13.6,15],[11,18.6],[5,18.6],[2.4,15]]),vInk({dark:.6}));PG('#f4e8d0',[[7,10],[9,10],[8.6,17.6],[7.4,17.6]],0);psh(gls,pCv([[4.6,10.4],[8,9],[11.4,10.4],[11,12.4],[5,12.4]]),{ink:.36,dark:0});for(const x of[5.4,10.6])psh('#fff2b0',pEl(x,16.6,.9,.8),{ink:.34,dark:0})}
+    else{psh(red,pCv([[3.4,4],[8,.4],[12.6,4],[13,9],[8,10.4],[3,9]]),vInk({dark:.6}));psh(gls,pCv([[5,5.4],[8,4],[11,5.4],[10.6,7],[5.4,7]]),{ink:.36,dark:0});psh(blk,vBox(4.4,8,7.2,11.6,1.2),vInk({dark:0}));for(let i=0;i<4;i++)LN('#5a5456',.4,[[5,14.4+i*1.3],[11,14.4+i*1.3]]);psh(blk,pCv([[5.2,8],[10.8,8],[11,13],[5,13]]),vInk({dark:.3}));RR('#e04428',6,13,4,.8,.2,.3);if(rider){const pn=lookOpts().pants||'#3f5c86';vRider(sx,sy-5*p,5,2.2,'u');for(const x of[4,12])psh(pn,pCv([[x-1.4,10.6],[x+1.4,10.6],[x+1.8,13.4],[x+1,16.6],[x-1,16.6],[x-1.8,13.4]]),{ink:.4,dark:.5})}}
   }
   fl=false}
 function drawCanoe(sx,sy,dx,dy,rider){
@@ -85,9 +85,14 @@ function drawCanoe(sx,sy,dx,dy,rider){
     if(rider)vRider(sx-.6*p,sy,5.4,2.6,fl?'l':'r');else{for(const x of[7,18])LN('#d8b070',.7,[[x,2.2],[x+1.6,2.2]])}
     vCanoeHull(0,26,2.6,hull);wake(13,6.4,13);
     if(rider){paddle(11.6-st*.4,-5,9.4+st*1.2,3.6);if(pl.sip>0){RR('#c9d0d8',15.4,pl.sip>1.8?-9:-3,1.6,2.6,.4);RR('#2e5fa8',15.4,pl.sip>1.8?-8.4:-2.4,1.6,.9,.2,0)}}
-  }else{bx=sx-4*p;by=sy-14*p;fl=false;fw=8;
-    psh(hull,pCv([[4,-2],[7.2,3],[8.2,12],[7.4,21],[4,27.6],[.6,21],[-.2,12],[.8,3]]),vInk({dark:.6}));psh('#8a5c30',pCv([[4,1],[6.2,5],[6.9,12],[6.2,19.4],[4,24],[1.8,19.4],[1.1,12],[1.8,5]]),{ink:.36,dark:.6});for(const y of[6,10,15,19])LN('#6a4420',.36,[[1.8,y],[6.2,y]]);for(const y of[7.4,17.6])LN('#d8b070',.9,[[1.2,y],[6.8,y]]);
-    if(rider){vRider(sx,sy-1*p,6,0,dy<0?'u':'d');paddle(-1.4,9.6+st*.6,-2.6,14+st)}
+  }else{bx=sx-6*p;by=sy-14*p;fl=false;fw=12;const up=dy<0,pants=lookOpts().pants||'#3f5c86';
+    // a little wider than true so a person fits between the gunwales
+    psh(hull,pCv([[6,-2.4],[10,3],[11.6,12],[10,21],[6,28],[2,21],[.4,12],[2,3]]),vInk({dark:.7}));psh('#8a5c30',pCv([[6,1],[8.8,5],[9.9,12],[8.8,19.4],[6,24.4],[3.2,19.4],[2.1,12],[3.2,5]]),{ink:.36,dark:.7});for(const y of[6,10,15,19])LN('#6a4420',.36,[[3,y],[9,y]]);for(const y of[7,17.8])LN('#d8b070',1,[[2.2,y],[9.8,y]]);
+    if(rider){const knee=()=>{for(const x of[4.1,7.9])psh(pants,pEl(x,up?13.4:15.6,1.5,1.5),{ink:.4,dark:.4})};
+      if(up)knee();vRider(sx,sy,8.6,-1.2,up?'u':'d');if(!up)knee();
+      // gunwale back over the hips, so you sit in it
+      if(up)psh(hull,pCv([[1,14.6],[6,16.4],[11,14.6],[10.6,17.4],[6,18.8],[1.4,17.4]]),{ink:0,dark:0}),LN('#d8b070',1,[[2,16.4],[10,16.4]]),psh('#8a5c30',pCv([[3,17.4],[9,17.4],[8.4,20],[6,24],[3.6,20]]),{ink:0,dark:.4});
+      paddle(-.6,9+st*.6,-2.6,14+st)}
   }
   fl=false;
 }
