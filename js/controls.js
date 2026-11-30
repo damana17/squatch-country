@@ -92,7 +92,9 @@ let stickyQ={};
 function keepPick(k,arr){if(!(k in stickyQ))stickyQ[k]=pick(arr);return stickyQ[k]}
 function closeModal(){$('#modal').hidden=true;paused=false;modalH={};stickyQ={}}
 $('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;sfx.click();const a=b.dataset.a;if(a==='close')return closeModal();if(modalH[a])modalH[a](b.dataset.v)});
-function say(title,text,btns=[['OK','close']],h={}){openModal(`<h2>${esc(title)}</h2>${String(text).split('\n').map(l=>`<p>${esc(l)}</p>`).join('')}<div class=btns>${btns.map((b,i)=>`<button class="btn${i===0?' hot':''}" data-a="${b[1]}">${esc(b[0])}</button>`).join('')}</div>`,h)}
+function say(title,text,btns=[['OK','close']],h={}){
+  if(talkCtx){const c=talkCtx;talkCtx=null;if(btns.length===1&&btns[0][1]==='close'&&title===c.n.name)return talkOpen(c.n,text)} // a plain line becomes a conversation (js/talk.js)
+  openModal(`<h2>${esc(title)}</h2>${String(text).split('\n').map(l=>`<p>${esc(l)}</p>`).join('')}<div class=btns>${btns.map((b,i)=>`<button class="btn${i===0?' hot':''}" data-a="${b[1]}">${esc(b[0])}</button>`).join('')}</div>`,h)}
 function award(id){if(S.flags[id])return;S.flags[id]=true;const g=GOALS.find(x=>x[0]===id);if(!g)return;if(g[2])S.money+=g[2];sfx.goal();toast(`Journal: ${g[1]}${g[2]?` (+$${g[2]})`:''}`)}
 function fmtTime(m){let h=Math.floor(m/60)%24;const mm=String(Math.floor(m%60/10)*10).padStart(2,'0'),ap=h<12?'AM':'PM';h=h%12||12;return`${h}:${mm} ${ap}`}
 let hudCache='';

@@ -42,11 +42,11 @@ function sceneAction(){
     else if(c==='T'&&sc.kind==='diner')cand(d+.3,'Grab a table and order',()=>dinerMenu());
     else interiorCands(sc,c,d,cand);
   }
-  for(const n of sc.npc||[])if(n.act)cand(dist(pl.x,pl.y,n.x,n.y)+.25,n.cat?'Pet the cat':`Talk to ${n.name}`,()=>INTERIOR_ACTS[n.act]());else if(n.marla)cand(dist(pl.x,pl.y,n.x,n.y),'Talk to Doc Marla',marlaMenu);else if(n.quiet){if(!n.cell)cand(dist(pl.x,pl.y,n.x,n.y)+.2,'Talk to Sheriff Pruitt',sheriffTalk)}else if(!n.bartender){const d=dist(pl.x,pl.y,n.x,n.y);if(sc.kind==='diner')cand(d,`Order from ${n.name}`,()=>dinerMenu());else if(n.lines)cand(d,`Talk to ${n.name}`,()=>chatNPC(n));else cand(d,`Talk to ${n.name}`,()=>say(n.name,pick(LORE)))}
+  for(const n of sc.npc||[])if(n.act)cand(dist(pl.x,pl.y,n.x,n.y)+.25,n.cat?'Pet the cat':`Talk to ${n.name}`,()=>n.cat?INTERIOR_ACTS[n.act]():talkStart(n,()=>INTERIOR_ACTS[n.act]()));else if(n.marla)cand(dist(pl.x,pl.y,n.x,n.y),'Talk to Doc Marla',marlaMenu);else if(n.quiet){if(!n.cell)cand(dist(pl.x,pl.y,n.x,n.y)+.2,'Talk to Sheriff Pruitt',sheriffTalk)}else if(!n.bartender){const d=dist(pl.x,pl.y,n.x,n.y);if(sc.kind==='diner')cand(d,`Order from ${n.name}`,()=>dinerMenu());else if(n.lines)cand(d,`Talk to ${n.name}`,()=>chatNPC(n));else cand(d,`Talk to ${n.name}`,()=>talkOpen(n))}
   return best;
 }
 const LORE=["Back in 1924, miners up Ape Canyon swore a bunch of hairy apes chucked rocks at their cabin all night. Been called Ape Canyon ever since.","Skamania County passed a law in 1969 makin' it illegal to kill a Sasquatch. Law's still on the books, more or less.","I heard 'em knockin' on trees up the Wind River one night. Wood knocks. Ain't no woodpecker does that at midnight.","Fella found a footprint by Ape Cave, seventeen inches. Plaster cast's in somebody's garage.","You want to see him, you gotta sit still. Real still. And bring food. He likes sweets."];
-function chatNPC(n){const t=TOWN_OF[S.scene];if(act()===2&&t&&rep(t)<25)return say(n.name,pick(['We don\'t get a lot of city folk. We like it that way.','You\'re Dale\'s kin? Figures.','Help out around here and maybe folks\'ll talk to you.']));say(n.name,pick(n.lines||LORE))}
+function chatNPC(n){const t=TOWN_OF[S.scene];if(act()===2&&t&&rep(t)<25)return say(n.name,pick(['We don\'t get a lot of city folk. We like it that way.','You\'re Dale\'s kin? Figures.','Help out around here and maybe folks\'ll talk to you.']));talkOpen(n,n.lines?pick(n.lines):null)}
 function aisle(c){
   const[cat,list]=GROC[c],pn=$('#panel'),sc=$('#modal').hidden?0:pn.scrollTop;
   let h=`<h2>${esc(cat)}</h2><p><b>You've got $${S.money}</b></p>`;
@@ -64,9 +64,9 @@ function dinerMenu(){const sc=sc_(),w=sc.npc[0];
   openModal(h,{eat:n=>{const e=sc.menu.find(x=>x[0]===n);closeModal();eatOut(...e)},clue:()=>askClue(TOWN_OF[S.scene]),togo:n=>{const e=sc.togo.find(x=>x[0]===n);if(S.money<e[1])return;S.money-=e[1];give(n);sfx.pick();dinerMenu()}});
 }
 function barMenu(){const sc=sc_(),b=sc.npc.find(n=>n.bartender);
-  const opts=[['draft','Draft beer',4,'Drink it here'],['shot','Shot of whiskey',5,'Burns goin\' down'],['six','Six-pack to go',9,'For the campfire'],['round','Buy the bar a round',20,'Loosens lips. Locals talk Squatch.'],['ask','Ask about Bigfoot',0,'Free, and worth every penny']];
+  const opts=[['draft','Draft beer',4,'Drink it here'],['shot','Shot of whiskey',5,'Burns goin\' down'],['six','Six-pack to go',9,'For the campfire'],['round','Buy the bar a round',20,'On you'],['ask',`Talk to ${b.name}`,0,'']];
   let h=`<h2>${esc(sc.name)}</h2><p class="sub quote">${esc(b.name)}: "${esc(keepPick('bar:'+b.name,b.lines))}"</p><p><b>You've got $${S.money}</b>${buzz>=2?' · You\'re feelin\' it':''}</p>`;
-  for(const[k,n,pr,d]of opts)h+=`<div class=row><div><b>${n}</b><small>${d}</small></div><div class=r>${pr?`<span class=price>$${pr}</span>`:''}<button class=btn data-a=${k} ${S.money<pr?'disabled':''}>${pr?'Order':'Ask'}</button></div></div>`;
+  for(const[k,n,pr,d]of opts)h+=`<div class=row><div><b>${n}</b><small>${d}</small></div><div class=r>${pr?`<span class=price>$${pr}</span>`:''}<button class=btn data-a=${k} ${S.money<pr?'disabled':''}>${pr?'Order':'Talk'}</button></div></div>`;
   h+=`<div class=row><div><b>Work a shift</b><small>3 hours behind the bar. Hospitality ${lv('Hospitality')}</small></div><div class=r><button class=btn data-a=shift>Work</button></div></div><div class=row><div><b>Darts</b><small>$3, nine darts, beat the house to win $8</small></div><div class=r><button class=btn data-a=darts ${S.money<3?'disabled':''}>Play</button></div></div><div class=row><div><b>Arm wrestle</b><small>$10 bet, pays $25</small></div><div class=r><button class=btn data-a=arm ${S.money<10?'disabled':''}>Go</button></div></div>`;
   if(S.scene==='bar_cougar')h+=clueRow('Cougar')+bizRow('tavern');
   h+='<div class=btns><button class="btn hot" data-a=close>Close my tab</button></div>';
@@ -74,17 +74,10 @@ function barMenu(){const sc=sc_(),b=sc.npc.find(n=>n.bartender);
   openModal(h,{draft:()=>{if(!pay(4))return;closeModal();addRep(TOWN_OF[S.scene],1);buzz+=1;S.energy=Math.min(100,S.energy+5);S.time+=15;pl.sip=2.5;noiz(.15,.2,7000);toast(BEERL[Math.min(BEERL.length-1,Math.ceil(buzz)-1)])},
     shot:()=>{if(!pay(5))return;closeModal();buzz+=1.6;S.energy=Math.min(100,S.energy+3);S.time+=5;toast(pick(['Whoo. That\'ll put hair on your chest.','Tastes like a campfire. In a good way.','Earl slaps the bar. "Atta boy!"']))},
     six:()=>{if(!pay(9))return;give('Beer',6);sfx.pick();barMenu()},
-    round:()=>{if(!pay(20))return;closeModal();addRep(TOWN_OF[S.scene],6);rumor()},clue:()=>askClue(TOWN_OF[S.scene]),
-    ask:()=>{closeModal();say('Old timer at the bar',pick(LORE))},darts:()=>{closeModal();dartsGame()},shift:barShift,biz:()=>bizMenu('tavern'),arm:()=>{closeModal();armGame()}});
+    round:()=>{if(!pay(20))return;closeModal();addRep(TOWN_OF[S.scene],6);barRound()},clue:()=>askClue(TOWN_OF[S.scene]),
+    ask:()=>{closeModal();talkOpen(b)},darts:()=>{closeModal();dartsGame()},shift:barShift,biz:()=>bizMenu('tavern'),arm:()=>{closeModal();armGame()}});
 }
 function zoneAt(x,y){if(y>174)return'the Columbia';for(const[n,zx,zy,r]of ZONES)if(dist(x,y,zx,zy)<r)return n;return'the deep timber'}
-function rumor(){
-  const o=S.sceneRet||pl;
-  if(!evid.length){say('The whole bar\'s talkin\'','Everybody\'s got a story, but nobody\'s seen fresh sign today. Try again tomorrow.');return}
-  const e=evid.reduce((a,b)=>dist(o.x,o.y,a.x,a.y)<dist(o.x,o.y,b.x,b.y)?a:b);S.rumor={x:e.x,y:e.y};
-  const dirs=['east','southeast','south','southwest','west','northwest','north','northeast'],k=((Math.round(Math.atan2(e.y-o.y,e.x-o.x)/(Math.PI/4))%8)+8)%8;
-  say('A logger leans in close',`"Bought me a beer, so I'll tell ya. Saw somethin' big cross the road out near ${zoneAt(e.x,e.y)}, ${dirs[k]} of here. Left tracks like snowshoes."\nIt's marked on your map with a red X.`);
-}
 function playPool(){if(S.money<5)return toast('Need five bucks to play.');S.time+=20;if(rnd()<.5){S.money+=5;sfx.goal();toast(pick(['Sank the eight ball. +$5','Earl says you got lucky. +$5','Ran the table. +$5']))}else{S.money-=5;sfx.miss();toast(pick(['Scratched on the eight. -$5','Got hustled by a guy named Dusty. -$5','Ball jumped the table. -$5']))}}
 function jukebox(){if(S.money<1)return toast('Need a buck.');S.money-=1;const n=[392,440,494,523,494,440,392,330,392,440,392];n.forEach((f,i)=>tone(f,.22,'triangle',.05,0,i*.24));toast(pick(['Somethin\' with a steel guitar.','A song about a truck. And a dog.','Earl starts two-steppin\' by himself.']))}
 const TSTYLE=['log','river','west','alpine','west','log','river'];

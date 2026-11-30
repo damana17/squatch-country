@@ -12,11 +12,15 @@ const BOARD_POOL={Cougar:[['Rainbow Trout',3,30],['Firewood',4,25],['Venison',1,
   'Home Valley':[['Firewood',6,40],['Steelhead',1,45],['Chinook Salmon',1,75],['Cutthroat Trout',2,30],['Smallmouth Bass',2,30]],
   Cook:[['Steelhead',2,85],['Smoked Salmon',1,130],['Chinook Salmon',1,70],['Walleye',2,40],['Firewood',4,30]],
   Underwood:[['Huckleberries',12,45],['Huckleberry Pie',1,25],['Firewood',6,35],['Venison',1,45],['Elk Meat',1,70]]};
+// Can you actually get this right now? (season, gear, skill) Boards and odd jobs only ask for things you can.
+function canSupply(n){if(n==='Huckleberries')return ripe();if(n==='Smoked Salmon'||n==='Venison Jerky')return!!(S.base&&S.base.smoke);if(n==='Blobsquatch Photo')return S.ev>=3;if(n==='Bear Meat')return lv('Hunting')>=3&&season()!=='Winter';return true}
+// The fewest days a board job will give you for things that take a while
+const MIN_DAYS={'Smoked Salmon':4,'Blobsquatch Photo':5,'Elk Meat':4,Venison:3,'Chinook Salmon':3,Steelhead:3,Kokanee:3,Firewood:2};
 function boardMenu(town){
   S.boards=S.boards||{};let b=S.boards[town];if(!b){b=S.boards[town]=[];}
   for(const j of b)if(j[3]===undefined)j[3]=S.day+3+Math.floor(rnd()*3);
   const gone=b.filter(j=>j[3]<S.day);if(gone.length)S.boards[town]=b=b.filter(j=>j[3]>=S.day);
-  const pool=BOARD_POOL[town];while(b.length<2){const c=pick(pool.filter(x=>!b.some(y=>y[0]===x[0]))),days=2+Math.floor(rnd()*5),rush=days<=3;b.push([c[0],c[1],rush?Math.round(c[2]*1.3):c[2],S.day+days,rush])}
+  const pool=BOARD_POOL[town];while(b.length<2){const c=pick(pool.filter(x=>canSupply(x[0])&&!b.some(y=>y[0]===x[0]))),days=Math.max(MIN_DAYS[c[0]]||2,2+Math.floor(rnd()*5)),rush=days<=3;b.push([c[0],c[1],rush?Math.round(c[2]*1.3):c[2],S.day+days,rush])}
   let h=`<h2>${esc(town)} Help Wanted</h2><p class=sub>Folks around here trust ${esc(town)} people who help out. Your standing: <b>${repName(rep(town))}</b> (${rep(town)}/100)</p>`;
   if(gone.length)h+=`<p class=sub>Somebody else filled ${gone.map(j=>j[0]).join(' and ')} before you got here.</p>`;
   const dueTxt=d=>{const k=d-S.day;return k<=0?'due today':k===1?'due tomorrow':`due in ${k} days`};
@@ -178,8 +182,8 @@ function marlaMenu(){
   const opts=[['Blobsquatch Photo',60],['Blurry Squatch Photo',250]];
   let h=`<h2>Doc Marla</h2><p class=sub>"Sasquatch researcher, thirty-one years. I pay for evidence. Good evidence, anyway."</p>`;
   for(const[n,pr]of opts)h+=`<div class=row><div><b>Sell a ${esc(n)}</b><small>You have ${inv(n)}</small></div><div class=r><span class=price>$${pr}</span><button class=btn data-a=sell data-v="${esc(n)}" ${inv(n)?'':'disabled'}>Sell</button></div></div>`;
-  h+=`<div class=row><div><b>Where's it been seen lately?</b><small>She points you at fresh sign</small></div><div class=r><button class=btn data-a=tip>Ask</button></div></div>`+clueRow('Carson')+'<div class=btns><button class="btn hot" data-a=close>Thanks, Doc</button></div>';
-  openModal(h,{sell:n=>{const pr=opts.find(x=>x[0]===n)[1];if(!inv(n))return;give(n,-1);S.money+=pr;addRep('Carson',5);sfx.goal();marlaMenu()},tip:()=>{closeModal();rumor()},clue:()=>askClue('Carson')});
+  h+=`<div class=row><div><b>Talk with her</b></div><div class=r><button class=btn data-a=tip>Talk</button></div></div>`+clueRow('Carson')+'<div class=btns><button class="btn hot" data-a=close>Thanks, Doc</button></div>';
+  openModal(h,{sell:n=>{const pr=opts.find(x=>x[0]===n)[1];if(!inv(n))return;give(n,-1);S.money+=pr;addRep('Carson',5);addTrust('Doc Marla',n==='Blurry Squatch Photo'?10:4);sfx.goal();marlaMenu()},tip:()=>{closeModal();talkOpen({name:'Doc Marla'},pick(['She caps her pen. "Yes?"','"Sit, if you\'re sitting. I\'ve got casts drying."']))},clue:()=>askClue('Carson')});
 }
 function cellTalk(){const s=ST();if(!s||s.act<3)return say('Sheriff Pruitt','Step away from the cell.');if(s.daleFree||s.ending==='keeper')return toast('The cell\'s empty. Dale\'s home.');if(s.act===3&&inv('Carved Tooth')&&!s.f1980)return say('Uncle Dale',`You got the tooth. Good. Sit down, ${pName()}. There\'s somethin\' you oughta know about 1980.`,[['Hear it','go'],['Later','close']],{go:()=>{closeModal();startFlash()}});say('Uncle Dale',pick(['Find it, kid.','Bring donuts. Maple bars. It\'s got a sweet tooth.','Hold still and let it come to you. Like fishin\'.']))}
 function momCall(){const s=ST();if(!s||s.act<2||s.act>4||s.daleFree)return'';return'\n\n'+pick(['Mom calls the motel: "'+pName()+', is he out yet? Why isn\'t he out yet? Are you eating?"','Mom calls: "Your Uncle Dale once drove a tractor into the Columbia. Just so you know what you\'re dealing with."','Mom calls: "Have you tried being nice to people? Bring them pie."','Mom calls: "Twenty-five THOUSAND? For an eighty-two-year-old? Keep working on it, sweetie."'])}

@@ -113,11 +113,11 @@ function treePic(i,fpv,v){
 
 /* ---------- which kind grows where ---------- */
 const GROVES=[[104,103,9],[103,124,11],[92,103,8],[149.5,88,9],[147,110,8],[158,108,7],[52,60,7]];
-function nearWater(x,y,r){for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const t=at(x+dx,y+dy);if(t===RV||t===LK||t===DP||t===CR)return true}return false}
+function treeNearWater(x,y,r){for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const t=at(x+dx,y+dy);if(t===RV||t===LK||t===DP||t===CR)return true}return false}
 // Returns a kind index. solidOnly: camp trees, the map edge, and trees that grow back solid.
 function pickTree(x,y,solidOnly){
   const r=hash(x*13+7,y*29+3),r2=hash(x*31+11,y*17+5),age=fbm(x/8+60,y/8+20),mix=fbm(x/5+140,y/5+80),
-    high=clamp((56-y)/34,0,1)+(x>150&&y<86?.35:0),east=x>166,gorge=y>148,wet=nearWater(x,y,2),blast=dist(x,y,22,15)<24||dist(x,y,124,86)<17,grove=GROVES.some(([a,b,q])=>dist(x,y,a,b)<q);
+    high=clamp((56-y)/34,0,1)+(x>150&&y<86?.35:0),east=x>166,gorge=y>148,wet=treeNearWater(x,y,2),blast=dist(x,y,22,15)<24||dist(x,y,124,86)<17,grove=GROVES.some(([a,b,q])=>dist(x,y,a,b)<q);
   const choose=list=>{const l=list.filter(([id])=>!solidOnly||TKINDS[TID[id]].solid);let s=0;for(const q of l)s+=q[1];let k=r*s;for(const[id,q]of l){k-=q;if(k<=0)return TID[id]}return TID.doug};
   if(blast&&r2<.6)return choose([['burnt',4],['snag',1],['doug_young',3],['alder',3],['noble_young',2],['fern',2],['subalp_young',2],['doug',.5]]);
   if(grove)return choose([['doug_old',2.2],['cedar_old',2],['hem',1.2],['hem_young',2.6],['cedar_young',2],['vine',2],['yew',1.4],['fern',4],['salal',2],['snag',.6],['stump',.5]]);
