@@ -36,6 +36,7 @@ function startGame(saved,smode){
   fixSavedSpots();
   if(!S.weather)pickWeather();spawnAnimals();spawnEvidence();spawnChains();spawnForage();buildNPCs();if(!S.rq&&questsOn())rqDay();buildRQMarks();FL=null;bait=null;sq=null;fishing=null;dayLog={fish:0,meat:0,money0:S.money};dogP.x=pl.x;dogP.y=pl.y;
   if(S.scene&&!SCN[S.scene])S.scene=null;
+  if(S.scene&&!sceneFree(pl.x,pl.y)){const rw=SCN[S.scene].rows;pl.x=rw[rw.length-1].indexOf('E')+1;pl.y=rw.length-1.5} // the room was rearranged since this save: stand at the door
   started=true;$('#title').hidden=true;$('#title').style.display='none';hudCache='';lastZone='';updZone();buildHotbar();updHotbar();
   paused=false;
   if(!saved&&smode==='story'){newStory();hudCache='';spawnEvidence()}

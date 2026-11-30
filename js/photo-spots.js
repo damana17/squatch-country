@@ -30,6 +30,9 @@ const SPOTS={
   fallscreek:{name:'Falls Creek Falls',where:'Falls Creek Falls',at:()=>[94.6,104.4],target:[.5,.45],
     tip:'Go tall. Fit all three tiers from the top lip to the bottom pool.',
     blurb:'Falls Creek drops out of a slot in the basalt in three big steps, a couple hundred feet top to bottom. The spray keeps everything green.'},
+  canopy:{name:'Old-growth canopy',where:'Top of the Canopy Crane',at:null,target:[.5,.45],
+    tip:'Ride the gondola from the Canopy Crane in Stabler. Get the treetops rolling out to the mountain.',
+    blurb:'Two hundred and fifty feet up, the gondola sways over a sea of old-growth treetops. Mist hangs in the hollows, and Mt. Adams floats on the horizon.'},
   apecave:{name:'Ape Cave',where:'Ape Cave',at:()=>[123.6,85.6],target:[.5,.56],
     tip:'Center the dark mouth and keep some of the mossy rim in frame.',
     blurb:'A lava tube from an old St. Helens flow, more than two miles long. The mouth breathes cold air, even in August.'}
@@ -221,7 +224,22 @@ function phFallsCreek(g,W,H,D,c,r){
   for(let i=0;i<(D>.5?7:4);i++){const x=W*(.1+r()*.8),y=H*(.9+r()*.08),s=W*(.03+r()*.05);g.fillStyle='#45443f';g.beginPath();g.ellipse(x,y,s,s*.5,0,0,7);g.fill();g.fillStyle=winter?'#eef2f4':'#5e8e30';g.beginPath();g.ellipse(x-s*.1,y-s*.3,s*.7,s*.18,0,0,7);g.fill()}
   phWeather(g,W,H,c,D,r);
 }
-Object.assign(PH_SCENES,{panther:phPanther,fallscreek:phFallsCreek,gorge:phGorge,beaver:phBeaver,windmtn:phWindMtn,drano:phDrano,hood:phHood,apecave:phApeCave});
+function phCanopy(g,W,H,D,c,r){
+  const se=c.se,winter=se==='Winter',hz=phSkyCols(c)[2];
+  phSky(g,W,H,c,D,r,.42);
+  // Mt. Adams far off on the horizon
+  phMountain(g,W,H,[[.55,.44],[.62,.36],[.68,.3],[.72,.285],[.76,.3],[.82,.37],[.9,.44]],phMix('#6a6876',hz,.45),phMix('#f6f8fb',hz,.2),winter?.42:.37,Math.min(D,.5),r,c,hz,null);
+  phRidge(g,W,H,.43,.04,phMix('#5a7080',hz,.6),9,D);phRidge(g,W,H,.48,.05,phMix('#3e5a50',hz,.45),14,D);
+  // rolling layers of treetops, mist pooling between them
+  const layers=[[.5,.04,.07,.6],[.58,.06,.1,.35],[.68,.09,.15,.15],[.8,.14,.24,0]];
+  layers.forEach(([yb,h0,h1,fog],i)=>{phForest(g,W,H,yb,h0,h1,phMix(['#2a4a36','#22422e','#1a3a26','#14301e'][i],hz,fog*.8),D,r,phMix('#3a6a3a','#e0c080',c.lt==='golden'?.45:.08),winter,1.6-i*.25);
+    if(fog&&(c.lt==='dawn'||c.wx==='fog'||c.wx==='cloudy'||D>.4)){const fg=g.createLinearGradient(0,H*(yb-.03),0,H*(yb+.04));fg.addColorStop(0,'rgba(236,240,242,0)');fg.addColorStop(.5,`rgba(236,240,242,${.25+fog*.4})`);fg.addColorStop(1,'rgba(236,240,242,0)');g.fillStyle=fg;g.fillRect(0,H*(yb-.03),W,H*.07)}});
+  if(se==='Fall'&&D>.4)for(let i=0;i<Math.round(D*40);i++){g.fillStyle=phA(pick2(['#d8902a','#e8b840','#c86a20'],r),.85);g.beginPath();g.ellipse(r()*W,H*(.6+r()*.35),W*.012,H*.01,0,0,7);g.fill()}
+  // the crane's yellow jib and the gondola cable across the top
+  if(D>.35){g.strokeStyle='#e8c030';g.lineWidth=W*.012;g.beginPath();g.moveTo(-W*.05,H*.06);g.lineTo(W*.75,H*.02);g.stroke();g.lineWidth=W*.003;for(let x=0;x<W*.75;x+=W*.03){g.beginPath();g.moveTo(x,H*(.06-x/W*.05));g.lineTo(x+W*.015,H*(.035-x/W*.05));g.stroke()}g.strokeStyle='#3a3a3a';g.lineWidth=W*.002;g.beginPath();g.moveTo(W*.4,H*.04);g.lineTo(W*.4,H*.2);g.stroke()}
+  phWeather(g,W,H,c,D,r);
+}
+Object.assign(PH_SCENES,{canopy:phCanopy,panther:phPanther,fallscreek:phFallsCreek,gorge:phGorge,beaver:phBeaver,windmtn:phWindMtn,drano:phDrano,hood:phHood,apecave:phApeCave});
 for(const[id,s]of Object.entries(SPOTS))LANDMARKS[id]={name:s.name,where:s.where,target:s.target,tip:s.tip};
 
 /* ---------- viewpoints on the map ---------- */
@@ -230,7 +248,7 @@ function spotView(id){
   openModal(`<h2>${esc(s.where)}</h2><canvas class=vista id=vc width=320 height=150></canvas><p>${esc(s.blurb)}</p>${first?'<p class=sub>Journal stamped.</p>':''}<div class=btns>${act()!==1?'<button class=btn data-a=shoot>Take a photo</button>':''}<button class="btn hot" data-a=close>Back to it</button></div>`,{shoot:()=>photoShoot(id)});
   const cv=$('#vc'),big=phScene(id,.5,phCond(),7,1);cv.getContext('2d').drawImage(big,0,(big.height-big.width*150/320)*.45,big.width,big.width*150/320,0,0,320,150);
 }
-for(const[id,s]of Object.entries(SPOTS)){const[x,y]=s.at();OBJ.push({t:'view',x,y,id,lab:`Look out at ${s.name}`,fn:()=>spotView(id)})}
+for(const[id,s]of Object.entries(SPOTS)){if(!s.at)continue;const[x,y]=s.at();OBJ.push({t:'view',x,y,id,lab:`Look out at ${s.name}`,fn:()=>spotView(id)})}
 
 /* ---------- photo jobs for the new spots ---------- */
 PH_QUESTS.splice(PH_QUESTS.length-1,0,
@@ -245,5 +263,7 @@ PH_QUESTS.splice(PH_QUESTS.length-1,0,
   {id:'fallscreek1',lv:4,name:'All three tiers',desc:'Falls Creek Falls, quality 6+',pay:150,ok:p=>p.id==='fallscreek'&&p.q>=6},
   {id:'pantherSpring',lv:5,name:'Spring melt',desc:'Panther Creek Falls in spring, running full, quality 6+',pay:170,ok:p=>p.id==='panther'&&p.se==='Spring'&&p.q>=6},
   {id:'iceFalls',lv:7,name:'Frozen falls',desc:'Falls Creek Falls in winter, quality 8+',pay:260,ok:p=>p.id==='fallscreek'&&p.se==='Winter'&&p.q>=8},
+  {id:'canopy1',lv:3,name:'Above the old growth',desc:'From the Canopy Crane gondola, quality 5+',pay:140,ok:p=>p.id==='canopy'&&p.q>=5},
+  {id:'canopyMist',lv:6,name:'Mist in the treetops',desc:'From the Canopy Crane at dawn or in fog, quality 7+',pay:230,ok:p=>p.id==='canopy'&&(p.lt==='dawn'||p.wx==='fog')&&p.q>=7},
   {id:'hoodGold',lv:7,name:'Hood at golden hour',desc:'Mt. Hood from Underwood at golden hour, quality 8+',pay:280,ok:p=>p.id==='hood'&&p.lt==='golden'&&p.q>=8}
 );

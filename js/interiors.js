@@ -163,6 +163,7 @@ function drawFurnX(sc,c,x,y,r){
     case'm':RR('#a88a4a',0,0,16,15,.3);for(let i=0;i<3;i++)for(let j=0;j<2;j++){RR('#c8aa60',1+i*5,1+j*7,4,6,.3);E('#3a3a3a',3+i*5,4+j*7,.5,.5,0,0)}break;
     case'B':RR('#a8784a',1,1,14,13,.6);RR('#f4f0e4',3,3,4,5,.2,0);RR('#e8d070',9,2,4,4,.2,0);RR('#d8d8d8',8,8,5,4,.2,0);RR('#2a2a2a',3.6,9,3,3,.2,0);break;
     case'~':RR('#8a8a86',0,0,16,16,0);RR('#3a6a7a',1,2,14,12,.4,0);for(let i=0;i<3;i++)E('#9ab0b8',3+r()*10,4+r()*8,1.4,.5,0,0);break;
+    default:if(typeof drawFurnMore==='function')drawFurnMore(sc,c,x,y,r);break;
     case'i':RR('#5a4030',7,6,2,9,.3);RR('#3f5a3f',2,1,12,7,.6);RR('#e8e0c8',3,2,10,5,.3,0);break;
   }
 }

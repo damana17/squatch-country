@@ -22,7 +22,7 @@ function render(){
   const L=[],px=pl.x,py=pl.y;
   for(let y=Math.max(0,y0-1);y<=Math.min(H-1,y1+3);y++)for(let x=Math.max(0,x0-1);x<=Math.min(W-1,x1+1);x++)if(map[y*W+x]===TR)L.push({y:y+1,tr:1,x,ty:y});
   if(S){
-    for(const o of OBJ)if(o.x>x0-8&&o.x<x1+8&&o.y>y0-3&&o.y<y1+6)L.push({y:o.y,f:()=>drawObj(o,o.x*ts+ox,o.y*ts+oy)});
+    for(const o of OBJ)if(o.x>x0-8&&o.x<x1+8&&o.y>y0-3&&o.y<y1+(o.t==='bldg'?9:6))L.push({y:o.y,f:()=>drawObj(o,o.x*ts+ox,o.y*ts+oy)});
     for(const c_ of S.cams||[])if(c_.x>x0-2&&c_.x<x1+2&&c_.y>y0-2&&c_.y<y1+3)L.push({y:c_.y+.05,f:()=>{const sx=c_.x*ts+ox,sy=c_.y*ts+oy;bx=sx-3*p;by=sy-12*p;fl=false;fw=6;RR('#3a4a2a',0,0,6,7,1);RR('#5a6a3a',.6,.6,4.8,5.8,.8,0);E('#111',3,3,1.3,1.3,0,0);E('#6a8ab0',2.7,2.7,.4,.4,0,0);if(Math.floor(T*2)%3===0)E('#ff3030',5,.9,.35,.35,0,0);LN('#2a2a2a',.4,[[0,2],[-1,2.4]])}});
     if(questsOn()){for(const n of npcs)if(n.x>x0-2&&n.x<x1+2&&n.y>y0-2&&n.y<y1+3)L.push({y:n.y,f:()=>drawNPC(n,n.x*ts+ox,n.y*ts+oy)});for(const m of qMarks)if(m.x>x0-2&&m.x<x1+2&&m.y>y0-2&&m.y<y1+3)L.push({y:m.y,f:()=>drawQMark(m,m.x*ts+ox,m.y*ts+oy)});for(const m of rqMarks)if(m.x>x0-2&&m.x<x1+2&&m.y>y0-2&&m.y<y1+3)L.push({y:m.y,f:()=>drawLost(m,m.x*ts+ox,m.y*ts+oy)});if(biscuit)L.push({y:biscuit.y,f:()=>drawBiscuit(biscuit.x*ts+ox,biscuit.y*ts+oy)})}
     for(const o of PROPS)if(o.x>x0-2&&o.x<x1+2&&o.y>y0-2&&o.y<y1+3)L.push({y:o.y,f:()=>drawProp(o,o.x*ts+ox,o.y*ts+oy)});

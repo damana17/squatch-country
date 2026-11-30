@@ -152,7 +152,7 @@ function fpSnap(){
   let q=null;if(sq)q=fpScreen(sq.x,sq.y);
   const inFrame=q&&q.x>sx0+cw*.06&&q.x<sx0+cw*.94&&q.bot-20*q.s/16<sy0+ch&&q.bot>sy0;
   if(!inFrame){flash=.35;return toast(dark()>.3?'Flash went off. Nothin\' but bugs and trees.':'Pretty picture. No squatch in it, though.')}
-  if(fpBlocked(q.d,q.lat)){flash=.35;sq.state='flee';sq.t=3;return toast('Got a real nice picture of a tree. He took off.')}
+  if(fpBlocked(q.d,q.lat)){flash=.35;sq.state='flee';sq.t=3;return toast(f3Blocked(q.d,q.lat)?'Got a real nice picture of a wall. He took off.':'Got a real nice picture of a tree. He took off.')}
   S.st.photos++;
   const qual=q.d<=camClear()?'clear':q.d<=camBlurry()?'blurry':'blob',shot=photoURL(sx0,sy0,cw,ch,qual);
   flash=.35;sq.state='flee';sq.t=3;

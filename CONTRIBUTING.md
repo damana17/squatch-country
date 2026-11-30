@@ -116,6 +116,13 @@ Keep the right version (or combine both), delete the marker lines, then `git add
 | `js/dev.js` | Developer mode (jump to any act, set money, skills, season) |
 | `js/render.js` | Main render |
 | `js/interiors.js` | Insides of the town storefronts (hardware, gas stations, Carson Store, Home Valley Store, museum, church, Forest Service, post office, hatcheries): room layouts, what you can do in each, and their shop stock |
+| `js/lodges.js` | Insides of the lodges and motels, camp host cabins, the Canopy Crane station and the Cougar Store: rooms, people and what you can do in each |
+| `js/bldg-art.js` | Toolkit for one-of-a-kind buildings: outside painters, room floors, walls and decor. Read the top of the file before adding a building |
+| `js/stevenson.js` | Stevenson's look: every building's outside, and its rooms |
+| `js/carson.js` | Carson and Stabler's look, the Carson hatchery and the Wind River camp hosts: outsides and rooms |
+| `js/river-towns.js` | Home Valley, Cook and Underwood's look: outsides and rooms |
+| `js/mountain-towns.js` | Cougar and Trout Lake's look: outsides and rooms, including the Cougar Store |
+| `js/fp3d.js` | 3D buildings in the first-person views. A new building needs a shape entry in F3_SHAPES (or it gets a plain gable roof) |
 | `js/main.js` | Game loop and startup |
 
 ### Rules for the script files
