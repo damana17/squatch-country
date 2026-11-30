@@ -5,9 +5,10 @@ const dk=document.createElement('canvas'),dctx=dk.getContext('2d');
 const W=250,H=190;
 const G=0,F=1,TR=2,LK=3,DP=4,RV=5,MD=6,RD=7,TL=8,RK=9,LV=10,SH=11,BR=12,BD=13,BU=14,DK=15,CV=16,CR=17,PZ=18,RL=19,OR=20,NTILE=21;
 const map=new Uint8Array(W*H);
+const UND=new Uint8Array(W*H); // tree kind on each tile + 1 (js/trees.js)
 let TRAILS=[];
 const at=(x,y)=>(x<0||y<0||x>=W||y>=H)?TR:map[y*W+x];
-const set=(x,y,t)=>{if(x>=0&&y>=0&&x<W&&y<H)map[y*W+x]=t};
+const set=(x,y,t)=>{if(x>=0&&y>=0&&x<W&&y<H){map[y*W+x]=t;UND[y*W+x]=0}};
 const tAt=(x,y)=>at(Math.floor(x),Math.floor(y));
 const FB=new Set([TR,LK,DP,RV,RK,BD,BU,CR,OR]);
 const footOK=t=>!FB.has(t);
@@ -135,6 +136,7 @@ function gen(){
   for(let y=37;y<=41;y++)set(96,y,DK);
   for(let x=95;x<=98;x++)for(let y=33;y<=36;y++)if(at(x,y)!==DP)set(x,y,LK);
   set(126,83,CV);set(127,83,CV);
+  if(typeof placeTrees==='function')placeTrees();
 }
 const ZONES=[['Camp Hollow',60,67,8],['Cougar',68,98,12],['Beaver Campground',120,118,8],['Carson National Fish Hatchery',117,107,5.5],['Government Mineral Springs',104,103,6],['Falls Creek Falls',92.5,103,5.5],['Panther Creek Campground',147.5,111,6],['Panther Creek Falls',158,108,4],['Paradise Creek Campground',149.5,88,5.5],['Stevenson',60,159,25],['Carson',116,149,19],['Trout Lake',197,101,16],['Wind River',129,124,5],['Takhlakh Lake',96,30,17],['Lower Lewis Falls',47,53,5],['Lewis River',78,62,9],['Lewis River',20,47,9],['Lewis River',118,72,9],['Mud Hole Flats',26,86,12],['Ape Cave Lava Flow',124,86,13],['Huckleberry Meadow',120,52,9],['Mt. Adams Viewpoint',116,13,7],['Mt. St. Helens Viewpoint',22,15,7]];
 const OBJ=[

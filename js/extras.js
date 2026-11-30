@@ -23,7 +23,7 @@ function drawMini(vw,vh){
   for(const a of animals)if(a.dead)dot(a.x,a.y,'#ff3030',4);
   if(questsOn()){for(const n of npcs){const st=npcState(n);if(st==='avail'||st==='ready')dot(n.x,n.y,st==='ready'?'#8bc34a':'#ffd35a',3.4)}for(const m of qMarks)dot(m.x,m.y,'#ff9a20',2.6);for(const q of Object.values(S.rq||{})){if(q.s!=='active')continue;if(q.type==='visit'&&!q.ok)dot(q.visit.x,q.visit.y,'#ff9a20',3);if(q.type==='find'&&!q.find.t){ctx.strokeStyle='#ff9a20';ctx.lineWidth=2*dpr;ctx.beginPath();ctx.arc((q.find.cx-ccx)*k,(q.find.cy-ccy)*k,7*k,0,6.3);ctx.stroke()}if(q.type==='deliver'){const t=npcs.find(m=>m.id===q.deliver.to);if(t)dot(t.x,t.y,'#8bc34a',3)}}if(biscuit&&!qs('biscuit').found)dot(biscuit.x,biscuit.y,'#ff9a20',2.6)}
   for(const c_ of S.cams||[]){ctx.fillStyle='#2e1c0d';ctx.fillRect((c_.x-ccx)*k-4*dpr,(c_.y-ccy)*k-3.5*dpr,8*dpr,7*dpr);ctx.fillStyle='#ffb020';ctx.fillRect((c_.x-ccx)*k-3*dpr,(c_.y-ccy)*k-2.5*dpr,6*dpr,5*dpr)}
-  if(S.rumor)dot(S.rumor.x,S.rumor.y,'#ffd35a',3);for(const[x,y,c]of mapMarks()){dot(x,y,'#1a0f06',4.6);dot(x,y,c,3.4)}if(S.gold&&S.gold.claim)dot(S.gold.claim.x,S.gold.claim.y,'#f0c840',3.6)}
+  for(const[x,y,c]of mapMarks()){dot(x,y,'#1a0f06',4.6);dot(x,y,c,3.4)}if(S.gold&&S.gold.claim)dot(S.gold.claim.x,S.gold.claim.y,'#f0c840',3.6)}
   ctx.restore();ctx.imageSmoothingEnabled=true;
   ctx.strokeStyle='#2e1c0d';ctx.lineWidth=3*dpr;ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.stroke();
   const ph=fp_?-Math.PI/2:Math.atan2(pl.dy,pl.dx);ctx.save();ctx.translate(cx,cy);ctx.rotate(ph+Math.PI/2);ctx.fillStyle='#ff7a1a';ctx.beginPath();ctx.moveTo(0,-7*dpr);ctx.lineTo(5*dpr,5*dpr);ctx.lineTo(-5*dpr,5*dpr);ctx.closePath();ctx.fill();ctx.restore();

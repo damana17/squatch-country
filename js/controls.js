@@ -1,7 +1,7 @@
 // Map helpers, keyboard/touch input, hotbar, UI basics
 /* ---------- map helpers ---------- */
 const tjx=(x,y)=>(hash(x*3+1,y*7+2)-.5)*.5,tjy=(x,y)=>(hash(x*5+3,y*3+1)-.5)*.5;
-function truckFree(x,y){if(x<3.6||y<3.6||x>W-3.6||y>H-3.6)return false;const r=.5;for(const[cx,cy]of[[x-r,y-r*.6],[x+r,y-r*.6],[x-r,y+r*.6],[x+r,y+r*.6]]){const t=tAt(cx,cy);if(t!==TR&&!truckOK(t))return false}const tx=Math.floor(x),ty=Math.floor(y);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X2=tx+dx,Y2=ty+dy;if(at(X2,Y2)===TR&&dist(x,y,X2+.5+tjx(X2,Y2),Y2+.5+tjy(X2,Y2))<.58)return false}return true}
+function truckFree(x,y){if(x<3.6||y<3.6||x>W-3.6||y>H-3.6)return false;const r=.5;for(const[cx,cy]of[[x-r,y-r*.6],[x+r,y-r*.6],[x-r,y+r*.6],[x+r,y+r*.6]]){const t=tAt(cx,cy);if(t!==TR&&!truckOK(t))return false}const tx=Math.floor(x),ty=Math.floor(y);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X2=tx+dx,Y2=ty+dy;const dt_=dist(x,y,X2+.5+tjx(X2,Y2),Y2+.5+tjy(X2,Y2));if(at(X2,Y2)===TR?dt_<.58:dt_<.46&&treeBlocksTruck(X2,Y2))return false}return true}
 function truckMove(dx,dy){if(!truckFree(pl.x,pl.y)){const t=tAt(pl.x+dx,pl.y+dy);if(truckOK(t)||t===TR){pl.x+=dx;pl.y+=dy}return[false,false]}let hx=false,hy=false;if(truckFree(pl.x+dx,pl.y))pl.x+=dx;else hx=true;if(truckFree(pl.x,pl.y+dy))pl.y+=dy;else hy=true;return[hx,hy]}
 let bumpT=0;function bumpMsg(x,y){if(T<bumpT)return;bumpT=T+3;const t=tAt(x,y);toast(WATER(t)?'Truck don\'t float, bud.':t===RK?'Too rocky for the truck.':t===BD?'That\'s the store, not a drive-thru.':'Bonked a tree. Thread between the trunks.')}
 const SURF={[OR]:'orchard',[PZ]:'sidewalk',[RL]:'railroad',[BD]:'building',[TR]:'forest',[RD]:'gravel',[BR]:'bridge',[MD]:'mud',[G]:'meadow',[F]:'forest',[TL]:'trail',[SH]:'shore',[LV]:'lava rock',[CV]:'lava rock',[DK]:'dock',[BU]:'brush'};
@@ -92,7 +92,9 @@ let stickyQ={};
 function keepPick(k,arr){if(!(k in stickyQ))stickyQ[k]=pick(arr);return stickyQ[k]}
 function closeModal(){$('#modal').hidden=true;paused=false;modalH={};stickyQ={}}
 $('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;sfx.click();const a=b.dataset.a;if(a==='close')return closeModal();if(modalH[a])modalH[a](b.dataset.v)});
-function say(title,text,btns=[['OK','close']],h={}){openModal(`<h2>${esc(title)}</h2>${String(text).split('\n').map(l=>`<p>${esc(l)}</p>`).join('')}<div class=btns>${btns.map((b,i)=>`<button class="btn${i===0?' hot':''}" data-a="${b[1]}">${esc(b[0])}</button>`).join('')}</div>`,h)}
+function say(title,text,btns=[['OK','close']],h={}){
+  if(talkCtx){const c=talkCtx;talkCtx=null;if(btns.length===1&&btns[0][1]==='close'&&title===c.n.name)return talkOpen(c.n,text)} // a plain line becomes a conversation (js/talk.js)
+  openModal(`<h2>${esc(title)}</h2>${String(text).split('\n').map(l=>`<p>${esc(l)}</p>`).join('')}<div class=btns>${btns.map((b,i)=>`<button class="btn${i===0?' hot':''}" data-a="${b[1]}">${esc(b[0])}</button>`).join('')}</div>`,h)}
 function award(id){if(S.flags[id])return;S.flags[id]=true;const g=GOALS.find(x=>x[0]===id);if(!g)return;if(g[2])S.money+=g[2];sfx.goal();toast(`Journal: ${g[1]}${g[2]?` (+$${g[2]})`:''}`)}
 function fmtTime(m){let h=Math.floor(m/60)%24;const mm=String(Math.floor(m%60/10)*10).padStart(2,'0'),ap=h<12?'AM':'PM';h=h%12||12;return`${h}:${mm} ${ap}`}
 let hudCache='';

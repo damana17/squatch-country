@@ -123,6 +123,9 @@ Keep the right version (or combine both), delete the marker lines, then `git add
 | `js/river-towns.js` | Home Valley, Cook and Underwood's look: outsides and rooms |
 | `js/mountain-towns.js` | Cougar and Trout Lake's look: outsides and rooms, including the Cougar Store |
 | `js/fp3d.js` | 3D buildings in the first-person views. A new building needs a shape entry in F3_SHAPES (or it gets a plain gable roof) |
+| `js/trees.js` | Tree species and ages, where each grows, which you can walk through. Add a kind to TKINDS and give it a habitat in pickTree |
+| `js/talk.js` | Conversations: choices, personal trust, and how people share what they've seen. Anyone who just says a line gets one automatically |
+| `js/saloon.js` | The Wind River Saloon. The detail standard for rooms: big pieces painted whole, every object a real thing with a reason to be there |
 | `js/main.js` | Game loop and startup |
 
 ### Rules for the script files

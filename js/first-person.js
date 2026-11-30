@@ -58,7 +58,7 @@ function renderFP(){
   // billboards
   const items=[],R=30,ht=half/f+.05;
   const x0=Math.max(0,Math.floor(cx-R)),x1=Math.min(W-1,Math.ceil(cx+R)),y0=Math.max(0,Math.floor(cy-R)),y1=Math.min(H-1,Math.ceil(cy+R));
-  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const t=map[y*W+x];if(t!==TR&&t!==RK&&t!==BU)continue;const wx=x+.5+(t===TR?tjx(x,y):0),wy=y+.5+(t===TR?tjy(x,y):0),ox=wx-cx,oy=wy-cy,d=ox*dx+oy*dy;if(d<.35||d>R)continue;const lat=ox*rx+oy*ry;if(Math.abs(lat)>d*ht+4)continue;items.push({d,lat,t,x,y,wx,wy})}
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const t=map[y*W+x];const tr_=t===TR||UND[y*W+x]>0;if(!tr_&&t!==RK&&t!==BU)continue;const wx=x+.5+(tr_?tjx(x,y):0),wy=y+.5+(tr_?tjy(x,y):0),ox=wx-cx,oy=wy-cy,d=ox*dx+oy*dy;if(d<.35||d>R)continue;const lat=ox*rx+oy*ry;if(Math.abs(lat)>d*ht+4)continue;items.push({d,lat,t,x,y,wx,wy,tree:tr_})}
   fpTrees=items.filter(i=>i.t===TR);
   const add=(wx,wy,fn)=>{const ox=wx-cx,oy=wy-cy,d=ox*dx+oy*dy;if(d<.3||d>R+6)return;const lat=ox*rx+oy*ry;if(Math.abs(lat)>d*ht+8)return;items.push({d,lat,fn,wx,wy})};
   for(const o of storyObjs())add(o.x,o.y,(sxp,bot,s)=>{p=s/16;drawStoryObj(o,sxp,bot)});
@@ -80,7 +80,7 @@ function renderFP(){
     const s=f/it.d,sxp=half+it.lat*s,bot=hz+eye*s,fog=clamp((it.d-5)/(FMAX-5),0,1);
     const al=(1-fog*.92)*(night?Math.min(1,litAt(it.wx,it.wy,it.d,it.lat)*1.15):1);if(al<.03)continue;fctx.globalAlpha=al;
     if(it.fn)it.fn(sxp,bot,s);
-    else if(it.t===TR){const img=treeImg(FPT[Math.floor(hash(it.x*7,it.y*3)*3)]),hh=9*(.85+hash(it.x,it.y*11)*.4)*s,ww=hh*img.width/img.height;if(sxp+ww/2<0||sxp-ww/2>RW)continue;fctx.drawImage(img,sxp-ww/2,bot-hh,ww,hh)}
+    else if(it.tree){const ti=treeKind(it.x,it.y),tk=TKINDS[ti],hh=tk.fh*(.85+hash(it.x,it.y*11)*.3)*s,ww=hh*tk.fw/tk.fh;if(sxp+ww/2<0||sxp-ww/2>RW)continue;if(!tk.solid&&it.d<1.8)fctx.globalAlpha=al*clamp((it.d-.5)/1.3,.12,1);fctx.drawImage(treeImg(treePic(ti,1,Math.floor(hash(it.x*7,it.y*3)*2))),sxp-ww/2,bot-hh*.985,ww,hh)}
     else if(it.t===BU){const img=FPB[S.picked[it.x+','+it.y]?1:0],hh=.95*s,ww=hh*img.width/img.height;fctx.drawImage(img,sxp-ww/2,bot-hh,ww,hh)}
     else{const img=FPR[0],hh=(.8+hash(it.x,it.y)*.7)*s,ww=hh*1.4;fctx.drawImage(img,sxp-ww/2,bot-hh*.95,ww,hh)}
   }
