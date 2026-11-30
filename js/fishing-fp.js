@@ -1,7 +1,5 @@
 // First-person fishing (stage 2: three methods, lures, bites, strikes and the fight)
-// Behind the ?fish=new flag until it replaces the top-down fishing in activities.js.
 // Catches go through the game's own caught(), so XP, the log, quests, prices and the catch card all still work.
-const NEWFISH=/[?&]fish=new/.test(location.search);
 const fxLerp=(a,b,t)=>a+(b-a)*t;
 const FX_MIN=2.2,FX_MAX=16,FX_RNG=FX_MAX-FX_MIN;
 
@@ -41,7 +39,7 @@ const FX_DESC={
   adams:'Floats on top. Rainbows, brookies and cutthroat rise to it, mostly during a hatch.',nymph:'Drifts under a yarn indicator. Trout feed on nymphs in the afternoon.',streamer:'Strip it like a hurt minnow. Browns, bull trout and bass eat it.',egg:'Dead-drift it like a loose egg. Steelhead cannot resist.',
   pm:'Small and subtle. Trout and shad take it. Reel medium-slow.',mepps:'The classic silver blade. Browns and bass love it.',spoon:'Heavy, flutters on the fall. Kokanee, shad and steelhead.',vibrax:'Big and loud. For chinook, steelhead and bull trout.',
   worm:'Fresh and wriggly. Everything eats a worm. Nightcrawlers bite even faster.',roe:'Egg clusters. Deadly for steelhead and chinook. Big fish go for it.',corn:'Sweet and smelly. Kokanee go nuts for it.',jig:'Bounces under the bobber. Walleye, steelhead and bass.'};
-if(NEWFISH){
+{
   Object.assign(ITEMS,{
     'Adams Dry Fly':{buy:[9,3],desc:'Fly. Floats on top. Rise bait. Pack of 3.',lure:1},'Pheasant Tail Nymph':{buy:[9,3],desc:'Fly. Drifts under a yarn indicator. Pack of 3.',lure:1},
     'Olive Woolly Bugger':{buy:[10,3],desc:'Fly. Strip it like a hurt minnow. Pack of 3.',lure:1},'Peach Egg Fly':{buy:[9,3],desc:'Fly. Dead-drift it for steelhead. Pack of 3.',lure:1},
@@ -79,11 +77,13 @@ function fxAim(){
   const rd=cam.eye*cam.f/(dy+.5);
   if(rd>FX_MAX||rd<FX_MIN)return{ok:false,rd};
   const wx_=cam.x+Math.cos(cam.h)*rd,wy_=cam.y+Math.sin(cam.h)*rd,t=tAt(wx_,wy_);
-  return{ok:WATER(t)&&!frozen(t),wx:wx_,wy:wy_,rd,t};
+  return{ok:WATER(t)&&fxOpen(t),wx:wx_,wy:wy_,rd,t};
 }
-function fxWaterAhead(){for(let d=1;d<=FX_MAX+4;d+=.5){const t=tAt(pl.x+pl.dx*d,pl.y+pl.dy*d);if(WATER(t))return !frozen(t)}return false}
+// frozen lakes can be fished only with an ice auger
+const fxOpen=t=>!frozen(t)||inv('Ice Auger')>0;
+function fxWaterAhead(){for(let d=1;d<=FX_MAX+4;d+=.5){const t=tAt(pl.x+pl.dx*d,pl.y+pl.dy*d);if(WATER(t))return fxOpen(t)}return false}
 function fxRaise(){
-  if(frozen(tAt(pl.x+pl.dx*2,pl.y+pl.dy*2)))return toast('Lake\'s froze solid. Darlene sells an ice auger.');
+  for(let d=1;d<=FX_MAX+4;d+=.5){const t=tAt(pl.x+pl.dx*d,pl.y+pl.dy*d);if(WATER(t)){if(!fxOpen(t))return toast('Lake\'s froze solid. Darlene sells an ice auger.');break}}
   if(!fxWaterAhead())return toast('Face the water to fish.');
   fx=null;if(S.fxs){FXS.method=S.fxs.method;Object.assign(FXS.lure,S.fxs.lure);FXS.depth=S.fxs.depth}fxPick();enterFP('fish');fxBar();
 }
@@ -139,7 +139,8 @@ function fxRelease(){
   scat*=1-.03*(lv('Fishing')-1);
   const rd=FX_MIN+p*FX_RNG,lat=(rnd()-.5)*2*scat,h=cam.h;
   const x=cam.x+Math.cos(h)*rd-Math.sin(h)*lat,y=cam.y+Math.sin(h)*rd+Math.cos(h)*lat,t=tAt(x,y);
-  if(!WATER(t)||frozen(t)){fx=null;sfx.miss();return toast('The cast fell on the bank. Match the white tick over water.')}
+  if(!WATER(t)||!fxOpen(t)){fx=null;sfx.miss();return toast('The cast fell on the bank. Match the white tick over water.')}
+  if(frozen(t)&&fx.method!=='bobber'){fx=null;return toast('Through the ice you can only jig bait. Switch to the bobber.')}
   if(!useEnergy(2)){fx=null;return}
   toast(q>.88?'Perfect cast':q>.6?'Nice cast':q>.3?'Sloppy cast':'Slapped the water');
   fx={phase:'fly',method:fx.method,lure:fx.lure,depth:fx.depth,x,y,u:0,t:0,dur:.4+.025*rd,rings:[],q,tile:t,
@@ -165,7 +166,7 @@ function fxRoll(dt){
   if(fx.cool>0){fx.cool-=dt;return}
   const lu=fxLureObj(fx.method,fx.lure),bt=fx.method==='bobber'?fxItem('bobber',fx.lure):null,tbl=FISH[fx.water],SM={Spring:{Steelhead:2},Summer:{Kokanee:2,'Rainbow Trout':1.2},Fall:{'Chinook Salmon':2.5,Steelhead:1.3,'Brown Trout':1.5},Winter:{Steelhead:1.8,Kokanee:.5}}[act()===1?'Spring':season()]||{};
   let tot=0,base=0;const ws=tbl.map(x=>{const sm=SM[x[0]]||1,I=fxInterest(x[0],lu),w=x[1]*sm*fishRareMult(x[2])*rodRare(x[2])*(bt?baitRare(bt,x[2]):1)*I;tot+=w;base+=x[1]*sm;return[x[0],x[2],w,I]});
-  const rate=.22*(tot/base)*fishBiteMult()*rodBite()*(bt?baitSpeed(bt):1);
+  const rate=.22*(tot/base)*fishBiteMult()*rodBite()*(bt?baitSpeed(bt):1)*(act()!==1&&season()==='Winter'?.72:1)*(wx()==='rain'||wx()==='storm'?1.4:1);
   if(rnd()>=rate*dt)return;
   let r=rnd()*tot,ch=ws[0];for(const x of ws){r-=x[2];if(r<=0){ch=x;break}}
   fxStartBite(ch[0],ch[1],ch[3],lu);
@@ -199,6 +200,8 @@ function fxStrike(){
 // The green tension band: a better rod and more Fishing skill make it wider
 function fxBand(){const zs=rodZone()+.012*(lv('Fishing')-1),w=clamp(.44+(zs-.24)*1.25,.4,.7);return[.52-w/2,.52+w/2]}
 function fxHook(B,hookQ){
+  // the Wind River below the polluted creek
+  if(fx.water==='river'&&pl.x>105&&pl.y>100&&creekBad()&&rnd()<.4){fx=null;sfx.miss();return toast('You reel in a dead trout, belly up and milky-eyed. Somethin\'s wrong upstream.')}
   if(FX_BAIT.has(fx.lure))give(fxItem(fx.method,fx.lure),-1);
   const d=fxSp(B.name),dL=Math.max(.3,Math.hypot(fx.x-pl.x,fx.y-pl.y)/FX_MAX)*.8+.2;
   cam.h=fx.h0;pl.dx=Math.cos(cam.h);pl.dy=Math.sin(cam.h);
@@ -254,7 +257,7 @@ function fxLand(){
 
 /* ---------- per-frame update ---------- */
 function updFx(dt){
-  document.body.classList.toggle('fxon',fxOn()&&(!fx||fx.phase==='wait'||fx.phase==='charge'));
+  document.body.classList.toggle('fxon',fxOn()&&(!fx||fx.phase==='wait'));
   if(!fx)return;
   for(let i=fx.rings.length-1;i>=0;i--){fx.rings[i].t+=dt;if(fx.rings[i].t>1.4)fx.rings.splice(i,1)}
   if(fx.phase==='charge'){
@@ -379,7 +382,7 @@ function fxBarV(x,y,w,h,v,col,label,zone){
   fxFont(11);ctx.fillText(label,x+w/2,y-8*d);
 }
 function drawFishHUD(vw,vh){
-  const d=dpr,cx=vw/2,by=vh-(isTouch?290:92)*d;
+  const d=dpr,cx=vw/2,by=vh-(isTouch?(vh/d>520?290:118):92)*d;
   if(!fx||fx.phase==='charge'){
     const a=fxAim(),ok=a&&a.ok;
     ctx.save();ctx.strokeStyle=ok?'rgba(255,255,255,.95)':'rgba(255,110,90,.9)';ctx.lineWidth=Math.max(1.5,2*d);
@@ -407,11 +410,13 @@ function drawFishHUD(vw,vh){
 }
 
 /* ---------- gear bar (works on touch too) ---------- */
+const fxCompact=()=>matchMedia('(pointer:coarse),(max-height:520px)').matches;
 function fxBar(){
   let b=document.getElementById('fxBar');
-  if(!b){b=document.createElement('div');b.id='fxBar';b.className='sign';document.body.appendChild(b);b.addEventListener('pointerdown',e=>{const t=e.target.closest('button');if(!t)return;e.preventDefault();e.stopPropagation();const a=t.dataset;if(a.m)fxSetMethod(a.m);else if(a.l)fxSetLure(a.l);else if(a.dp)fxDepth(+a.dp);else if(a.mend)fxMend();else if(a.box){fx=null;openMenu('tackle')}})}
+  if(!b){b=document.createElement('div');b.id='fxBar';b.className='sign';document.body.appendChild(b);b.addEventListener('pointerdown',e=>{const t=e.target.closest('button');if(!t)return;e.preventDefault();e.stopPropagation();const a=t.dataset;if(a.m)fxSetMethod(a.m);else if(a.l)fxSetLure(a.l);else if(a.dp)fxDepth(+a.dp);else if(a.mend)fxMend();else if(a.box){fx=null;openMenu('tackle')}else if(a.gear)b.classList.toggle('col');if(fxCompact()&&!a.gear&&!a.dp&&!a.mend)b.classList.add('col')})}
+  if(fxCompact()&&!b.dataset.init){b.classList.add('col');b.dataset.init=1}
   const m=FXS.method;S.fxs={method:m,lure:{...FXS.lure},depth:FXS.depth};
-  b.innerHTML=FX_METHODS.map(([k,n],i)=>`<button data-m="${k}" class="${m===k?'on':''}">${i+1} ${n}</button>`).join('')
+  b.innerHTML=`<button class="gearbtn" data-gear="1">${FX_METHODS.find(x=>x[0]===m)[1]}: ${fxLureName(m,FXS.lure[m])} ▾</button>`+FX_METHODS.map(([k,n],i)=>`<button data-m="${k}" class="${m===k?'on':''}">${i+1} ${n}</button>`).join('')
     +'<hr>'+FX_LURES[m].map(l=>{const n=fxCount(m,l.id);return`<button data-l="${l.id}" class="${FXS.lure[m]===l.id?'on':''}${n?'':' no'}">${l.name} <small>x${n}</small></button>`}).join('')
     +(m==='bobber'?`<hr><div class="row"><button data-dp="-1">−</button><b>Depth ${FXS.depth} ft</b><button data-dp="1">+</button></div>`:'')
     +(m==='fly'?'<hr><button data-mend="1">Mend (R)</button>':'')

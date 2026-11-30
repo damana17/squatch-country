@@ -130,3 +130,17 @@ body.fxon #fxBar{display:flex}
 #fxBar button.no{opacity:.45}
 #fxBar small{opacity:.8}
 body{font-variant-ligatures:none}
+/* phones and short screens: the fishing gear bar becomes a strip along the top */
+@media (pointer:coarse),(max-height:520px){
+  #fxBar{flex-direction:row;flex-wrap:wrap;left:50%;transform:translateX(-50%);top:max(58px,calc(env(safe-area-inset-top) + 58px));max-width:min(60vw,560px);gap:3px;padding:4px;justify-content:center;align-items:center}
+  #fxBar hr{width:1px;height:26px;border:0;border-left:1px dashed rgba(243,220,143,.35);margin:0 1px}
+  #fxBar button{min-height:38px;font-size:11px;padding:2px 7px}
+  #fxBar .row{display:flex;gap:3px;align-items:center}
+}
+#fxBar .gearbtn{display:none}
+@media (pointer:coarse),(max-height:520px){
+  #fxBar .gearbtn{display:block;width:100%}
+  #fxBar.col>*:not(.gearbtn){display:none}
+  #fxBar{top:max(10px,env(safe-area-inset-top));max-width:min(46vw,420px)}
+}
+@media (max-height:520px){.touch.fp #hint{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 12px)}}

@@ -20,7 +20,6 @@ function woodKnock(){
   else{sqCheck=0;if(sq)sq.tx=pl.x+rr(-3,3),sq.ty=pl.y+rr(-3,3)}
 }
 function getAction(){
-  if(fishing){if(fishing.phase==='bite')return{label:'Set the hook!',fn:hook};if(fishing.phase==='wait')return{label:'Reel in',fn:()=>{endFish();toast('Reeled in.')}};return null}
   if(pov==='fp'&&fpKind==='aim')return{label:bestAmmo()?`Fire (${inv(bestAmmo())} ${bestAmmo()==='Ammo'?'rounds':bestAmmo().toLowerCase()})`:'Fire (no ammo)',fn:fpFire};
   if(pov==='fp'&&fpKind==='cam')return{label:'Snap a picture',fn:fpSnap};
   if(pov==='fp'&&fpKind==='fish')return fxAction();
@@ -56,7 +55,7 @@ function getAction(){
 function toolAction(){
   const ex=extraToolAction(curTool());if(ex)return ex;
   switch(curTool()){
-    case'Rod':return NEWFISH&&mode==='foot'?{label:'Raise the rod',fn:fxRaise}:{label:'Cast',fn:cast};
+    case'Rod':return mode==='foot'||mode==='canoe'?{label:'Raise the rod',fn:fxRaise}:null;
     case'Rifle':return mode==='foot'?{label:'Raise the rifle',fn:()=>enterFP('aim')}:null;
     case'Camera':{const lm=act()!==1&&nearLandmark();if(lm)return{label:`Frame a shot of ${LANDMARKS[lm].name}`,fn:()=>photoShoot(lm)};return{label:'Look through the camera',fn:()=>enterFP('cam')}}
     case'Eat':return{label:'Eat',fn:eat};

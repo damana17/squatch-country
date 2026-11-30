@@ -33,7 +33,7 @@ function readMove(){
 }
 function readAxes(){let ax=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),ay=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);if(!ax&&!ay){ax=Math.abs(inp.jx)>.12?inp.jx:0;ay=Math.abs(inp.jy)>.12?inp.jy:0}return{ax,ay}}
 function toolBtn(){if(!started||paused)return;au();if(pov==='fp'&&fpKind!=='drive')return exitFP();if(mode==='sit'||mode==='canoe')return drinkBeer();if(mode==='truck'){tone(330,.25,'square',.06);tone(262,.25,'square',.06,0,.05);return}selTool((S.tool+1)%bar().length)}
-function actionDown(){au();if(inp.held)return;inp.held=true;if(paused||!started)return;if(fishing&&fishing.phase==='reel')return;const a=getAction();if(a)a.fn()}
+function actionDown(){au();if(inp.held)return;inp.held=true;if(paused||!started)return;const a=getAction();if(a)a.fn()}
 function actionUp(){inp.held=false}
 addEventListener('keydown',e=>{
   if(e.target&&/^(INPUT|SELECT)$/.test(e.target.tagName)){if(e.code==='Enter')e.target.blur();return}

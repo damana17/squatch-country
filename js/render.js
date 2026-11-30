@@ -46,7 +46,6 @@ function render(){
   for(const pt of parts){ctx.globalAlpha=Math.min(1,pt.life*2)*.85;ctx.fillStyle=pt.c;ctx.beginPath();ctx.arc(pt.x*ts+ox,pt.y*ts+oy,pt.s*p*.6,0,6.283);ctx.fill()}ctx.globalAlpha=1;
   ctx.restore();pixelPass(vw,vh);
   if(!S){paperOverlay(vw,vh);return}
-  if(fishing)drawFishUI();
   paperOverlay(vw,vh);
   duskTint(vw,vh);
   const a=Math.max(0,dark()-flash*2);

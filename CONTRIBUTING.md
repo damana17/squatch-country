@@ -82,7 +82,8 @@ Keep the right version (or combine both), delete the marker lines, then `git add
 | `js/controls.js` | Map helpers, keyboard/touch input, hotbar, basic UI |
 | `js/actions.js` | Player actions |
 | `js/menus.js` | Shop and menu |
-| `js/activities.js` | Vistas, fishing, hunting and photos |
+| `js/activities.js` | Vistas, the fishing catch card and grading, hunting and photos |
+| `js/fishing-fp.js` | First-person fishing: the rod view, three methods (fly, spinner, bobber), lures and bait, bites, the fight, and the Tackle tab. Species lure ratings are in `FXSP`, lures in `FX_LURES` |
 | `js/squatch.js` | Squatch AI, player update, day cycle |
 | `js/towns.js` | Building interiors (grocery, diner, saloon, jail) and how buildings are drawn |
 | `js/story.js` | Story mode, story panels, goals, acts 1-4 |
