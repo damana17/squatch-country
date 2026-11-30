@@ -148,17 +148,6 @@ for(const b of BLDGS){const k={'Beaver Campground':'camp_beaver','Government Min
 
 /* ---------- rooms ---------- */
 const crsStove=(x,y,r,sc)=>stvOnce(x,y,sc,2,1,()=>{E('#2a2a2c',16,12,10,3.4);RR('#2a2a2c',8,1,16,11,4);RR('#ff8a2a',12.4,5,7,4,.8,0);E('#ffd060',16+Math.sin(T*6),7.6,1.8,1.4,0,0);RR('#3a3a3e',14.4,-16,3.2,18,.4);E('#4a4a4e',16,1,7,1.8)});
-Object.assign(SCN.bar_carson,{
-  rows:["##################","#OOOOOOOOOO..yyy.#","#............yyy.#","#KKKKKKKKKK......#","#ssssssssss...PPP#","#.............PPP#","#.TT.............#","#.TT...qq....TT..#","#......qq....TT..#","#J.............SS#","#................#","########EE########"],
-  fin:{floor:'plank',floorCol:['#7a5230','#6e4828'],wall:'plank',wallCol:'#6a3a2a',trim:'#3a2014',decor:[['trophy',11,0,1,'#8a6238'],['stripe',13,1,3,2,'#4a2e1a'],['neon',13,0,3,'LIVE','#ffb040'],['pic',2,0,2,'#d8c8a0','#5a3a22','face'],['tools',5,0,3],['pic',9,0,2,'#c8d8d0','#3a5a44','mtn'],['stain',8,6,2,1]]},
-  spots:{y:['Listen to Clem play','salfiddle'],q:['Sit in on a hand of cards ($5)','salcards'],S:['Warm up by the stove','fire']},
-  npc:[SCN.bar_carson.npc[0],SCN.bar_carson.npc[1],{...SCN.bar_carson.npc[2],x:12.4,y:8.2,d:'r'},{x:14.5,y:3.3,d:'d',o:{shirt:'#5a4a2a',plaid:null,overalls:'#3a4a6a',hat:'cowboy',cap:'#8a6a42',beard:'#c8c8c8'},name:'Clem',act:'salfiddle'}],
-  furn:{S:crsStove,
-    y:(x,y,r,sc)=>stvOnce(x,y,sc,3,2,()=>{RR('#8a5c34',-1,2,50,30,.5);baLines('#6a4424',.5,[[0,10,48,10],[0,18,48,18],[0,26,48,26]]);E('#c8302a',8,12,5,4);E('#e8e0d0',8,11,5,3);RR('#5a3420',38,0,8,12,1);LN('#d8b860',.8,[[40,0],[40,-6]])}),
-    q:(x,y,r,sc)=>stvOnce(x,y,sc,2,2,()=>{E('#4a2e1a',16,18,15,12);E('#2a6a44',16,16,14,11);for(const[a,b2]of[[10,12],[22,12],[16,21]]){RR('#f8f4ec',a-2,b2-2,3,4.2,.4);RR('#f8f4ec',a+1,b2-2,3,4.2,.4);E('#c8302a',a+6,b2,1.2,.8,0,0)}E('#e8c030',16,16,2.2,1.4)}),
-    T:(x,y,r,sc)=>stvOnce(x,y,sc,2,2,()=>{E('#4a2e1a',16,18,13,10);E('#8a6038',16,16,13,10);RR('#d8a030',11,12,3,4,.6);E('#f8f4ec',12.5,12,1.6,.7,0,0);RR('#d8a030',19,16,3,4,.6);E('#f8f4ec',20.5,16,1.6,.7,0,0)}),
-    K:(x,y,r,sc)=>{const q=stvRun(sc,x,y);RR('#4a2a1a',0,3,16.2,12,0,0);RR('#7a4a2a',-.1,1,16.3,4,.4,0);LN('#c8a040',.9,[[0,13],[16,13]]);if(x%4===1){RR('#d8a030',6,-2,3,4,.6);E('#f8f4ec',7.5,-2,1.6,.7,0,0)}}}
-});
 Object.assign(SCN.carson_store,{
   rows:["##################","#HHHHHHHH..hhhhhh#","#................#","#..bb.....cc.....#","#..bb..SS.cc..kk.#","#.............k..#","#.HHH..HHH....k..#","#.HHH..HHH....kk.#","#................#","########EE########"],
   fin:{floor:'wide',floorCol:['#a8824e','#9c7644'],wall:'clap',wallCol:'#b88a52',trim:'#5a2e1c',decor:[['rug',6,4,4,2,'#8a2e22','#e8c880'],['trophy',9,0,1,'#8a6238'],['sign',3,0,4,'DRY GOODS','#8a2e22'],['shelf',12,0,4,['#c8402a','#3a6a8a','#e8c030','#8a6a42']]]},

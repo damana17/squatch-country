@@ -12,7 +12,7 @@
      fin:{floor,floorCol:[a,b],wall,wallCol,trim,decor:[[kind,x,y,w,...]]}
      furn:{letter:(x,y,r,sc)=>{...}}   its own furniture painters, 16 units/tile
    Floors: plank wide check tile hex stone carpet concrete brick parquet
-   Walls:  plank panel brick plaster paper log stone tile chrome clap canvas
+   Walls:  plank panel brick plaster paper log stone tile chrome clap canvas wainscot
    Decor:  see ROOM_DECOR. y=0 hangs on the back wall, others lie on the floor.
 */
 const BLDG_ART={};
@@ -66,8 +66,9 @@ function roomFloor(sc,c,x,y,X0,Y0){
   const f=sc.fin,[a,b2]=f.floorCol,fillc=q=>{ctx.fillStyle=q;ctx.fillRect(X0,Y0,ts+1,ts+1)};bx=X0;by=Y0;fl=false;fw=16;
   const r=mulberry(x*53+y*97);
   switch(f.floor){
-    case'plank':fillc(y%2?a:b2);baLines(sh(b2,-.28),.35,[[0,7.8,16,7.8],[0,15.8,16,15.8],[(x*7+y*5)%14+1,0,(x*7+y*5)%14+1,7.8],[(x*3+y*11)%13+2,7.8,(x*3+y*11)%13+2,15.8]],.55);break;
-    case'wide':fillc(x%2?a:b2);baLines(sh(b2,-.3),.5,[[0,0,0,16],[8,0,8,16]],.5);if(r()<.25)E(sh(b2,-.3),4+r()*8,4+r()*8,.7,1.1,0,0);break;
+    // real floorboards: three to a tile, six tiles long, butt joints staggered row to row with two nails at each end
+    case'plank':{fillc(a);for(let k=0;k<3;k++){const row=y*3+k,off=(row%3)*2+(row%2),seg=Math.floor((x+off)/6),yy=k*5.34;pc.fillStyle=sh(hash(seg*7+row,row*3)<.5?a:b2,(hash(seg,row*5+1)-.5)*.12);pc.fillRect(X(0),Y(yy),16*p+1,5.34*p+1);baLines('rgba(24,12,6,.42)',.35,[[0,yy+5.2,16.1,yy+5.2]]);baLines('rgba(255,220,180,.10)',.3,[[0,yy+.3,16.1,yy+.3]]);if((x+off)%6===0){baLines('rgba(24,12,6,.5)',.4,[[0,yy,0,yy+5.2]]);for(const q of[1.2,3.9]){E('rgba(20,10,6,.6)',1.1,yy+q,.28,.28,0,0)}}if((x+off)%6===5)for(const q of[1.2,3.9])E('rgba(20,10,6,.6)',14.9,yy+q,.28,.28,0,0)}break}
+    case'wide':{for(let k=0;k<2;k++){const col=x*2+k,off=(col%3)*2,seg=Math.floor((y+off)/5);pc.fillStyle=sh(hash(col*3,seg*7+2)<.5?a:b2,(hash(col,seg)-.5)*.1);pc.fillRect(X(k*8),Y(0),8*p+1,16*p+1);baLines('rgba(24,12,6,.4)',.4,[[k*8,0,k*8,16]]);if((y+off)%5===0){baLines('rgba(24,12,6,.5)',.4,[[k*8,0,k*8+8,0]]);for(const q of[2,6])E('rgba(20,10,6,.55)',k*8+q,1.2,.3,.3,0,0)}}break}
     case'tile':fillc(a);baLines(b2,.5,[[0,0,16,0],[0,8,16,8],[0,0,0,16],[8,0,8,16]],.9);break;
     case'hex':fillc(a);ctx.save();ctx.beginPath();ctx.rect(X0,Y0,ts+1,ts+1);ctx.clip();for(const[qx,qy]of[[4,4],[12,4],[0,12],[8,12],[16,12]])E((Math.round((x*16+qx)/8)+y)%3?b2:sh(a,-.12),qx,qy,3.4,3.4,0,0);ctx.restore();break;
     case'stone':fillc(sh(a,-.14));for(const[qx,qy,w,h]of[[.6,.6,8,6.6],[9.4,.6,6,9],[.6,8,5,7.4],[6.4,8.2,9,7.2]])RR(sh(r()<.5?a:b2,(r()-.5)*.14),qx,qy,w,h,1.6,0);break;
@@ -79,10 +80,15 @@ function roomFloor(sc,c,x,y,X0,Y0){
   if(c==='E'){ctx.fillStyle=f.mat||'#7a5a3a';ctx.fillRect(X0,Y0+ts*.5,ts+1,ts*.5)}
 }
 function roomWall(sc,x,y,X0,Y0){
-  const f=sc.fin,w=f.wallCol,t=f.trim||sh(w,-.35);ctx.fillStyle=w;ctx.fillRect(X0,Y0,ts+1,ts+1);bx=X0;by=Y0;fl=false;fw=16;
+  const f=sc.fin,w=f.wallCol,t=f.trim||sh(w,-.35),R_=sc.rows;
+  // side and front walls are seen from above: just their top edge, lit along the room side
+  if(!(R_[y+1]&&R_[y+1][x]!=='#')){ctx.fillStyle=sh(w,-.62);ctx.fillRect(X0,Y0,ts+1,ts+1);ctx.fillStyle=sh(w,-.2);const e=ts*.14;if(R_[y][x+1]&&R_[y][x+1]!=='#')ctx.fillRect(X0+ts-e,Y0,e+1,ts+1);if(x>0&&R_[y][x-1]!=='#')ctx.fillRect(X0,Y0,e,ts+1);if(y>0&&R_[y-1][x]!=='#')ctx.fillRect(X0,Y0,ts+1,e);return}
+  ctx.fillStyle=w;ctx.fillRect(X0,Y0,ts+1,ts+1);bx=X0;by=Y0;fl=false;fw=16;
   const r=mulberry(x*61+y*17);
   switch(f.wall){
-    case'plank':baLines(sh(w,-.25),.4,[[0,4,16,4],[0,8,16,8],[0,12,16,12],[(x*5)%12+2,0,(x*5)%12+2,4],[(x*9)%12+2,8,(x*9)%12+2,12]],.7);break;
+    case'plank':baLines(sh(w,-.28),.4,[[0,4,16,4],[0,8,16,8],[0,12,16,12]],.7);baLines(sh(w,.16),.3,[[0,.5,16,.5],[0,4.5,16,4.5],[0,8.5,16,8.5]],.5);if(x%5===2)baLines(sh(w,-.35),.5,[[0,0,0,12.6]],.7);break;
+    // papered above, paneled below, with a chair rail
+    case'wainscot':RR(sh(w,-.42),0,7.6,16.2,5.4,0,0);RR(sh(w,-.3),1.6,8.8,12.8,3.6,.3,0);RR(sh(w,-.5),2.8,9.6,10.4,2,.2,0);RR(sh(w,-.2),0,6.6,16.2,1.3,0,0);RR(sh(w,.05),0,6.6,16.2,.4,0,0);for(const q of[4,12]){E(sh(w,.16),q,2.2,.8,1.1,0,0);LN(sh(w,.16),.3,[[q,3.2],[q,5]]);E(sh(w,.1),q-1.2,4.2,.6,.4,.6,0);E(sh(w,.1),q+1.2,4.2,.6,.4,-.6,0)}break;
     case'clap':baLines(sh(w,-.18),.4,[[0,3,16,3],[0,6,16,6],[0,9,16,9],[0,12,16,12]],.7);break;
     case'panel':RR(sh(w,-.12),1.5,1.5,13,10,.4,0);RR(sh(w,.08),2.5,2.5,11,8,.3,0);break;
     case'brick':baLines(sh(w,-.25),.4,[[0,3,16,3],[0,6,16,6],[0,9,16,9],[0,12,16,12],[8,0,8,3],[0,3,0,6],[8,6,8,9],[0,9,0,12]],.75);break;
@@ -121,3 +127,11 @@ const ROOM_DECOR={
   posters:(w,cols)=>{for(let i=0;i<w*2;i++){RR('#f0e8d0',1+i*8,1+(i%2),6.4,9,.2);RR(cols[i%cols.length],2+i*8,2.2+(i%2),4.4,4,.2,0);LN('#6a6a6a',.4,[[2+i*8,8+(i%2)],[6+i*8,8+(i%2)]])}}
 };
 function roomDecor(sc,ox,oy){for(const[k,x,y,w,...a]of sc.fin.decor||[]){const f=ROOM_DECOR[k];if(!f)continue;bx=x*ts+ox;by=y*ts+oy;fl=false;fw=16;f(w,...a)}}
+// Room lighting: fin.dim darkens the room, fin.glow lists pools of lamplight [x,y,radius,'r,g,b']
+const roomLC=document.createElement('canvas'),roomLG=roomLC.getContext('2d');
+function roomLight(sc,ox,oy,vw,vh){const f=sc.fin;if(!f.glow)return;const q=4,w=Math.ceil(vw/q),h=Math.ceil(vh/q);if(roomLC.width!==w||roomLC.height!==h){roomLC.width=w;roomLC.height=h}
+  roomLG.globalCompositeOperation='source-over';roomLG.clearRect(0,0,w,h);roomLG.fillStyle=`rgba(18,8,10,${f.dim||.3})`;roomLG.fillRect(0,0,w,h);roomLG.globalCompositeOperation='destination-out';
+  for(const[x,y,r]of f.glow){const X_=(x*ts+ox)/q,Y_=(y*ts+oy)/q,R=r*ts/q,g=roomLG.createRadialGradient(X_,Y_,0,X_,Y_,R);g.addColorStop(0,'rgba(0,0,0,.95)');g.addColorStop(.5,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)');roomLG.fillStyle=g;roomLG.fillRect(X_-R,Y_-R,R*2,R*2)}
+  ctx.drawImage(roomLC,0,0,vw,vh);ctx.save();ctx.globalCompositeOperation='soft-light';for(const[x,y,r,c]of f.glow){const X_=x*ts+ox,Y_=y*ts+oy,R=r*ts*.9,g=ctx.createRadialGradient(X_,Y_,0,X_,Y_,R);g.addColorStop(0,`rgba(${c||'255,196,110'},.5)`);g.addColorStop(1,`rgba(${c||'255,196,110'},0)`);ctx.fillStyle=g;ctx.fillRect(X_-R,Y_-R,R*2,R*2)}ctx.restore()}
+// Somebody sitting: the seat hides their legs
+function drawSitter(n,sx,sy){const cut=sy-5.6*p;ctx.save();ctx.beginPath();ctx.rect(sx-20*p,sy-60*p,40*p,60*p-5.6*p);ctx.clip();drawPerson(sx,sy,n.d,0,n.o);ctx.restore()}
