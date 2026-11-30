@@ -25,6 +25,7 @@ const nearClaim=()=>{const G=goldState();return G.claim&&dist(pl.x,pl.y,G.claim.
 /* ---------- actions by the river ---------- */
 function goldCands(cand){
   if(act()===1||mode!=='foot'||!S)return;
+  if(S.gold&&S.gold.claim&&S.gold.sluice)S.gold.claim.dir=S.gold.claim.dir??sluiceDir(S.gold.claim);
   if(inv('Gold Pan')&&windWaterAhead())cand(1.45,nearClaim()?'Pan your claim':'Pan for gold',panGold);
   if(inv('Prospecting Pick')&&(toolIs('Hands')||toolIs('Prospecting Pick'))&&windDist(pl.x,pl.y)<4&&!windWaterAhead())cand(1.62,'Prospect the bank',prospect);
   const G=S.gold;if(G&&G.claim){const d=dist(pl.x,pl.y,G.claim.x,G.claim.y);if(d<1.6){if(!G.sluice&&inv('Sluice Box'))cand(d,'Set your sluice box on the claim',()=>{give('Sluice Box',-1);G.sluice={day:S.day,total:0};sfx.goal();toast('Sluice box set in the riffle. Check it in the mornin\'.')});else if(G.sluice)cand(d,'Check the sluice box',sluiceInfo)}}
@@ -114,3 +115,18 @@ function panGold(){
     const grade=`Shake ${Math.round(settle*100)}% · slopped ${lostGold} · picked ${picked}${rest?` (${rest} left in the sand, ${vial} washed into your vial)`:''}${fools?` · ${fools} fool\'s gold`:''}${nug&&!gotNug?' · you missed a nugget!':''}`;
     closeModal();say(items.length?'Color!':'Skunked',(items.length?`Down in the black sand: ${items.join(' and ')}.${gotNug&&big?' It\'s the size of your thumbnail. Your hands are shakin\'.':''}`:'Nothin\' but black sand this time.')+'\n'+grade,[['Pan again','again'],['Done','close']],{again:()=>{closeModal();panGold()}})};
 }
+
+/* ---------- your claim and sluice box, out on the bank ---------- */
+function sluiceDir(c){let best=null,bd=9;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const x=Math.floor(c.x)+dx,y=Math.floor(c.y)+dy;if(WATER(at(x,y))){const d=Math.hypot(dx,dy);if(d<bd){bd=d;best=[dx,dy]}}}return best?Math.atan2(best[1],best[0]):0}
+OBJ.push({t:'claim',get x(){return S&&S.gold&&S.gold.claim?S.gold.claim.x:-999},get y(){return S&&S.gold&&S.gold.claim?S.gold.claim.y+.2:-999},draw:(o,sx,sy)=>{
+  const G=S.gold;if(!G||!G.claim||act()===1)return;
+  if(G.sluice){const a=G.claim.dir??(G.claim.dir=sluiceDir(G.claim)),u=16*p,len=2.4*u,ca=Math.cos(a),sa=Math.sin(a)*.6;
+    pc.save();pc.translate(sx,sy-2*p);pc.rotate(Math.atan2(sa,ca));const L=Math.hypot(ca,sa)*len;
+    pc.fillStyle='rgba(0,0,0,.25)';pc.fillRect(-2*p,4*p,L+4*p,4*p);
+    pc.fillStyle='#7a5434';pc.fillRect(0,-6*p,L,12*p);pc.fillStyle='#5a3c22';pc.fillRect(0,-6*p,L,2*p);pc.fillRect(0,4*p,L,2*p);
+    pc.fillStyle='rgba(120,180,200,.75)';pc.fillRect(2*p,-4*p,L-4*p,8*p);
+    pc.fillStyle='#3a2a1a';for(let k=6*p;k<L-4*p;k+=6*p)pc.fillRect(k,-4*p,1.6*p,8*p);
+    pc.fillStyle='rgba(255,255,255,.6)';for(let k=0;k<4;k++){const f=((T*1.5+k/4)%1);pc.fillRect(2*p+f*(L-6*p),-2*p+(k%2)*3*p,3*p,1*p)}
+    if(Math.floor(T*2)%3===0){pc.fillStyle='#f0c840';pc.fillRect(L*.4,-1*p,1.4*p,1.4*p)}
+    pc.restore()}
+  bx=sx-6*p;by=sy-20*p;fl=false;fw=12;RR('#8a6a42',5,4,2,16,.3);RR('#f0c840',7,4,7,5,.4);RR('#e8402a',7,4,7,1.6,0,0)}});
