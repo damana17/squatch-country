@@ -14,7 +14,7 @@
                    pulled back from d0 to d units behind the front
    A building with no entry gets a plain gable roof.
 */
-const F3_K=3,F3_PAD=14,F3_TOP=40;
+const F3_K=6,F3_PAD=14,F3_TOP=40;
 const F3_SHAPES={
   stv_gas:[0,80,[[0,22],[80,22]],'#e8e4d8','#cfc8b8','plain',{parts:[{p:[[30,24],[30,-18],[50,-18],[50,24]],d:16,c:'#f0ece0'}]}],
   stv_grocery:[0,96,[[-2,26],[10,17],[24,9],[38,5],[48,4],[58,5],[72,9],[86,17],[98,26]],'#c9a27a','#4a5a6a','brick',{}],
@@ -161,7 +161,7 @@ function f3Extrude(g,s,pts,d0,d1,wall,roof,v,snow){
 function f3Draw(s,v,env,fog,lit){
   const t=f3Bake(s),[L,R,out,wall,roof,,o]=f3Shape(s),B=s.B,w=s.w*16,x0=s.x,y1=s.y+s.h,dep=o.d||s.h*16,yb=y1-dep/16,base=o.base||B,snow=typeof snowOn==='function'&&snowOn(),g=f3G,night=dark()>.3;
   const wx=u=>x0+u/16,wz=y=>(B-y)/16,north=v.cy<y1,bodyZ=wz(base);
-  g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,RW,RH);g.imageSmoothingEnabled=true;
+  g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,RW,RH);g.imageSmoothingEnabled=false;
   // flip: read left to right when an open shelter is seen from the back
   const plane=(tex,y,flip)=>f3Wall(g,tex,wx(flip?w+F3_PAD:-F3_PAD),y,wx(flip?-F3_PAD:w+F3_PAD),y,0,(B+F3_TOP)/16,v),front=tex=>plane(tex,y1+.02,o.open&&north);
   const main=f3Extrude(g,s,out,o.open?-2:-1.5,dep+1.5,wall,roof,v,snow);

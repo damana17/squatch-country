@@ -24,7 +24,7 @@ function drawBldgArt(b,sx,sy){
   return true;
 }
 // Many line segments in one stroke: segs is [[x1,y1,x2,y2],...]
-function baLines(col,w,segs,a=1){const o=pc.globalAlpha;pc.globalAlpha=o*a;pc.strokeStyle=col;pc.lineWidth=Math.max(.5,w*p);pc.lineCap='butt';pc.beginPath();for(const[x1,y1,x2,y2]of segs){pc.moveTo(X(x1),Y(y1));pc.lineTo(X(x2),Y(y2))}pc.stroke();pc.globalAlpha=o}
+function baLines(col,w,segs,a=1){const o=pc.globalAlpha;pc.globalAlpha=o*a;pc.strokeStyle=col;pc.lineWidth=Math.max(lnMin()*.85,w*p);pc.lineCap='butt';pc.beginPath();for(const[x1,y1,x2,y2]of segs){pc.moveTo(X(x1),Y(y1));pc.lineTo(X(x2),Y(y2))}pc.stroke();pc.globalAlpha=o}
 function baText(txt,cx,cy,maxW,h,col='#f3dc8f',font="'Alfa Slab One',serif"){let fs=h*p;pc.font=`${fs}px ${font}`;const w=pc.measureText(txt).width;if(w>maxW*p){fs*=maxW*p/w;pc.font=`${fs}px ${font}`}pc.fillStyle=col;pc.textAlign='center';pc.textBaseline='middle';pc.fillText(txt,X(cx),Y(cy)+fs*.04)}
 function baSign(txt,x,y,w,h,bg,o={}){RR(o.trim||sh(bg,-.35),x-1,y-1,w+2,h+2,o.r||1);RR(bg,x,y,w,h,o.r||.8,0);baText(txt,x+w/2,y+h/2,w-4,h*.72,o.col||'#f3dc8f',o.font)}
 function baBrick(x,y,w,h,col,o={}){RR(col,x,y,w,h,.3);const s=[],m=o.course||3.4,c=o.len||7;let k=0;for(let yy=y+m;yy<y+h-.4;yy+=m,k++){s.push([x,yy,x+w,yy])}k=0;for(let yy=y;yy<y+h-.4;yy+=m,k++)for(let xx=x+(k%2?c/2:c);xx<x+w-.5;xx+=c)s.push([xx,yy,xx,Math.min(y+h,yy+m)]);baLines(sh(col,-.22),.3,s,.6)}
