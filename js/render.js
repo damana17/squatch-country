@@ -55,9 +55,9 @@ function render(){
     const light=(x,y,r,k=.85)=>{const sx=x*ts+ox,sy=y*ts+oy,R=r*ts;if(sx<-R||sy<-R||sx>vw+R||sy>vh+R)return;const g=dctx.createRadialGradient(sx,sy,0,sx,sy,R);g.addColorStop(0,`rgba(0,0,0,${k})`);g.addColorStop(.45,`rgba(0,0,0,${k*.75})`);g.addColorStop(1,'rgba(0,0,0,0)');dctx.fillStyle=g;dctx.fillRect(sx-R,sy-R,R*2,R*2)};
     light(pl.x,pl.y-.6,mode==='truck'?3:lightR(0),lightStr());
     if(mode==='truck'){light(pl.x+S.truck.dx*4,pl.y+S.truck.dy*4-.3,4.5);light(pl.x+S.truck.dx*7,pl.y+S.truck.dy*7-.3,3.5)}
-    light(61,66,(2.6+fireLv()*.5)+Math.sin(T*9)*.25);light(64.5,101,4.5);light(72.8,100,2.2);for(const b of BLDGS)light(b.x+b.w/2,b.y+b.h+.3,b.kind==='house'?2.6:4.2);
+    light(fireAt()[0],fireAt()[1]-.3,(2.6+fireLv()*.5)+Math.sin(T*9)*.25);if(typeof campLights==="function")campLights(light);light(64.5,101,4.5);light(72.8,100,2.2);for(const b of BLDGS)light(b.x+b.w/2,b.y+b.h+.3,b.kind==='house'?2.6:4.2);
     ctx.drawImage(dk,0,0);
-    const fR=(2.2+fireLv()*.4)*ts,fx=61*ts+ox,fy=66*ts+oy,gr=ctx.createRadialGradient(fx,fy,0,fx,fy,fR);gr.addColorStop(0,`rgba(255,140,40,${.14+fireLv()*.016})`);gr.addColorStop(1,'rgba(255,140,40,0)');ctx.fillStyle=gr;ctx.fillRect(fx-fR,fy-fR,fR*2,fR*2);
+    const fR=(2.2+fireLv()*.4)*ts,fx=fireAt()[0]*ts+ox,fy=(fireAt()[1]-.3)*ts+oy,gr=ctx.createRadialGradient(fx,fy,0,fx,fy,fR);gr.addColorStop(0,`rgba(255,140,40,${.14+fireLv()*.016})`);gr.addColorStop(1,'rgba(255,140,40,0)');ctx.fillStyle=gr;ctx.fillRect(fx-fR,fy-fR,fR*2,fR*2);
     if(sq&&a>.3&&Math.floor(T*1.3)%7!==0){bx=sq.x*ts+ox-8*p;by=sq.y*ts+oy-32*p;fl=sq.fx<0;fw=16;E('#ffa040',8.9,4.6,.5,.3,0,0);E('#ffa040',10.4,4.6,.5,.3,0,0);fl=false}
   }
   if(flash>0){ctx.fillStyle=`rgba(255,255,240,${Math.min(.8,flash*2)})`;ctx.fillRect(0,0,vw,vh)}
