@@ -39,7 +39,7 @@ function extraToolAction(n){
   if(n==='Gold Pan'){if(!inv('Gold Pan'))return{label:'Gold pan (Darlene sells one)',fn:()=>toast('No gold pan yet. Darlene sells \'em for $15.')};return windWaterAhead()?{label:nearClaim()?'Pan your claim':'Pan for gold',fn:panGold}:{label:'Pan (face the Wind River)',fn:()=>toast('Face the Wind River. That\'s where the color is.')}}
   if(n==='Prospecting Pick'){if(!inv('Prospecting Pick'))return{label:'Pick (Darlene sells one)',fn:()=>toast('No prospecting pick yet. Darlene sells \'em for $35.')};return windDist(pl.x,pl.y)<4?{label:'Prospect the bank',fn:prospect}:{label:'Prospect (only the Wind River has color)',fn:()=>toast('Nothin\' but plain rock out here. Gold\'s along the Wind River.')}}
   if(n==='Trail Cam'){if(!inv('Trail Cam'))return{label:'Trail cam (none left)',fn:()=>toast('No trail cams in your pack. Darlene sells \'em.')};return treeAhead()?{label:'Strap a trail cam to this tree',fn:placeCam}:{label:'Trail cam (face a tree)',fn:()=>toast('Face a tree to strap it up.')}}
-  if(n==='Ice Auger'){if(!inv('Ice Auger'))return{label:'Ice auger (Darlene sells one)',fn:()=>toast('No ice auger yet. Darlene sells \'em for $45.')};return snowOn()?{label:'Drill the ice and fish',fn:cast}:{label:'Ice auger (lakes freeze in winter)',fn:()=>toast('No ice to drill till winter.')}}
+  if(n==='Ice Auger'){if(!inv('Ice Auger'))return{label:'Ice auger (Darlene sells one)',fn:()=>toast('No ice auger yet. Darlene sells \'em for $45.')};return snowOn()?{label:'Drill the ice and fish',fn:fxRaise}:{label:'Ice auger (lakes freeze in winter)',fn:()=>toast('No ice to drill till winter.')}}
   return null;
 }
 

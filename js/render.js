@@ -46,7 +46,6 @@ function render(){
   for(const pt of parts){ctx.globalAlpha=Math.min(1,pt.life*2)*.85;ctx.fillStyle=pt.c;ctx.beginPath();ctx.arc(pt.x*ts+ox,pt.y*ts+oy,pt.s*p*.6,0,6.283);ctx.fill()}ctx.globalAlpha=1;
   ctx.restore();pixelPass(vw,vh);
   if(!S){paperOverlay(vw,vh);return}
-  if(fishing)drawFishUI();
   paperOverlay(vw,vh);
   duskTint(vw,vh);
   const a=Math.max(0,dark()-flash*2);
@@ -65,10 +64,10 @@ function render(){
 function sepia(vw,vh){ctx.save();ctx.globalCompositeOperation='saturation';ctx.globalAlpha=.6;ctx.fillStyle='hsl(0,0%,50%)';ctx.fillRect(0,0,vw,vh);ctx.globalCompositeOperation='multiply';ctx.globalAlpha=.38;ctx.fillStyle='#e8c890';ctx.fillRect(0,0,vw,vh);ctx.restore()}
 function frame(){
   const vw=cv.width,vh=cv.height;
-  if(act()===1&&!(S&&S.scene)){if(pov==='fp'){updCam();renderFP();ctx.imageSmoothingEnabled=false;ctx.drawImage(fp,0,0,vw,vh);ctx.imageSmoothingEnabled=true;paperOverlay(vw,vh);if(fpKind==='aim')drawScope(vw,vh);else if(fpKind==='cam')drawViewfinder(vw,vh)}else render();sepia(vw,vh);drawMini(vw,vh);return}
+  if(act()===1&&!(S&&S.scene)){if(pov==='fp'){updCam();renderFP();ctx.imageSmoothingEnabled=false;ctx.drawImage(fp,0,0,vw,vh);ctx.imageSmoothingEnabled=true;paperOverlay(vw,vh);if(fpKind==='aim')drawScope(vw,vh);else if(fpKind==='cam')drawViewfinder(vw,vh);else if(fpKind==='fish')drawFishHUD(vw,vh)}else render();sepia(vw,vh);drawMini(vw,vh);return}
   if(S&&S.scene){renderScene();return}
   if(pov==='fp'&&S){updCam();renderFP();ctx.imageSmoothingEnabled=false;ctx.drawImage(fp,0,0,vw,vh);ctx.imageSmoothingEnabled=true;paperOverlay(vw,vh);
-    if(fpKind==='aim'){drawScope(vw,vh);drawScopeHUD(vw,vh)}else if(fpKind==='cam')drawViewfinder(vw,vh);else drawCab(vw,vh);
+    if(fpKind==='aim'){drawScope(vw,vh);drawScopeHUD(vw,vh)}else if(fpKind==='cam')drawViewfinder(vw,vh);else if(fpKind==='fish')drawFishHUD(vw,vh);else drawCab(vw,vh);
     if(flash>0){ctx.fillStyle=`rgba(255,255,240,${Math.min(.85,flash*2.4)})`;ctx.fillRect(0,0,vw,vh)}}
   else render();
   if(S)seasonFX(vw,vh);

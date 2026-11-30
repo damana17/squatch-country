@@ -17,50 +17,10 @@ function paintVista(c,kind){
   if(kind==='title'){const x=w*.2,y=h*.86,s=h/120;g.fillStyle='#0a1410';g.fillRect(x,y-30*s,10*s,16*s);g.fillRect(x+2*s,y-38*s,6*s,8*s);g.fillRect(x-2*s,y-28*s,3*s,15*s);g.fillRect(x+9*s,y-28*s,3*s,15*s);g.fillRect(x+1*s,y-14*s,3*s,14*s);g.fillRect(x+6*s,y-14*s,3*s,12*s);g.fillStyle='#ffb040';g.fillRect(x+3*s,y-35*s,1*s,1*s);g.fillRect(x+6*s,y-35*s,1*s,1*s)}
 }
 
-/* ---------- fishing ---------- */
-function cast(){
-  if(mode==='truck')return;
-  let spot=null;for(const d of[1,1.5,2,2.5,3]){const x=pl.x+pl.dx*d,y=pl.y-.3+pl.dy*d,t=tAt(x,y);if(WATER(t)){spot={x,y,t};break}if(!footOK(t)&&t!==BR&&mode==='foot'&&t!==TR)break}
-  if(!spot)return toast('Face the water to cast.');if(frozen(spot.t)&&!inv('Ice Auger'))return toast('Lake\'s froze solid. Darlene sells an ice auger.');
-  if(!useEnergy(2))return;
-  const bait=act()===1?(inv('Worms')>0?'Worms':null):bestBait();
-  fishing={phase:'wait',t:(bait?rr(1.5,5):rr(5,12))/fishBiteMult()/rodBite()/baitSpeed(bait)*(act()!==1&&season()==='Winter'?1.4:1)*(wx()==='rain'||wx()==='storm'?.7:1),x:spot.x,y:spot.y,water:spot.t===RV?'river':spot.t===CR?'columbia':(spot.t===DP?'deep':'shore'),bait};
-  sfx.splash();
-}
-function hook(){
-  const f=fishing;const wind=f.water==='river'&&pl.x>105&&pl.y>100;if(wind&&creekBad()&&rnd()<.4){endFish();sfx.miss();return toast('You reel in a dead trout, belly up and milky-eyed. Somethin\'s wrong upstream.')}
-  const SM={Spring:{Steelhead:2},Summer:{Kokanee:2,'Rainbow Trout':1.2},Fall:{'Chinook Salmon':2.5,Steelhead:1.3,'Brown Trout':1.5},Winter:{Steelhead:1.8,Kokanee:.5}}[act()===1?'Spring':season()]||{};const tbl=FISH[f.water].map(x=>[x[0],x[1]*(SM[x[0]]||1)*fishRareMult(x[2])*rodRare(x[2])*baitRare(f.bait,x[2]),x[2]]);let tot=0;for(const x of tbl)tot+=x[1];let r=rnd()*tot,ch=tbl[0];for(const x of tbl){r-=x[1];if(r<=0){ch=x;break}}
-  if(f.bait)give(f.bait,-1);
-  Object.assign(f,{phase:'reel',name:ch[0],diff:ch[2]*FISH_EASE,fy:.5,ftar:rnd(),ft:0,zy:.3,zv:0,prog:.4,zs:(rodZone())+.012*(lv('Fishing')-1),
-    ten:0,run:0,warn:0,runT:rr(2.5,4.5),jump:0,jumpT:rr(4,8),jumps:0,jumpsHit:0,zoneT:0,closeT:0,prevHeld:true});
-}
+/* ---------- fishing: the catch card and grading live here; casting, bites and the fight are in fishing-fp.js ---------- */
 // Base fishing difficulty: 0.9 = every fish fights 10% less (moves slower, drains the line slower when you lose it)
 const FISH_EASE=.9;
 function endFish(){fishing=null}
-function updFish(dt){
-  const f=fishing;if(!f)return;
-  if(f.phase==='wait'){f.t-=dt;if(f.t<=0){f.phase='bite';f.t=1.1;sfx.bite()}}
-  else if(f.phase==='bite'){f.t-=dt;if(f.t<=0){toast("Missed 'im. Spit the hook.");sfx.miss();endFish()}}
-  else if(f.phase==='reel'){
-    // The fight: keep the fish in the green zone, watch the drag, let him run, and bow when he jumps.
-    const L=lv('Fishing'),held=inp.held,press=held&&!f.prevHeld;f.prevHeld=held;f.fightT=(f.fightT||0)+dt;
-    // runs: a warning flash, then he tears off toward the top or bottom
-    if(f.run>0){f.run-=dt;if(f.run<=0){f.run=0;f.runT=rr(2.5,5)/(.6+f.diff*.6)}}
-    else if(f.warn>0){f.warn-=dt;if(f.warn<=0){f.run=rr(.7,1.4);f.ftar=f.fy>.5?rr(0,.12):rr(.88,1);sfx.splash()}}
-    else if(!f.jump){f.runT-=dt;if(f.runT<=0)f.warn=.35+.045*L}
-    // jumps: tap the instant he clears the water
-    if(f.jump>0){f.jump-=dt;if(press){f.jump=0;f.jumpsHit++;f.prog=Math.min(.99,f.prog+.12);sfx.pick()}else if(f.jump<=0){if(rnd()<.35){toast('He jumped and threw the hook!');sfx.miss();return endFish()}f.prog-=.08}}
-    else if(!f.run&&!f.warn&&f.prog>.2){f.jumpT-=dt;if(f.jumpT<=0){f.jump=.45+.035*L;f.jumps++;f.jumpT=rr(5,9);sfx.splash()}}
-    f.ft-=dt;if(f.ft<=0&&!f.run){f.ft=rr(.35,1.2)/(.5+f.diff);f.ftar=rnd()}
-    f.fy+=(f.ftar-f.fy)*Math.min(1,dt*(1.2+f.diff*4)*(f.run?2.6:1));f.fy=clamp(f.fy+(rnd()-.5)*dt*f.diff,0,1);
-    f.zv+=(held?3.4:-2.8)*dt;f.zv*=Math.pow(.25,dt);f.zy+=f.zv*dt;const hz=f.zs/2;if(f.zy<hz){f.zy=hz;f.zv*=-.3}if(f.zy>1-hz){f.zy=1-hz;f.zv*=-.3}
-    // drag: reeling builds tension, reeling against a run builds it fast, letting off bleeds it
-    const tr=1-.045*(L-1);f.ten=clamp(f.ten+(held?(.12+f.diff*.1+(f.run?1.25:0))*tr:-.4)*dt,0,1);if(f.ten>.8)f.closeT+=dt;
-    if(f.ten>=1){toast('SNAP. Too much drag. He\'s gone, hook and all.');sfx.miss();return endFish()}
-    const inZ=Math.abs(f.fy-f.zy)<hz;if(inZ)f.zoneT+=dt;f.prog+=(f.run?(held?-.12:-.03):inZ?.3:-(.2+f.diff*.08))*dt;
-    if(f.prog>=1)caught(f);else if(f.prog<=0){toast('He threw the hook. Dang.');sfx.miss();endFish()}
-  }
-}
 const FSZ={Walleye:[14,26,1500],'Smallmouth Bass':[10,19,1500],'American Shad':[14,20,2400],'White Sturgeon':[36,84,2900],'Rainbow Trout':[9,16,1700],'Brook Trout':[7,12,1700],Kokanee:[9,14,1700],'Brown Trout':[12,22,1650],'Lunker Rainbow':[18,26,1600],'Cutthroat Trout':[9,16,1700],Steelhead:[22,34,1400],'Chinook Salmon':[26,40,1250],'Bull Trout':[14,26,1600]};
 const FART={Walleye:['#7a7040','#e8e0b8','','spots'],'Smallmouth Bass':['#7a6236','#e0d0a0','','pale'],'American Shad':['#5a7a8a','#f0f2f4','',''],'White Sturgeon':['#6a6e70','#d8d8d0','','pale'],'Rainbow Trout':['#6f7a4a','#e8e4d0','#d86a7a','dots'],'Lunker Rainbow':['#66714a','#e8e4d0','#d8607a','dots'],'Brook Trout':['#3e5a3a','#e89a4a','#c84a3a','worms'],Kokanee:['#3d6a8a','#e4ecf0','',''],'Brown Trout':['#7a6232','#e8d29a','#c8483a','spots'],'Cutthroat Trout':['#6a7240','#e6e0c0','#d8403a','slash'],Steelhead:['#5a7080','#eef2f4','#e08a9a','dots'],'Chinook Salmon':['#4a5a66','#e8eef0','','dots'],'Bull Trout':['#5a6a48','#e8e2c8','#e0b060','pale']};
 function paintFish(c,name){
@@ -95,32 +55,10 @@ function caught(f){
 }
 // how well you fought him: time in the zone, jumps you bowed to, how long you rode the red
 function fishGrade(f){const zf=f.fightT?f.zoneT/f.fightT:.5,jp=f.jumps?f.jumpsHit/f.jumps:1;return clamp(.6*clamp((zf-.35)/.5,0,1)+.25*jp+.15*(1-Math.min(1,f.closeT/1.5)),0,1)}
-function drawFishUI(){
-  const f=fishing,vw=cv.width,vh=cv.height,u=dpr;
-  const bxp=f.x*ts+view.ox,byp=f.y*ts+view.oy+Math.sin(T*4)*2*u+(f.phase==='bite'?3*u:0);
-  const hx=pl.x*ts+view.ox+pl.dx*6*p,hy=pl.y*ts+view.oy-(mode==='canoe'?8:13)*p;
-  ctx.strokeStyle='rgba(240,240,240,.8)';ctx.lineWidth=Math.max(1,u);ctx.beginPath();ctx.moveTo(hx,hy);ctx.quadraticCurveTo((hx+bxp)/2,Math.max(hy,byp)+10*u,bxp,byp);ctx.stroke();
-  ctx.fillStyle='#e33';ctx.fillRect(bxp-3*u,byp-3*u,6*u,4*u);ctx.fillStyle='#fff';ctx.fillRect(bxp-3*u,byp+1*u,6*u,2*u);
-  if(f.phase==='bite'){ctx.fillStyle='#ffd35a';ctx.font=`${Math.round(28*u)}px 'Alfa Slab One',serif`;ctx.textAlign='center';ctx.fillText('!',hx,hy-30*u)}
-  if(f.phase==='reel'){
-    const bh=Math.min(vh*.55,320*u),bw=34*u,x0=vw-bw-(isTouch?150:30)*u,y0=Math.max(90*u,(vh-bh)/2-(isTouch?50*u:0));
-    ctx.fillStyle='#2e1c0d';ctx.fillRect(x0-6*u,y0-6*u,bw+30*u,bh+12*u);ctx.fillStyle='#3d7d99';ctx.fillRect(x0,y0,bw,bh);
-    const zh=f.zs*bh;ctx.fillStyle='rgba(139,195,74,.75)';ctx.fillRect(x0,y0+bh-f.zy*bh-zh/2,bw,zh);
-    const fy=y0+bh-f.fy*bh;ctx.fillStyle=f.warn>0&&Math.floor(T*12)%2?'#ff4a3a':f.run?'#ff8a5a':'#ffcf8a';ctx.fillRect(x0+6*u,fy-5*u,bw-12*u,10*u);ctx.fillStyle='#2e1c0d';ctx.fillRect(x0+bw-11*u,fy-2*u,3*u,3*u);
-    ctx.fillStyle='#1a0f06';ctx.fillRect(x0+bw+8*u,y0,12*u,bh);ctx.fillStyle=f.prog>.66?'#8bc34a':f.prog>.33?'#e0c030':'#e05030';ctx.fillRect(x0+bw+8*u,y0+bh*(1-f.prog),12*u,bh*f.prog);
-    // drag meter
-    const tx=x0-24*u;ctx.fillStyle='#1a0f06';ctx.fillRect(tx,y0,12*u,bh);ctx.fillStyle=f.ten>.8?'#e03a2a':f.ten>.55?'#e0a030':'#7ab0c8';ctx.fillRect(tx,y0+bh*(1-f.ten),12*u,bh*f.ten);
-    ctx.fillStyle='#f3dc8f';ctx.font=`${Math.round(12*u)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='center';ctx.fillText('DRAG',tx+6*u,y0+bh+16*u);
-    ctx.font=`${Math.round(14*u)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='right';
-    const call=f.jump>0?['JUMP! TAP!','#ffd35a']:f.warn>0?['RUN! LET GO','#ff6a4a']:f.run?['LET HIM RUN','#ff8a5a']:f.ten>.8?['EASE OFF','#ff6a4a']:[isTouch?'Hold A':'Hold Space','#f3dc8f'];
-    ctx.fillStyle=call[1];if(f.jump>0||f.warn>0){ctx.font=`${Math.round(22*u)}px 'Alfa Slab One',serif`}ctx.fillText(call[0],tx-10*u,y0+bh/2);
-  }
-}
-
 /* ---------- hunting / photos (first person) ---------- */
-function enterFP(kind){pov='fp';fpKind=kind;cam.h=Math.atan2(pl.dy,pl.dx);cam.pitch=kind==='aim'?.05:.03;cam.kick=0;fishing=null;document.body.classList.add('fp');hintCache='';
-  toast(kind==='aim'?(isTouch?'Stick to aim. A to fire. Lower to put it down.':'WASD to aim. Space to fire. Q to lower.'):(isTouch?'Stick to frame it. A to snap. Lower to put it down.':'WASD to frame it. Space to snap. Q to lower.'))}
-function exitFP(){pov='top';fpKind=null;document.body.classList.remove('fp');hintCache=''}
+function enterFP(kind){pov='fp';fpKind=kind;cam.h=Math.atan2(pl.dy,pl.dx);cam.pitch=kind==='aim'?.05:kind==='fish'?-.24:.03;cam.kick=0;fishing=null;document.body.classList.add('fp');hintCache='';
+  toast(kind==='fish'?(isTouch?'Stick to look. A to cast. Lower to put the rod down.':'WASD to look. Space to cast. Q to lower the rod.'):kind==='aim'?(isTouch?'Stick to aim. A to fire. Lower to put it down.':'WASD to aim. Space to fire. Q to lower.'):(isTouch?'Stick to frame it. A to snap. Lower to put it down.':'WASD to frame it. Space to snap. Q to lower.'))}
+function exitFP(){if(typeof fxEnd==='function')fxEnd();pov='top';fpKind=null;document.body.classList.remove('fp');hintCache=''}
 function fpFire(){
   if(!bestAmmo()){sfx.miss();return toast(act()===1?'Click. You never did load it. Funny, that.':'Click. Outta shells. Darlene sells ammo.')}
   const ammoK=bestAmmo();give(ammoK,-1);sfx.shot();cam.kick=.05;flash=.08;
