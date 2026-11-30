@@ -22,6 +22,7 @@ function litAt(x,y,d,lat){const dk_=dark();if(dk_<.02)return 1;const amb=1-dk_;l
 function updCam(){const baseF=Math.max(RW*.72,RH*.5);cam.x=pl.x;cam.y=pl.y;
   if(fpKind==='aim'){cam.f=baseF*3;cam.eye=1.15;cam.hz=RH*(.5+cam.pitch)+cam.kick*RH*3}
   else if(fpKind==='cam'){cam.f=baseF*1.3;cam.eye=1.3;cam.hz=RH*(.5+cam.pitch)}
+  else if(fpKind==='fish'){cam.f=baseF*1.05;cam.eye=1.45;cam.hz=RH*(.5+cam.pitch)}
   else{cam.f=baseF*.95;cam.eye=1.7;cam.h=S.truck.h;const t=tAt(pl.x,pl.y),sp=Math.abs(tv);cam.kick*=.9;cam.hz=RH*.47+cam.kick*RH*4+(t===MD?Math.sin(T*23)*Math.min(1,sp/5)*RH*.008:Math.sin(T*31)*Math.min(1,sp/10)*RH*.002)}}
 function fpScreen(wx,wy){const dx=Math.cos(cam.h),dy=Math.sin(cam.h),ox=wx-cam.x,oy=wy-cam.y,d=ox*dx+oy*dy,lat=-ox*dy+oy*dx;if(d<.3)return null;const s=cam.f/d;return{d,lat,s,x:RW/2+lat*s,bot:cam.hz+cam.eye*s}}
 function fpBlocked(D,L){if(f3Blocked(D,L))return true;for(const t of fpTrees){if(t.d>=D-.3)continue;if(Math.abs(t.lat-L*t.d/D)<.28)return true}return false}
@@ -90,6 +91,7 @@ function renderFP(){
     else{fctx.globalAlpha=Math.min(1,al*8);const img=fpTint(FPR[0],1-al,env.fog),hh=(.8+hash(it.x,it.y)*.7)*s,ww=hh*1.4;fctx.drawImage(img,sxp-ww/2,bot-hh*.95,ww,hh)}
   }
   fctx.globalAlpha=1;pc=ctx;p=op;
+  if(fpKind==='fish')drawFishFP(fctx);
   if(sq&&dk_>.3){const q=fpScreen(sq.x,sq.y);if(q&&!f3Blocked(q.d,q.lat)&&Math.floor(T*1.3)%7!==0){const u=q.s/16;fctx.fillStyle='#ffa040';fctx.fillRect(q.x+.3*u,q.bot-27.4*u,Math.max(1,.9*u),Math.max(1,.5*u));fctx.fillRect(q.x+2*u,q.bot-27.4*u,Math.max(1,.9*u),Math.max(1,.5*u))}}
 }
 function buildMM(){mmCanvas=document.createElement('canvas');mmCanvas.width=W;mmCanvas.height=H;const g=mmCanvas.getContext('2d'),id=g.createImageData(W,H);for(let i=0;i<W*H;i++){const c=rgb(MMC[map[i]]);id.data[i*4]=c[0];id.data[i*4+1]=c[1];id.data[i*4+2]=c[2];id.data[i*4+3]=255}g.putImageData(id,0,0)}

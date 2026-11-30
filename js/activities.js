@@ -118,9 +118,9 @@ function drawFishUI(){
 }
 
 /* ---------- hunting / photos (first person) ---------- */
-function enterFP(kind){pov='fp';fpKind=kind;cam.h=Math.atan2(pl.dy,pl.dx);cam.pitch=kind==='aim'?.05:.03;cam.kick=0;fishing=null;document.body.classList.add('fp');hintCache='';
-  toast(kind==='aim'?(isTouch?'Stick to aim. A to fire. Lower to put it down.':'WASD to aim. Space to fire. Q to lower.'):(isTouch?'Stick to frame it. A to snap. Lower to put it down.':'WASD to frame it. Space to snap. Q to lower.'))}
-function exitFP(){pov='top';fpKind=null;document.body.classList.remove('fp');hintCache=''}
+function enterFP(kind){pov='fp';fpKind=kind;cam.h=Math.atan2(pl.dy,pl.dx);cam.pitch=kind==='aim'?.05:kind==='fish'?-.24:.03;cam.kick=0;fishing=null;document.body.classList.add('fp');hintCache='';
+  toast(kind==='fish'?(isTouch?'Stick to look. A to cast. Lower to put the rod down.':'WASD to look. Space to cast. Q to lower the rod.'):kind==='aim'?(isTouch?'Stick to aim. A to fire. Lower to put it down.':'WASD to aim. Space to fire. Q to lower.'):(isTouch?'Stick to frame it. A to snap. Lower to put it down.':'WASD to frame it. Space to snap. Q to lower.'))}
+function exitFP(){if(typeof fxEnd==='function')fxEnd();pov='top';fpKind=null;document.body.classList.remove('fp');hintCache=''}
 function fpFire(){
   if(!bestAmmo()){sfx.miss();return toast(act()===1?'Click. You never did load it. Funny, that.':'Click. Outta shells. Darlene sells ammo.')}
   const ammoK=bestAmmo();give(ammoK,-1);sfx.shot();cam.kick=.05;flash=.08;
