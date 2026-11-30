@@ -72,7 +72,7 @@ function gardenDay(){
 /* ---------- drawing the beds at camp ---------- */
 function drawGarden(o,sx,sy){
   if(act()===1||!S)return;const G=gardenState(),u=16*p,n=G.beds.length,cols=n/2;
-  const bx0=sx+(54.2-o.x)*u,by0=sy+(67.2-o.y)*u,bw=1.05*u,bh=.8*u,gap=.12*u;
+  const gb=typeof GARDEN_BEDS!=='undefined'?GARDEN_BEDS:[54.2,67.2],bx0=sx+(gb[0]-o.x)*u,by0=sy+(gb[1]-o.y)*u,bw=1.05*u,bh=.8*u,gap=.12*u;
   if(G.fence){pc.strokeStyle='#7a5a32';pc.lineWidth=Math.max(1,u*.06);const fx=bx0-.2*u,fy=by0-.35*u,fw=cols*(bw+gap)+.3*u,fh=2*(bh+gap)+.5*u;pc.strokeRect(fx,fy,fw,fh);pc.beginPath();pc.moveTo(fx,fy+fh*.5);pc.lineTo(fx+fw,fy+fh*.5);pc.stroke();pc.fillStyle='#5a3a22';for(let k=0;k<=cols*2;k++){pc.fillRect(fx+k*fw/(cols*2)-u*.04,fy-u*.15,u*.08,u*.2);pc.fillRect(fx+k*fw/(cols*2)-u*.04,fy+fh-u*.05,u*.08,u*.2)}}
   G.beds.forEach((b,i)=>{const c_=i%cols,r_=Math.floor(i/cols),x=bx0+c_*(bw+gap),y=by0+r_*(bh+gap);
     pc.fillStyle='#5a3e26';pc.fillRect(x,y,bw,bh);pc.fillStyle='#4a321e';for(let k=1;k<4;k++)pc.fillRect(x,y+k*bh/4-u*.02,bw,u*.04);

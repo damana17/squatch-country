@@ -107,7 +107,8 @@ Keep the right version (or combine both), delete the marker lines, then `git add
 | `js/gold.js` | Gold panning minigame, prospecting for pay streaks, claims and sluice boxes on the Wind River; Prospecting skill |
 | `js/toolbar.js` | Tool bar loadout: base tools, swappable slots, extra tools (gold pan, pick, trail cam, ice auger), Tools tab |
 | `js/garden.js` | Gardening skill: garden beds at camp, crops by season, tending every couple of days, pests, harvests |
-| `js/camp.js` | Camp build-out: grid placement of camp buildings, construction days, hired hands, camp trees stay cut while trees elsewhere regrow |
+| `js/camp.js` | Camp Hollow lodge compound: site plan (lots along the drive and west lane), gravel walks, mown clearing, construction days, hired hands, camp trees stay cut while trees elsewhere regrow |
+| `js/camp-art.js` | Camp Hollow art: the hunting lodge, outbuildings, timber gate, fences, lanterns and the flagstone fire courtyard |
 | `js/saga.js` | The long story: act 2 clue favors, acts 3-6 as step lists (the 1980 trail, the threat, the home, fire season), endings, world markers |
 | `js/riverboat.js` | The Columbia Belle sternwheeler (docked in Stevenson), blackjack and five-card draw, map marks, Cletus's contact |
 | `js/garden-tend.js` | Hands-on garden tending minigame: watering, weeds and slugs, graded per bed |
