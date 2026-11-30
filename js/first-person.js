@@ -24,7 +24,7 @@ function updCam(){const baseF=Math.max(RW*.72,RH*.5);cam.x=pl.x;cam.y=pl.y;
   else if(fpKind==='cam'){cam.f=baseF*1.3;cam.eye=1.3;cam.hz=RH*(.5+cam.pitch)}
   else{cam.f=baseF*.95;cam.eye=1.7;cam.h=S.truck.h;const t=tAt(pl.x,pl.y),sp=Math.abs(tv);cam.kick*=.9;cam.hz=RH*.47+cam.kick*RH*4+(t===MD?Math.sin(T*23)*Math.min(1,sp/5)*RH*.008:Math.sin(T*31)*Math.min(1,sp/10)*RH*.002)}}
 function fpScreen(wx,wy){const dx=Math.cos(cam.h),dy=Math.sin(cam.h),ox=wx-cam.x,oy=wy-cam.y,d=ox*dx+oy*dy,lat=-ox*dy+oy*dx;if(d<.3)return null;const s=cam.f/d;return{d,lat,s,x:RW/2+lat*s,bot:cam.hz+cam.eye*s}}
-function fpBlocked(D,L){for(const t of fpTrees){if(t.d>=D-.3)continue;if(Math.abs(t.lat-L*t.d/D)<.28)return true}return false}
+function fpBlocked(D,L){if(f3Blocked(D,L))return true;for(const t of fpTrees){if(t.d>=D-.3)continue;if(Math.abs(t.lat-L*t.d/D)<.28)return true}return false}
 function renderFP(){
   if(!groundPx||groundSnow!==snowOn()){groundSnow=snowOn();buildGroundTex()}
   const f=cam.f,hz=cam.hz,eye=cam.eye,h=cam.h,dx=Math.cos(h),dy=Math.sin(h),rx=-dy,ry=dx,cx=cam.x,cy=cam.y;
@@ -62,7 +62,7 @@ function renderFP(){
   fpTrees=items.filter(i=>i.t===TR);
   const add=(wx,wy,fn)=>{const ox=wx-cx,oy=wy-cy,d=ox*dx+oy*dy;if(d<.3||d>R+6)return;const lat=ox*rx+oy*ry;if(Math.abs(lat)>d*ht+8)return;items.push({d,lat,fn,wx,wy})};
   for(const o of storyObjs())add(o.x,o.y,(sxp,bot,s)=>{p=s/16;drawStoryObj(o,sxp,bot)});
-  for(const o of OBJ)if(!(o.t==='dale'&&ST()))add(o.x,o.y,(sxp,bot,s)=>{p=s/16*(o.t==='tent'?1.3:o.t==='cave'?1.5:1);drawObj(o,sxp,bot)});
+  for(const o of OBJ)if(!(o.t==='dale'&&ST())&&o.t!=='bldg'&&o.t!=='store'&&!(o.t==='campb'&&o.cb.left<=0))add(o.x,o.y,(sxp,bot,s)=>{p=s/16*(o.t==='tent'?1.3:o.t==='cave'?1.5:1);drawObj(o,sxp,bot)});
   for(const a of animals)add(a.x,a.y,(sxp,bot,s)=>{p=s/16;const vl=a.vx*rx+a.vy*ry;if(Math.abs(vl)>.05)a.fxs=vl;drawAnimal({k:a.k,dead:a.dead,sp:a.sp,anim:a.anim,fx:a.fxs||1,buck:a.buck,pts:a.pts},sxp,bot)});
   if(questsOn())for(const n of npcs)add(n.x,n.y,(sxp,bot,s)=>{p=s/16;drawNPC(n,sxp,bot)});
   if(dogActive())add(dogP.x,dogP.y,(sxp,bot,s)=>{p=s/16;drawDog(sxp,bot)});
@@ -72,8 +72,11 @@ function renderFP(){
   if(mode!=='canoe'&&!S.canoeOnTruck&&act()!==1)add(S.canoe.x,S.canoe.y,(sxp,bot,s)=>{p=s/16;drawCanoe(sxp,bot,1,0,false)});
   if(bait)add(bait.x,bait.y,(sxp,bot,s)=>{p=s/16;bx=sxp-5*p;by=bot-6*p;fl=false;fw=10;RR('#f2a0c0',0,0,10,6,.8);E('#c9893a',3,3,1.3,1.3,0,0);E('#c9893a',7,3,1.3,1.3,0,0)});
   items.sort((a,b)=>b.d-a.d);
+  // buildings are solid (js/fp3d.js): each one goes in after everything behind it
+  const sols=f3Collect(ht),seq=f3Order(items,sols);
   const op=p;pc=fctx;
-  for(const it of items){
+  for(const it of seq){
+    if(it.solid){const s=it.solid,nd=Math.max(.3,s.near);f3Draw(s,{f,hz,eye,half,dx,dy,cx,cy,near:nd},env,clamp((nd-5)/(FMAX-5),0,1),night?clamp(litAt(s.px,s.py,nd,-(s.px-cx)*dy+(s.py-cy)*dx)*1.15,0,1):1);pc=fctx;continue}
     const s=f/it.d,sxp=half+it.lat*s,bot=hz+eye*s,fog=clamp((it.d-5)/(FMAX-5),0,1);
     const al=(1-fog*.92)*(night?Math.min(1,litAt(it.wx,it.wy,it.d,it.lat)*1.15):1);if(al<.03)continue;fctx.globalAlpha=al;
     if(it.fn)it.fn(sxp,bot,s);
@@ -82,7 +85,7 @@ function renderFP(){
     else{const img=FPR[0],hh=(.8+hash(it.x,it.y)*.7)*s,ww=hh*1.4;fctx.drawImage(img,sxp-ww/2,bot-hh*.95,ww,hh)}
   }
   fctx.globalAlpha=1;pc=ctx;p=op;
-  if(sq&&dk_>.3){const q=fpScreen(sq.x,sq.y);if(q&&Math.floor(T*1.3)%7!==0){const u=q.s/16;fctx.fillStyle='#ffa040';fctx.fillRect(q.x+.3*u,q.bot-27.4*u,Math.max(1,.9*u),Math.max(1,.5*u));fctx.fillRect(q.x+2*u,q.bot-27.4*u,Math.max(1,.9*u),Math.max(1,.5*u))}}
+  if(sq&&dk_>.3){const q=fpScreen(sq.x,sq.y);if(q&&!f3Blocked(q.d,q.lat)&&Math.floor(T*1.3)%7!==0){const u=q.s/16;fctx.fillStyle='#ffa040';fctx.fillRect(q.x+.3*u,q.bot-27.4*u,Math.max(1,.9*u),Math.max(1,.5*u));fctx.fillRect(q.x+2*u,q.bot-27.4*u,Math.max(1,.9*u),Math.max(1,.5*u))}}
 }
 function buildMM(){mmCanvas=document.createElement('canvas');mmCanvas.width=W;mmCanvas.height=H;const g=mmCanvas.getContext('2d'),id=g.createImageData(W,H);for(let i=0;i<W*H;i++){const c=rgb(MMC[map[i]]);id.data[i*4]=c[0];id.data[i*4+1]=c[1];id.data[i*4+2]=c[2];id.data[i*4+3]=255}g.putImageData(id,0,0)}
 function drawRadar(vw,vh){
