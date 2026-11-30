@@ -64,13 +64,13 @@ const CABIN_ADDONS=[
   ['porch','Front porch',400,10,3,'Morning coffee on the porch. Everything costs 5% less energy.'],
   ['stove','Wood stove',600,6,3,'Cook right in the cabin, and cooked food gives 10% more energy.'],
   ['cellar','Root cellar',800,12,4,'Raw fish and meat don\'t spoil overnight.'],
-  ['bunk','Bunkhouse',1500,20,4,'Room for 2 more crew.'],
+  ['bunk','Second-story loft',1500,20,4,'Raise the roof: a whole upstairs. Bunks for 2 more crew.'],
   ['shop','Workshop shed',1200,15,5,'Workbench crafts sell for 15% more and take half the time.'],
   ['garage','Garage',2000,20,5,'Truck and snowmobile burn 10% less gas.'],
   ['garden','Greenhouse',1500,10,5,'Grows 4 garden veggies every day.'],
-  ['hottub','Hot tub',2500,10,6,'Always wake up with full energy, even after a rough night.'],
+  ['hottub','Deck & hot tub',2500,10,6,'A cedar deck off the side with a wood-fired tub. Always wake up with full energy.'],
   ['guest','Guest cabin',3000,25,6,'Rent it to tourists: about $45 a night.'],
-  ['tower','Lookout tower',2000,25,7,'Spot more squatch sign: one extra piece out there every day.']
+  ['tower','Lookout cupola',2000,25,7,'A little glassed-in lookout on the roof ridge. One extra piece of squatch sign out there every day.']
 ];
 ITEMS['Garden Veggies']={sell:8,en:10};
 function cabinHas(k){return!!(S&&S.base&&S.base.cabin&&S.base.add&&S.base.add[k])}

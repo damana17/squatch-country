@@ -15,17 +15,17 @@ function SHD(x,y,rx,ry){const a=pc.globalAlpha;pc.globalAlpha=a*.26;pc.fillStyle
 /* ---------- watercolor ground ---------- */
 // Each trail as one smooth, gently wandering path: soft dirt edges, a worn tread down the middle, a few pebbles and roots
 function trailPts(pts){const out=[];for(let i=0;i<pts.length-1;i++){const[ax,ay]=pts[i],[bx_,by_]=pts[i+1],L=Math.hypot(bx_-ax,by_-ay)||1,nx=-(by_-ay)/L,ny=(bx_-ax)/L,n=Math.max(2,Math.ceil(L/1.5));
-  for(let k=0;k<n;k++){const t=k/n,x=ax+(bx_-ax)*t,y=ay+(by_-ay)*t,w=(vnoise(x*.35,y*.35)-.5)*.9*(i===0&&k===0?0:1);out.push([x+.5+nx*w,y+.5+ny*w])}}
+  for(let k=0;k<n;k++){const t=k/n,x=ax+(bx_-ax)*t,y=ay+(by_-ay)*t,w=(vnoise(x*.35,y*.35)-.5)*(pts.camp?.25:.9)*(i===0&&k===0?0:1);out.push([x+.5+nx*w,y+.5+ny*w])}}
   const e=pts[pts.length-1];out.push([e[0]+.5,e[1]+.5]);return out}
 let trailCache=null;
 function trailPath(gc,pts,tx0,ty0,S_){gc.beginPath();const X=p_=>(p_[0]-tx0)*S_,Y=p_=>(p_[1]-ty0)*S_;gc.moveTo(X(pts[0]),Y(pts[0]));
   for(let i=1;i<pts.length-1;i++){const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;gc.quadraticCurveTo(X(pts[i]),Y(pts[i]),(mx-tx0)*S_,(my-ty0)*S_)}
   const l=pts[pts.length-1];gc.lineTo(X(l),Y(l))}
 function drawTrails(gc,tx0,ty0,S_,snow){
-  if(!trailCache||trailCache.src!==TRAILS)trailCache={src:TRAILS,list:TRAILS.map(trailPts)};
+  if(!trailCache||trailCache.src!==TRAILS)trailCache={src:TRAILS,list:TRAILS.map(t=>{const r=trailPts(t);r.w=t.w||1;return r})};
   gc.lineCap='round';gc.lineJoin='round';
   const layers=snow?[[1.05,'#c8d0da',.35],[.62,'#dde3ea',.6],[.28,'#eef1f5',.5]]:[[1.25,'#6e5a3e',.16],[.95,'#8f7250',.28],[.66,'#a2835c',.55],[.4,'#b39470',.6],[.14,'#c4a77e',.45]];
-  for(const pts of trailCache.list)for(const[w,col,a]of layers){gc.globalAlpha=a;gc.strokeStyle=col;gc.lineWidth=w*S_;trailPath(gc,pts,tx0,ty0,S_);gc.stroke()}
+  for(const pts of trailCache.list)for(const[w,col,a]of layers){gc.globalAlpha=a;gc.strokeStyle=col;gc.lineWidth=w*S_*pts.w;trailPath(gc,pts,tx0,ty0,S_);gc.stroke()}
   if(!snow)for(const pts of trailCache.list)for(let i=0;i<pts.length;i++){const[x,y]=pts[i],h=hash(Math.floor(x*3),Math.floor(y*3));if(h<.35){gc.globalAlpha=.55;gc.fillStyle=h<.12?'#5a4630':'#d8c8a8';gc.beginPath();gc.arc((x-tx0+(h-.17)*.5)*S_,(y-ty0+(hash(i,7)-.5)*.3)*S_,S_*.035,0,6.283);gc.fill()}
     else if(h>.93){gc.globalAlpha=.5;gc.strokeStyle='#4a3420';gc.lineWidth=S_*.05;gc.beginPath();gc.moveTo((x-tx0-.3)*S_,(y-ty0)*S_);gc.quadraticCurveTo((x-tx0)*S_,(y-ty0-.12)*S_,(x-tx0+.3)*S_,(y-ty0+.05)*S_);gc.stroke()}}
   gc.globalAlpha=1}
