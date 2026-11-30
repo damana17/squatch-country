@@ -117,6 +117,7 @@ Keep the right version (or combine both), delete the marker lines, then `git add
 | `js/stevenson.js` | Stevenson's look: every building's outside, and its rooms |
 | `js/carson.js` | Carson and Stabler's look, the Carson hatchery and the Wind River camp hosts: outsides and rooms |
 | `js/river-towns.js` | Home Valley, Cook and Underwood's look: outsides and rooms |
+| `js/mountain-towns.js` | Cougar and Trout Lake's look: outsides and rooms, including the Cougar Store |
 | `js/main.js` | Game loop and startup |
 
 ### Rules for the script files
