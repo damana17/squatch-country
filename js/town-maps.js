@@ -182,10 +182,10 @@ const TOWN_MAPS=[
       'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW'
     ],
     buildings:[
-      {x:13,y:7,w:6,h:4,name:'HOME VALLEY STORE',scene:'hv_store',kind:'shop',wall:'#b89a6a',roof:'#4a3a2a',sign:'#3a2a1a'},
-      {x:21,y:7,w:6,h:4,name:'MOTEL',kind:'lodge',price:40,wall:'#d8cfb8',roof:'#5a7a5a',sign:'#3f5a3f'},
-      {x:22,y:17,w:5,h:2,name:'PICNIC SHELTER',kind:'shop',act:'horseshoes',actLabel:'Toss horseshoes'},
-      {x:33,y:17,w:3,h:2,name:'CAMP HOST',kind:'lodge',camp:1,price:15,style:'log',campName:'Home Valley Park',
+      {x:13,y:7,w:6,h:4,name:'HOME VALLEY STORE',art:'hv_store',scene:'hv_store',kind:'shop',wall:'#b89a6a',roof:'#4a3a2a',sign:'#3a2a1a'},
+      {x:21,y:7,w:6,h:4,name:'MOTEL',art:'hv_motel',kind:'lodge',price:40,wall:'#d8cfb8',roof:'#5a7a5a',sign:'#3f5a3f'},
+      {x:22,y:17,w:5,h:2,name:'PICNIC SHELTER',art:'hv_shelter',kind:'shop',act:'horseshoes',actLabel:'Toss horseshoes'},
+      {x:33,y:17,w:3,h:2,name:'CAMP HOST',art:'camp_homevalley',kind:'lodge',camp:1,price:15,style:'log',campName:'Home Valley Park',
         campLines:['County campground, right where the Wind River meets the Columbia.','Quiet hours at ten. The trains don\'t care about quiet hours.','Folks fish the mouth of the Wind at dawn. You didn\'t hear it from me.'],
         wall:'#7a5030',roof:'#3a2a1a',sign:'#5a4632'}
     ]
@@ -219,11 +219,11 @@ const TOWN_MAPS=[
       'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW'
     ],
     buildings:[
-      {x:27,y:2,w:6,h:4,name:'FISH HATCHERY',scene:'hatchery_lws',kind:'hatchery',wall:'#a8b0a0',roof:'#3f5a3f',sign:'#3f5a3f'},
-      {x:3,y:3,w:4,h:3,kind:'house'},
-      {x:8,y:3,w:4,h:3,kind:'house'},
-      {x:3,y:15,w:4,h:3,kind:'house'},
-      {x:9,y:15,w:4,h:3,kind:'house'}
+      {x:27,y:2,w:6,h:4,name:'FISH HATCHERY',art:'ck_hatch',scene:'hatchery_lws',kind:'hatchery',wall:'#a8b0a0',roof:'#3f5a3f',sign:'#3f5a3f'},
+      {x:3,y:3,w:4,h:3,kind:'house',art:'ck_burner'},
+      {x:8,y:3,w:4,h:3,kind:'house',art:'ck_depot'},
+      {x:3,y:15,w:4,h:3,kind:'house',art:'ck_caboose'},
+      {x:9,y:15,w:4,h:3,kind:'house',art:'ck_stilts'}
     ]
   },
   {
@@ -257,10 +257,10 @@ const TOWN_MAPS=[
       'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW'
     ],
     buildings:[
-      {x:20,y:12,w:6,h:3,name:'SPRING CREEK HATCHERY',scene:'hatchery_sc',kind:'hatchery',wall:'#c8c4b8',roof:'#2f5a6a',sign:'#2f5a6a'},
-      {x:27,y:0,w:4,h:3,kind:'house',wall:'#e0d8c0',roof:'#6a3a2a'},
-      {x:10,y:12,w:4,h:3,kind:'house',wall:'#a8b8c0',roof:'#3a4a5a'},
-      {x:2,y:12,w:4,h:3,kind:'house',wall:'#c9b28a',roof:'#5a5a5a'}
+      {x:20,y:12,w:6,h:3,name:'SPRING CREEK HATCHERY',art:'uw_hatch',scene:'hatchery_sc',kind:'hatchery',wall:'#c8c4b8',roof:'#2f5a6a',sign:'#2f5a6a'},
+      {x:27,y:0,w:4,h:3,kind:'house',art:'uw_farm',wall:'#e0d8c0',roof:'#6a3a2a'},
+      {x:10,y:12,w:4,h:3,kind:'house',art:'uw_barn',wall:'#a8b8c0',roof:'#3a4a5a'},
+      {x:2,y:12,w:4,h:3,kind:'house',art:'uw_tower',wall:'#c9b28a',roof:'#5a5a5a'}
     ]
   },
   {
