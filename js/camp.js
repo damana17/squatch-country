@@ -1,16 +1,18 @@
-/* ---------- Camp Hollow compound: a planned homestead around a fire courtyard ----------
-   Site plan: the main house sits on the north rise facing the lake, its front door on the courtyard
-   and the fire ring. Outbuildings sit on fixed lots around the courtyard, each a short walk away,
-   joined by footpaths. The house doesn't sprawl, it grows: porch, stove, cellar, a second-story loft,
-   a lookout cupola on the roof, and a deck with a hot tub off the side.
+/* ---------- Camp Hollow: a hunting lodge compound along the drive ----------
+   Site plan: the county road is the lodge drive, through a timber gate at the south end. The lodge sits on
+   the north rise by the river, its porch facing a flagstone fire courtyard. Work buildings sit east of the
+   courtyard toward the river; the garden, greenhouse and guest cabin sit off a gravel lane west of the drive.
+   Every door gets its own gravel walk. As the place fills in, the meadow is cleared and mown around it.
    Trees chopped inside the camp never grow back; trees elsewhere regrow in about 20 days. */
 const CZ={x0:44,y0:57,x1:77,y1:79};
 const inCamp=(x,y)=>x>=CZ.x0&&x<=CZ.x1&&y>=CZ.y0&&y<=CZ.y1;
 const REGROW=20,HAND_PAY=45,MAX_HANDS=4;
-const HUB=[63,66],HUBW=[57,66];   // two courtyards: east by the house steps, west by the garden; one crossing joins them
+const YARD=[65.5,67.4];            // the fire courtyard in front of the lodge
+const WLANE=[[59.2,68.1],[56.5,67.8],[52.5,67.6],[48.5,67],[46,66.6]];  // gravel lane west off the drive
+const GATE=[61.9,74.8];            // timber entry gate over the drive
 // [id, name, width, height, cost, firewood, Woodcraft, work days, what it does]
 const CAMP_B=[
-  ['cabin','Main house',5,3,1500,30,3,14,'The heart of the place: sleep, cook, decorate, store, wardrobe. Grows up and out with add-ons.'],
+  ['cabin','The lodge',5,3,1500,30,3,14,'A log hunting lodge on the rise: sleep, cook, decorate, store, wardrobe. Grows up and out with add-ons.'],
   ['chest','Woodshed',2,2,150,5,0,1,'Dry firewood and a big storage chest. Your crew drops their work here.'],
   ['smoke','Smokehouse',2,2,400,10,0,3,'Load raw fish or meat at night; by morning it\'s worth 2-3x.'],
   ['shop','Workshop',3,2,1200,15,5,5,'Workbench crafts sell for 15% more and take half the time.'],
@@ -18,17 +20,17 @@ const CAMP_B=[
   ['garden','Greenhouse',3,2,1500,10,5,5,'Grows 4 garden veggies every day, and your garden keeps going in winter.'],
   ['guest','Guest cabin',3,2,3000,25,6,8,'Rent it to tourists: about $45 a night. Tucked in the trees for privacy.']
 ];
-// lots: [id, x, y, w, h, name]. The house lot is fixed; outbuildings pick a lot of their size.
-const HOUSE_LOT=['H',63,61,5,3,'North rise, facing the lake'];
+// lots: [id, x, y, w, h, name]. The lodge lot is fixed; outbuildings pick a lot of their size.
+const HOUSE_LOT=['H',63,61,5,3,'North rise, over the river'];
 const LOTS=[
-  ['A',66,65,2,2,'East yard, off the house'],
-  ['F',57,69,2,2,'By the fire, across the road'],
-  ['K',53,62,2,2,'Up the trail, behind the garden'],
-  ['B',62,69,3,2,'South yard'],
+  ['A',71,65,2,2,'Down by the river'],
+  ['F',71,69,2,2,'East yard, past the fire'],
+  ['K',46,61,2,2,'Back in the woods, west'],
+  ['B',65,71,3,2,'Facing the drive, south of the fire'],
   ['C',56,61,3,2,'Roadside, where the truck pulls in'],
-  ['D',55,64,3,2,'Garden row, west of the road'],
-  ['E',50,65,3,2,'In the trees, west'],
-  ['G',46,66,3,2,'Deep woods, out of earshot']
+  ['D',54,65,3,2,'Garden row, off the west lane'],
+  ['E',49,63,3,2,'In the trees, west'],
+  ['G',44,64,3,2,'Deep woods, out of earshot']
 ];
 // built onto the house itself: id -> work days (and what has to come first)
 const ATTACHED={porch:2,stove:1,cellar:3,bunk:6,hottub:3,tower:5};
@@ -37,24 +39,27 @@ const cbDef=k=>CAMP_B.find(b=>b[0]===k);
 const lotOf=id=>id==='H'?HOUSE_LOT:LOTS.find(l=>l[0]===id);
 const doorOf=(x,y,w,h)=>[x+Math.floor(w/2),y+h];
 function campState(){
-  if(!S.camp){S.camp={b:[],jobs:[],v:2};
+  if(!S.camp){S.camp={b:[],jobs:[],v:3};
     // older saves: trees chopped outside camp start their regrow clock today
     S.chopped=(S.chopped||[]).map(k=>{const a=k.split(',');return a.length===2&&!inCamp(+a[0],+a[1])?k+','+S.day:k})}
-  if(S.camp.v!==2)migrateCamp();
+  if(S.camp.v<2||!S.camp.v)migrateCamp();if(S.camp.v===2)relayCamp();
   return S.camp}
 // the first camp plan let you put anything anywhere; move it all onto the site plan
 function migrateCamp(){
-  const old=S.camp.b||[];S.camp.b=[];S.camp.jobs=S.camp.jobs||[];delete S.camp.garden;S.camp.v=2;
+  const old=S.camp.b||[];S.camp.b=[];S.camp.jobs=S.camp.jobs||[];delete S.camp.garden;S.camp.v=3;
   for(const b of old){
     if(b.k in ATTACHED){if(b.left>0)S.camp.jobs.push({k:b.k,left:b.left,days:b.days,help:b.help||0});continue}
     if(!cbDef(b.k))continue;const lot=b.k==='cabin'?'H':freeLot(b.k);if(!lot)continue;
     const L=lotOf(lot),d=cbDef(b.k);S.camp.b.push({k:b.k,lot,x:L[1],y:L[2],left:b.left,days:b.days||d[7],help:b.help||0})}}
+// the lodge plan moved every lot: slide each building onto its lot's new spot
+function relayCamp(){for(const b of S.camp.b){const L=lotOf(b.lot);if(L){b.x=L[1];b.y=L[2]}}S.camp.v=3}
 const campB=k=>campState().b.find(b=>b.k===k);
 const campDone=k=>{const b=campB(k);return!!(b&&b.left<=0)};
 function campTentGone(){return act()!==1&&!!S&&campDone('cabin')}
 function flagOf(k){const B=S.base=S.base||{};return k==='cabin'?B.cabin:k==='chest'?B.chest:k==='smoke'?B.smoke:(B.add||{})[k]}
 function setFlag(k){const B=S.base=S.base||{};if(k==='cabin')B.cabin=1;else if(k==='chest'){B.chest=1;S.storage=S.storage||{}}else if(k==='smoke')B.smoke=1;else{B.add=B.add||{};B.add[k]=1}}
-function gardenSpot(){return[54,67]}
+const GARDEN_AT=[50.4,70],GARDEN_BEDS=[49.2,68.8];   // the garden plot sits south of the west lane
+function gardenSpot(){return[50,69]}
 
 /* --- lots --- */
 const lotsFor=k=>{if(k==='cabin')return[HOUSE_LOT];const d=cbDef(k);return LOTS.filter(l=>l[3]===d[2]&&l[4]===d[3])};
@@ -69,25 +74,52 @@ function applyCamp(){
   if(!S||act()===1)return;campState();
   for(const d of CAMP_B)if(flagOf(d[0])&&!campB(d[0]))autoPlace(d[0]);
   for(const b of S.camp.b)stampB(b);
-  for(let i=OBJ.length-1;i>=0;i--)if(OBJ[i].t==='campb')OBJ.splice(i,1);
+  for(let i=OBJ.length-1;i>=0;i--)if(OBJ[i].t==='campb'||OBJ[i].t==='campp')OBJ.splice(i,1);
   for(const b of S.camp.b){const d=cbDef(b.k);OBJ.push({t:'campb',cb:b,x:b.x+d[2]/2,y:b.y+d[3],draw:drawCampB,get lab(){return campLab(b)},fn:()=>campUse(b)})}
-  if(typeof GARDEN!=='undefined'){GARDEN.x=55.4;GARDEN.y=68.4;const g=OBJ.find(o=>o.t==='garden');if(g){g.x=GARDEN.x;g.y=GARDEN.y}}
+  const lodge=campDone('cabin');
+  if(typeof GARDEN!=='undefined'){GARDEN.x=GARDEN_AT[0];GARDEN.y=GARDEN_AT[1];const g=OBJ.find(o=>o.t==='garden');if(g){g.x=GARDEN.x;g.y=GARDEN.y}}
+  // once the lodge stands, the fire moves out of the road and into the courtyard, Dale's chair with it
+  const fire=OBJ.find(o=>o.t==='fire'),log=OBJ.find(o=>o.t==='log'),dale=OBJ.find(o=>o.t==='dale');
+  const fp=lodge?YARD:[61,66.4];if(fire){fire.x=fp[0];fire.y=fp[1]}FIRE_AT=[fp[0],fp[1]-.1];
+  if(log){log.x=fp[0]-1.6;log.y=fp[1]+.8}
+  const sg=OBJ.find(o=>o.t==='sign'&&/^CAMP HOLLOW/.test(o.text));if(sg){sg.x=lodge?58.3:55.5;sg.y=lodge?69.5:70.6}if(dale){dale.x=lodge?fp[0]+1.9:64;dale.y=lodge?fp[1]-.5:65.6}
   // the tent moves out of the way of a building
   const tn=OBJ.find(o=>o.t==='tent');if(tn){tn.x=57.5;tn.y=65.3;if(at(57,65)===BD){const f=freeNear(59,64);tn.x=f[0]+.5;tn.y=f[1]+.3}}
-  campPaths();mmCanvas=null;chunks.clear();groundPx=null}
+  campClear(lodge);campPaths(lodge);campProps(lodge);mmCanvas=null;chunks.clear();groundPx=null}
 function stampB(b){const d=cbDef(b.k);for(let y=b.y;y<b.y+d[3];y++)for(let x=b.x;x<b.x+d[2];x++)set(x,y,BD)}
-// footpaths from every finished door to the courtyard, trees cleared along the way
-function campPaths(){
+const chopAt=(x,y)=>{if(at(x,y)!==TR)return;set(x,y,F);const k=x+','+y;if(!S.chopped.includes(k))S.chopped.push(k)};
+const mow=(x,y)=>{if(!inCamp(x,y))return;chopAt(x,y);if(at(x,y)===F)set(x,y,G)};
+// Room to breathe: a mown yard around every building, the courtyard and the garden. With the lodge up,
+// the whole meadow between the buildings opens up.
+function campClear(lodge){
+  for(const b of S.camp.b){const d=cbDef(b.k);for(let y=b.y-2;y<=b.y+d[3]+1;y++)for(let x=b.x-1;x<=b.x+d[2];x++)mow(x,y)}
+  if(!lodge)return;
+  for(let y=CZ.y0;y<=CZ.y1;y++)for(let x=CZ.x0;x<=CZ.x1;x++){
+    const core=((x+.5-62.5)/8.5)**2+((y+.5-66.5)/6)**2<1,yard=dist(x+.5,y+.5,YARD[0],YARD[1])<3.6,
+      gar=x>=GARDEN_BEDS[0]-2&&x<=GARDEN_BEDS[0]+6&&y>=GARDEN_BEDS[1]-1&&y<=GARDEN_BEDS[1]+4,
+      deck=cabinHas('hottub')&&x>=68&&x<=70&&y>=61&&y<=64,gate=Math.abs(x+.5-GATE[0])<3.5&&Math.abs(y+.5-GATE[1])<1.2;
+    if(core||yard||gar||deck||gate)mow(x,y)}}
+// Gravel walks: each door gets its own walk, stepping out of the door and bending to the courtyard,
+// the west lane or the drive. No straight stubs, no blobs. Points here are world coordinates.
+function roadEdge(y,east){let w=null,e=null;for(let i=54;i<68;i++)if(at(i,Math.floor(y))===RD){if(w===null)w=i;e=i+1}return w===null?(east?63:59.5):east?e:w}
+function campPaths(lodge){
   const ps=[];
-  const path=(a,h,w)=>{const pts=[a,h];pts.w=w;pts.camp=1;ps.push(pts);
-    for(let i=0;i<=20;i++){const t=i/20,x=Math.floor(a[0]+(h[0]-a[0])*t+.5),y=Math.floor(a[1]+(h[1]-a[1])*t+.5);if(at(x,y)===TR){set(x,y,F);const k=x+','+y;if(!S.chopped.includes(k))S.chopped.push(k)}}};
-  let west=false;
-  for(const b of S.camp.b){if(b.left>0)continue;const d=cbDef(b.k),door=doorOf(b.x,b.y,d[2],d[3]),w_=door[0]<60;if(w_)west=true;path(door,w_?HUBW:HUB,b.k==='cabin'?.7:.5)}
-  if(west)path(HUBW,HUB,.6);
-  // the deck needs open ground off the east wall
-  if(campDone('cabin'))for(let x=63;x<=67;x++)if(at(x,64)===TR){set(x,64,F);const k=x+',64';if(!S.chopped.includes(k))S.chopped.push(k)}
-  if(cabinHas('hottub'))for(let y=61;y<=64;y++)for(let x=68;x<=70;x++)if(at(x,y)===TR){set(x,y,F);const k=x+','+y;if(!S.chopped.includes(k))S.chopped.push(k)}
-  const plaza=h=>{const pts=[[h[0]-.5,h[1]],[h[0]+.5,h[1]]];pts.w=2.1;pts.camp=1;ps.unshift(pts)};if(ps.length){plaza(HUB);if(west)plaza(HUBW)}
+  const walk=(pts,w)=>{const q=pts.map(([x,y])=>[x-.5,y-.5]);q.w=w;q.camp=1;ps.push(q);
+    for(let i=0;i<pts.length-1;i++)for(let k=0;k<=12;k++){const t=k/12;chopAt(Math.floor(pts[i][0]+(pts[i+1][0]-pts[i][0])*t),Math.floor(pts[i][1]+(pts[i+1][1]-pts[i][1])*t))}};
+  const done=S.camp.b.filter(b=>b.left<=0);let west=false;
+  for(const b of done){const d=cbDef(b.k),dx=b.x+d[2]/2,dy=b.y+d[3],step=[dx,dy+.55];
+    if(b.k==='cabin'){if(lodge)walk([[dx,dy+.1],[dx,dy+.9],[YARD[0],YARD[1]-1.3]],1);continue}
+    if(dx<60){west=true;
+      if(b.lot==='C'){const y=dy+.9;walk([[dx,dy+.1],step,[dx+1,y],[roadEdge(y,0)+.3,y]],.62);continue}
+      let best=WLANE[0],bd=1e9;for(let i=0;i<WLANE.length-1;i++)for(let k=0;k<=10;k++){const q=[WLANE[i][0]+(WLANE[i+1][0]-WLANE[i][0])*k/10,WLANE[i][1]+(WLANE[i+1][1]-WLANE[i][1])*k/10],dd=dist(dx,dy,q[0],q[1]);if(dd<bd){bd=dd;best=q}}
+      if(best[1]>dy){walk([[dx,dy+.1],[dx,(dy+best[1])/2+.1],best],.58);continue}
+      // lane passes north of the door: go round the side of the building
+      const sx_=b.x+d[2]+.4;walk([[dx,dy+.1],step,[sx_,dy+.3],[sx_,(dy+best[1])/2],[best[0]+.4,best[1]]],.55)}
+    else if(b.lot==='B'){const y=dy+.7;walk([[dx,dy+.1],step,[dx-1.4,y],[roadEdge(y,1)-.3,y+.1]],.62)}
+    else if(lodge)walk([[dx,dy+.1],step,[dx-1.1,dy+.9],[YARD[0]+2.2,(YARD[1]+dy)/2+.3],[YARD[0]+1.6,YARD[1]]],.58);
+    else{const y=dy+1;walk([[dx,dy+.1],step,[dx-2,y],[roadEdge(y,1)-.3,y]],.58)}}
+  if(west||lodge&&campDone('garden'))walk(WLANE.map(q=>q.slice()),.75);
+  if(lodge){const y=YARD[1]+.4;walk([[YARD[0]-1.7,YARD[1]+.1],[YARD[0]-2.6,y],[roadEdge(y,1)-.3,y]],.85)}
   TRAILS=TRAILS.filter(t=>!t.camp).concat(ps)}
 function freeNear(x0,y0){for(let r=0;r<12;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const x=x0+dx,y=y0+dy,t=at(x,y);if((t===G||t===F)&&inCamp(x,y))return[x,y]}return[x0,y0+3]}
 function autoPlace(k){const id=k==='cabin'?'H':freeLot(k);if(!id)return null;const L=lotOf(id),d=cbDef(k);
@@ -100,7 +132,7 @@ function campWake(){
 
 /* --- using the buildings --- */
 function campLab(b){const d=cbDef(b.k);if(b.left>0)return`${d[1]}: under construction`;
-  return{cabin:'Go in the house',chest:'Open the woodshed',smoke:'Smokehouse',shop:'Workshop',garden:'Greenhouse',garage:'Garage',guest:'Guest cabin'}[b.k]}
+  return{cabin:'Go in the lodge',chest:'Open the woodshed',smoke:'Smokehouse',shop:'Workshop',garden:'Greenhouse',garage:'Garage',guest:'Guest cabin'}[b.k]}
 function campUse(b){
   if(b.left>0)return jobMenu(b);
   switch(b.k){
@@ -144,14 +176,14 @@ function regrowTrees(){
 /* --- the site plan --- */
 function campPlan(){
   campState();const w=lv('Woodcraft'),cab=campDone('cabin'),house=campB('cabin');
-  let h=`<h2>Camp plan</h2><p class=sub>The house sits on the rise by the lake; outbuildings go on the lots around the fire courtyard, with paths between. $${S.money.toLocaleString()} · ${inv('Firewood')} firewood · Woodcraft ${w}.</p>`+sitePlanCanvas();
+  let h=`<h2>Camp plan</h2><p class=sub>The lodge sits on the rise by the river, the fire courtyard out front. Outbuildings go on lots along the drive and the west lane, each with its own gravel walk. $${S.money.toLocaleString()} · ${inv('Firewood')} firewood · Woodcraft ${w}.</p>`+sitePlanCanvas();
   h+='<h3>Outbuildings</h3>';
   for(const d of CAMP_B){const[k,n,bw,bh,c,fw,need,days,desc]=d,b=campB(k);
     let r;if(b&&b.left>0)r=`<span class=price>${jobDays(b)}d left</span><button class=btn data-a=job data-v=${k}>Crew</button>`;
     else if(b)r='<span class=price>Built</span>';
     else{const ok=(k==='cabin'||cab)&&w>=need&&S.money>=c&&inv('Firewood')>=fw;r=`<span class=price>$${c.toLocaleString()}</span><button class=btn data-a=place data-v=${k} ${ok?'':'disabled'}>Build</button>`}
-    if(k==='cabin')h=h.replace('<h3>Outbuildings</h3>',`<h3>The house</h3><div class=row><div><b>${esc(n)}</b><small>${esc(desc)}${b?'':` · ${fw} firewood · ${days} days${w<need?` · needs Woodcraft ${need}`:''}`}</small></div><div class=r>${r}</div></div>${cab?'<div class=btns><button class=btn data-a=adds>House add-ons</button></div>':''}<h3>Outbuildings</h3>`);
-    else h+=`<div class=row><div><b>${esc(n)}</b><small>${esc(desc)}${b?'':` · ${fw} firewood · ${days} days${w<need?` · needs Woodcraft ${need}`:''}${!cab?' · needs the house':''}`}</small></div><div class=r>${r}</div></div>`}
+    if(k==='cabin')h=h.replace('<h3>Outbuildings</h3>',`<h3>The lodge</h3><div class=row><div><b>${esc(n)}</b><small>${esc(desc)}${b?'':` · ${fw} firewood · ${days} days${w<need?` · needs Woodcraft ${need}`:''}`}</small></div><div class=r>${r}</div></div>${cab?'<div class=btns><button class=btn data-a=adds>Lodge add-ons</button></div>':''}<h3>Outbuildings</h3>`);
+    else h+=`<div class=row><div><b>${esc(n)}</b><small>${esc(desc)}${b?'':` · ${fw} firewood · ${days} days${w<need?` · needs Woodcraft ${need}`:''}${!cab?' · needs the lodge':''}`}</small></div><div class=r>${r}</div></div>`}
   h+='<div class=btns><button class="btn hot" data-a=close>Done</button></div>';
   openModal(h,{place:k=>campPlace(k),job:k=>jobMenu(campB(k)),adds:()=>cabinAddons()});drawSitePlan(null,null)}
 const sitePlanCanvas=()=>{const cs=14;return`<canvas id=campGrid width=${(CZ.x1-CZ.x0+1)*cs} height=${(CZ.y1-CZ.y0+1)*cs} style="width:100%;image-rendering:pixelated;touch-action:none;border-radius:6px;display:block;margin:6px 0"></canvas>`};
@@ -163,19 +195,19 @@ function drawSitePlan(k,sel){
   // paths, courtyard, fire, garden
   g.strokeStyle='rgba(200,170,120,.9)';g.lineWidth=cs*.35;g.lineCap='round';
   for(const t of TRAILS)if(t.camp){g.beginPath();g.moveTo(X(t[0][0]+.5),Y(t[0][1]+.5));for(const q of t.slice(1))g.lineTo(X(q[0]+.5),Y(q[1]+.5));g.stroke()}
-  g.fillStyle='rgba(210,180,130,.55)';for(const h of[HUB,HUBW]){g.beginPath();g.arc(X(h[0]+.5),Y(h[1]+.5),cs*1.1,0,6.283);g.fill()}
-  g.fillStyle='#e8783a';g.beginPath();g.arc(X(61),Y(66.4),cs*.35,0,6.283);g.fill();
-  g.fillStyle='#6a4a2a';g.fillRect(X(54.2),Y(67.2),cs*2.4,cs*1.8);
+  if(campDone('cabin')){g.fillStyle='#a89e8a';g.beginPath();g.arc(X(YARD[0]),Y(YARD[1]-.2),cs*1.9,0,6.283);g.fill()}
+  g.fillStyle='#e8783a';g.beginPath();g.arc(X(FIRE_AT[0]),Y(FIRE_AT[1]),cs*.35,0,6.283);g.fill();
+  g.fillStyle='#6a4a2a';g.fillRect(X(GARDEN_BEDS[0]),Y(GARDEN_BEDS[1]),cs*4.6,cs*1.9);
   g.font=`bold ${cs*.62}px sans-serif`;g.textAlign='center';g.textBaseline='middle';
   for(const L of[HOUSE_LOT,...LOTS]){const[id,x,y,w,h,name]=L,b=S.camp.b.find(b=>b.lot===id),ok=k&&lotsFor(k).includes(L);
-    if(b){g.fillStyle=b.left>0?'#c8963a':'#7a5030';g.fillRect(X(x)+1,Y(y)+1,w*cs-2,h*cs-2);g.fillStyle='#f6e6c0';g.fillText(cbDef(b.k)[1].split(' ')[0],X(x+w/2),Y(y+h/2))}
+    if(b){g.fillStyle=b.left>0?'#c8963a':'#7a5030';g.fillRect(X(x)+1,Y(y)+1,w*cs-2,h*cs-2);g.fillStyle='#f6e6c0';g.fillText(cbDef(b.k)[1].replace(/^The l/,'L').split(' ')[0],X(x+w/2),Y(y+h/2))}
     else{g.setLineDash([3,3]);g.strokeStyle=ok?(lotFit(L)?'#ff8a5a':'#8aff8a'):'rgba(255,240,200,.55)';g.lineWidth=ok?2.5:1.5;g.strokeRect(X(x)+1.5,Y(y)+1.5,w*cs-3,h*cs-3);g.setLineDash([])}
     if(sel===id){g.fillStyle=lotFit(L)?'rgba(230,80,50,.45)':'rgba(90,230,100,.45)';g.fillRect(X(x),Y(y),w*cs,h*cs)}
     const[dx,dy]=doorOf(x,y,w,h);if(!b&&ok){g.fillStyle='#fff';g.fillRect(X(dx)+cs*.3,Y(dy)+cs*.15,cs*.4,cs*.35)}}
   g.fillStyle='#fff';g.beginPath();g.arc(X(pl.x),Y(pl.y),cs*.3,0,6.283);g.fill()}
 function campPlace(k){
   const d=cbDef(k),lots=lotsFor(k);let sel=null;
-  const h=`<h2>Build: ${esc(d[1])}</h2><p class=sub id=cpMsg>${k==='cabin'?'The house goes on the north rise, facing the lake. Tap it.':`Pick a lot (dashed and bright). ${d[2]}×${d[3]}.`}</p>${sitePlanCanvas()}
+  const h=`<h2>Build: ${esc(d[1])}</h2><p class=sub id=cpMsg>${k==='cabin'?'The lodge goes on the north rise, over the river. Tap it.':`Pick a lot (dashed and bright). ${d[2]}×${d[3]}.`}</p>${sitePlanCanvas()}
   <div class=btns><button class="btn hot" data-a=ok id=cpOk disabled>Build ($${d[4].toLocaleString()})</button><button class=btn data-a=back>Back</button></div>`;
   openModal(h,{back:()=>campPlan(),ok:()=>{const L=lots.find(l=>l[0]===sel);if(!L||lotFit(L))return;
     if(S.money<d[4]||inv('Firewood')<d[5])return toast('Not enough money or firewood.');
@@ -193,67 +225,9 @@ function campPlace(k){
 /* --- add-ons build the house up and out --- */
 function cabinAddons(){
   const b=S.base,w=lv('Woodcraft');b.add=b.add||{};campState();
-  let h=`<h2>Add on to the house</h2><p class=sub>The house grows instead of sprawlin'. $${S.money.toLocaleString()} · ${inv('Firewood')} firewood · Woodcraft ${w}.</p>`;
+  let h=`<h2>Add on to the lodge</h2><p class=sub>The lodge grows instead of sprawlin'. $${S.money.toLocaleString()} · ${inv('Firewood')} firewood · Woodcraft ${w}.</p>`;
   for(const[k,n,c,fw,need,d]of CABIN_ADDONS){if(!(k in ATTACHED))continue;const j=S.camp.jobs.find(x=>x.k===k),pre=NEEDS[k]&&!b.add[NEEDS[k]];
     h+=`<div class=row><div><b>${esc(n)}</b><small>${esc(d)}${!b.add[k]&&!j?` · ${fw} firewood · ${ATTACHED[k]} day${ATTACHED[k]>1?'s':''}${w<need?` · needs Woodcraft ${need}`:''}${pre?` · needs the ${addName(NEEDS[k]).toLowerCase()}`:''}`:''}</small></div><div class=r>${b.add[k]?'<span class=price>Built</span>':j?`<span class=price>${jobDays(j)}d left</span><button class=btn data-a=job data-v=${k}>Crew</button>`:`<span class=price>$${c.toLocaleString()}</span><button class=btn data-a=b data-v=${k} ${w>=need&&!pre&&S.money>=c&&inv('Firewood')>=fw?'':'disabled'}>Build</button>`}</div></div>`}
   h+='<div class=btns><button class=btn data-a=plan>Camp plan</button><button class="btn hot" data-a=close>Done</button></div>';
   openModal(h,{plan:()=>campPlan(),job:k=>jobMenu(S.camp.jobs.find(x=>x.k===k)),b:k=>{const a=CABIN_ADDONS.find(x=>x[0]===k);if(!a||b.add[k]||S.camp.jobs.some(x=>x.k===k)||w<a[4]||(NEEDS[k]&&!b.add[NEEDS[k]])||S.money<a[2]||inv('Firewood')<a[3])return;S.money-=a[2];give('Firewood',-a[3]);S.camp.jobs.push({k,left:ATTACHED[k],days:ATTACHED[k],help:0});sfx.thud();toast(`${a[1]} started. ${ATTACHED[k]} day${ATTACHED[k]>1?'s':''} of work.`);cabinAddons()}})}
-
-/* --- drawing --- */
-function drawCampB(o,sx,sy){
-  const b=o.cb,d=cbDef(b.k),Wd=d[2]*16,Bt=d[3]*16+10;
-  if(b.left>0)return drawSite(b,d,sx,sy);
-  if(b.k==='cabin')return drawHouse(sx,sy,Wd,Bt);
-  const night=dark()>.3,box=()=>{bx=sx-Wd/2*p;by=sy-Bt*p;fl=false;fw=Wd};
-  if(b.k==='garden'){box();SHD(Wd/2,Bt,Wd/2+2,2);RR('#7a766a',0,Bt-4,Wd,4,.3);RR('rgba(205,235,240,.7)',1,14,Wd-2,Bt-18,.4);PG('rgba(220,240,245,.8)',[[0,15],[Wd/2,4],[Wd,15]]);for(let x=1;x<=Wd;x+=Wd/5-.2)LN('#8a9aa0',.5,[[x,14],[x,Bt-4]]);LN('#8a9aa0',.5,[[0,Bt*.6],[Wd,Bt*.6]]);for(let i=0;i<7;i++){E('#3f8a3a',5+i*(Wd-10)/6,Bt-8,2.4,2,0,0);if(i%2)E('#d84a3a',5+i*(Wd-10)/6+1,Bt-8.6,.9,.9,0,0)}RR('#5a6a6a',Wd/2-4,Bt-18,8,14,.3);return}
-  if(b.k==='garage'){box();SHD(Wd/2,Bt,Wd/2+3,2);RR('#7a5434',0,14,Wd,Bt-14,.6);for(let y=16;y<Bt;y+=3.2)LN('#5a3c22',.4,[[0,y],[Wd,y]],.6);PG('#3e4a40',[[-3,16],[Wd/2,4],[Wd+3,16]]);RR('#4a2e1a',Wd*.12-1,Bt-21,Wd*.6+2,21,.4);RR('#9a9488',Wd*.12,Bt-20,Wd*.6,20,.3);for(let i=0;i<4;i++)LN('#7a766a',.4,[[Wd*.12,Bt-16+i*4],[Wd*.72,Bt-16+i*4]]);RR(night?'#ffd97a':'#a8cad8',Wd*.78,Bt-18,6,5,.4,0);return}
-  const bb={x:b.x,y:b.y,w:d[2],h:d[3],kind:b.k==='shop'?'shop':'house',style:b.k==='chest'?'west':'log',name:b.k==='shop'?'SHOP':'',sign:'#d8c090'};
-  drawBldg(bb,sx,sy);
-  if(b.k==='chest')for(let i=0;i<4;i++)for(let j=0;j<3;j++)E(j%2?'#a8804a':'#8a6a3a',Wd+3+i*2.6,Bt-2-j*2.4,1.3,1.1,0,0);
-  if(b.k==='smoke')for(let i=0;i<3;i++)E('rgba(200,200,200,.45)',Wd*.74+1+Math.sin(T*2+i),-4-((T*1.6+i)%4)*2.4,1.8+i*.4,1.4+i*.3,0,0);
-}
-// The main house: log walls on a stone footing, one or two stories, and everything you've added
-function drawHouse(sx,sy,Wd,Bt){
-  const night=dark()>.3,wc=night?'#ffd97a':'#a8cad8',wall='#7a5434',logD='#5a3c22',logL='#94683e',roof='#3e5a40',trim='#4a2e1a',
-    two=cabinHas('bunk'),sh_=22,stories=two?2:1,top=Bt-4-sh_*stories;
-  bx=sx-Wd/2*p;by=sy-Bt*p;fl=false;fw=Wd;SHD(Wd/2,Bt,Wd/2+(cabinHas('hottub')?16:4),2.6);
-  const win=(x,y,w,h)=>{RR(trim,x-1,y-1,w+2,h+2,.6);RR(wc,x,y,w,h,.4,0);LN(trim,.5,[[x+w/2,y],[x+w/2,y+h]]);LN(trim,.4,[[x,y+h/2],[x+w,y+h/2]])};
-  // deck and hot tub off the east side (behind the house body)
-  if(cabinHas('hottub')){const x0=Wd-2,x1=Wd+30;RR('#8a6a42',x0,Bt-9,x1-x0,3,.3);for(const x of[x0+4,x0+16,x1-2])LN('#5a3a22',1,[[x,Bt-6],[x,Bt]]);E('#5a3a22',x0+16,Bt-12,10,4.6);E('#7ac8d8',x0+16,Bt-12.6,8.4,3.4,0,0);for(let i=0;i<3;i++)E('rgba(240,240,240,.35)',x0+11+i*5+Math.sin(T*1.5+i),Bt-17-((T*1.2+i)%3)*2,1.6,1.1,0,0);LN('#6a4a2a',.5,[[x1-1,Bt-9],[x1-1,Bt-16],[x0+26,Bt-16]])}
-  // chimney goes up the east wall
-  if(cabinHas('stove')){RR('#8a8478',Wd*.8,top-16,9,Bt-4-top+16,.4);for(let y=top-14;y<Bt-4;y+=4)LN('#6a665c',.3,[[Wd*.8,y],[Wd*.8+9,y]],.6)}
-  // footing and log walls
-  RR('#8a8478',-1,Bt-4,Wd+2,4,.4);for(let i=0;i<Wd/6;i++)E('#9a9488',3+i*6,Bt-2,2.4,1.4,0,0);
-  RR(wall,0,top,Wd,Bt-4-top,.6);
-  for(let y=top+1.6;y<Bt-4;y+=3.2){LN(logD,.5,[[0,y+1.4],[Wd,y+1.4]],.8);LN(logL,.35,[[0,y],[Wd,y]],.6);E(logL,-.6,y,1.7,1.5,0,0);E(logL,Wd+.6,y,1.7,1.5,0,0)}
-  if(two)LN(trim,1,[[0,Bt-4-sh_],[Wd,Bt-4-sh_]]);
-  // roof: one long gable, ridge running across
-  PG(roof,[[-6,top+3],[Wd/2,top-18],[Wd+6,top+3]]);PG(sh(roof,-.15),[[Wd/2,top-18],[Wd+6,top+3],[Wd/2+3,top+3]],0);LN(sh(roof,-.3),.9,[[-6,top+3],[Wd+6,top+3]]);
-  if(season&&season()==='Winter')PG('#f4f6fa',[[Wd/2-12,top-9],[Wd/2,top-18],[Wd/2+12,top-9]],0);
-  if(cabinHas('stove')){RR('#7a766c',Wd*.8-1,top-18,11,3,.3);for(let i=0;i<3;i++)E('rgba(210,210,210,.5)',Wd*.8+4.5+Math.sin(T+i)*.8,top-22-((T*1.4+i)%4)*2.6,1.8+i*.4,1.3+i*.3,0,0)}
-  // lookout cupola on the ridge
-  if(cabinHas('tower')){const cx=Wd/2;RR(wall,cx-8,top-30,16,14,.4);RR(wc,cx-6,top-27,12,6,.3,0);for(const x of[cx-2,cx+2])LN(trim,.4,[[x,top-27],[x,top-21]]);RR('#8a6a42',cx-10,top-17,20,2,.3);PG(roof,[[cx-11,top-29],[cx,top-38],[cx+11,top-29]]);E('#e8c040',cx,top-38,.8,.8,0,0)}
-  // upstairs: three windows under the eave
-  if(two){const y=Bt-4-sh_*2+6;for(const x of[Wd*.12,Wd*.43,Wd*.74])win(x,y,9,8)}
-  else{RR(trim,Wd/2-4,top-8,8,7,.5);RR(wc,Wd/2-3,top-7,6,5,.3,0)}
-  // ground floor: windows either side of the front door
-  const gy=Bt-4-sh_+5;win(Wd*.1,gy,12,9);win(Wd*.7,gy,12,9);
-  RR(trim,Wd/2-7,Bt-4-17,14,17,.6);RR('#4a2e1a',Wd/2-6,Bt-4-16,12,16,.4);E('#d8b070',Wd/2+3.6,Bt-12,.6,.6,0,0);
-  // cellar storm doors on the west side
-  if(cabinHas('cellar')){PG('#5a3a22',[[-12,Bt],[-2,Bt-6],[-2,Bt]]);LN('#3a2412',.4,[[-7,Bt-3],[-7,Bt]])}
-  // front porch: deck, posts and a shed roof
-  if(cabinHas('porch')){RR('#8a6a42',-4,Bt-3,Wd+8,3,.4);const ry=Bt-4-sh_-1;PG('#4a6a4c',[[-5,ry+5],[-5,ry+2],[Wd+5,ry+2],[Wd+5,ry+5]]);for(const x of[-3,Wd*.3,Wd*.7,Wd+3])LN('#5a3a22',1,[[x,ry+5],[x,Bt-3]]);LN('#6a4a2a',.5,[[-3,Bt-9],[Wd/2-8,Bt-9]]);LN('#6a4a2a',.5,[[Wd/2+8,Bt-9],[Wd+3,Bt-9]]);E('#6a4a2a',Wd*.2,Bt-6,3,2.4)}
-  // a stone step to the courtyard path, and the HOME plank over the door
-  RR('#9a9488',Wd/2-6,Bt-1,12,2,.5);
-  RR('#d8c090',Wd/2-7,Bt-4-21,14,3.4,.5);signText('HOME',bx+Wd/2*p,by+(Bt-4-19.3)*p,12*p,3.4*p);}
-function drawSite(b,d,sx,sy){
-  const Wd=d[2]*16,Ht=d[3]*16,Bt=Ht+10,f=1-b.left/b.days;bx=sx-Wd/2*p;by=sy-Bt*p;fl=false;fw=Wd;
-  RR('rgba(120,88,58,.75)',0,10,Wd,Ht,1.5,0);for(const[x,y]of[[0,10],[Wd,10],[0,Bt],[Wd,Bt]])LN('#e8d8b0',.7,[[x,y],[x,y-3]]);LN('#f0f0e8',.25,[[0,7],[Wd,7],[Wd,Bt-3],[0,Bt-3],[0,7]],.8);
-  RR('#8a8478',-1,Bt-4,Wd+2,4,.3);
-  const top=Bt-4-(Bt-16)*Math.max(.2,Math.min(1,f*1.6)),n=Math.max(2,Math.round(Wd/8));
-  for(let i=0;i<=n;i++){const x=i*Wd/n;if(i/n<=f*1.8+.1)LN('#c8a070',1,[[x,Bt-4],[x,top]])}
-  if(f>.3){LN('#b8905a',.9,[[0,top],[Wd,top]]);LN('#b8905a',.6,[[0,(top+Bt)/2],[Wd,(top+Bt)/2]])}
-  if(f>.6)for(let i=0;i<n;i++)LN('#b8905a',.5,[[i*Wd/n,top],[Wd/2,top-12],[(i+1)*Wd/n,top]]);
-  if(f>.8)PG('rgba(62,90,64,.85)',[[-3,top+1],[Wd/2,top-12],[Wd+3,top+1]]);
-  for(let i=0;i<3;i++)RR('#c8a070',Wd+2,Bt-2-i*1.6,9,1.4,.3);
-  if(b.help)for(let i=0;i<b.help;i++){const x=Wd*(.2+i*.2),bob=Math.abs(Math.sin(T*4+i))*1.5;RR('#d8a030',x-2,Bt-13-bob,4,6,1);E('#e8c098',x,Bt-15-bob,1.6,1.6);RR('#f0d040',x-2,Bt-17-bob,4,1.6,.6)}}
+// drawing lives in js/camp-art.js

@@ -85,10 +85,13 @@ function f3Solids(){
 function f3Shape(s){
   if(F3_SHAPES[s.key])return F3_SHAPES[s.key];
   const w=s.w*16,B=s.B;
-  if(s.k==='cabin'){const top=B-4-22*(cabinHas('bunk')?2:1);return[0,w,[[-6,top+3],[w/2,top-18],[w+6,top+3]],'#7a5434','#3e5a40','log',{parts:cabinHas('tower')?[{p:[[w/2-8,top-14],[w/2-8,top-29],[w/2-11,top-29],[w/2,top-38],[w/2+11,top-29],[w/2+8,top-29],[w/2+8,top-14]],d0:12,d:30,c:'#7a5434',r:'#3e5a40'}]:[]}]}
-  if(s.k==='garage')return[0,w,[[-3,16],[w/2,4],[w+3,16]],'#7a5434','#3e4a40','clap',{}];
-  if(s.k==='garden')return[1,w-1,[[0,15],[w/2,4],[w,15]],'#cfe4e8','#dcecf0','plain',{nowin:1}];
-  const top=s.k==='shop'?8:14;return[0,w,[[-4,top+2],[w/2,top-12],[w+4,top+2]],'#7a5434','#3e5a40','log',{}]}
+  if(s.k==='cabin'){const top=B-6-24*(cabinHas('bunk')?2:1),r=top-21,cx=w/2,x0=cx+12;return[0,w,[[-8,top+4],[cx-26,r],[cx+26,r],[w+8,top+4]],'#6a4529','#2f4a35','log',{parts:cabinHas('tower')?[{p:[[x0-8,r+2],[x0-8,r-11],[x0-11,r-11],[x0,r-21],[x0+11,r-11],[x0+8,r-11],[x0+8,r+2]],d0:12,d:30,c:'#6a4529',r:'#2f4a35'}]:[]}]}
+  if(s.k==='garage')return[0,w,[[-6,17],[w/2,-1],[w+6,17]],'#6a4529','#2f4a35','log',{}];
+  if(s.k==='shop')return[0,w,[[-6,17],[w/2-12,0],[w/2+12,0],[w+6,17]],'#6a4529','#2f4a35','log',{}];
+  if(s.k==='garden')return[1,w-1,[[-1,15],[w/2,3],[w+1,15]],'#cfe4e8','#dcecf0','plain',{nowin:1}];
+  if(s.k==='smoke')return[6,w-6,[[3,14],[w/2,1],[w-3,14]],'#6a5a48','#2f4a35','batten',{}];
+  if(s.k==='chest')return[0,w,[[-4,10],[w+4,10],[w+4,16],[-4,16]],'#4a3020','#2f4a35','batten',{}];
+  return[0,w,[[-5,18],[w/2,0],[w+5,18]],'#6a4529','#2f4a35','log',{}]}
 
 /* ---------- painting the walls ---------- */
 const f3Tex=new Map();
