@@ -127,3 +127,6 @@ body.fxon #fxBar{display:flex}
 #fxBar button.on{outline:3px solid var(--blaze);outline-offset:-1px;background:#7a4e22}
 #fxBar hr{width:100%;border:0;border-top:1px dashed rgba(243,220,143,.35);margin:1px 0}
 #fxBar .row{display:flex;gap:4px;align-items:center;font-size:12px}#fxBar .row button{min-width:34px;text-align:center}
+#fxBar button.no{opacity:.45}
+#fxBar small{opacity:.8}
+body{font-variant-ligatures:none}

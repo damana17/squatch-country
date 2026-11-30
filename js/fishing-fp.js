@@ -33,6 +33,30 @@ const FXSP={
 };
 const fxSp=n=>FXSP[n]||FXSP['Rainbow Trout'];
 
+/* ---------- lures are items you buy ---------- */
+// Flies, spinners and jigs are tackle: they last until a line snaps or runs out. Worms, roe and corn are bait: used up on a hooked fish.
+const FX_ITEM={adams:'Adams Dry Fly',nymph:'Pheasant Tail Nymph',streamer:'Olive Woolly Bugger',egg:'Peach Egg Fly',pm:'Panther Martin',mepps:'Mepps Aglia',spoon:'Gold Kastmaster',vibrax:'Blue Fox Vibrax',worm:'Worms',roe:'Salmon Roe',corn:'Corn & Maggot',jig:'Marabou Jig'};
+const FX_BAIT=new Set(['worm','roe','corn']);
+const FX_DESC={
+  adams:'Floats on top. Rainbows, brookies and cutthroat rise to it, mostly during a hatch.',nymph:'Drifts under a yarn indicator. Trout feed on nymphs in the afternoon.',streamer:'Strip it like a hurt minnow. Browns, bull trout and bass eat it.',egg:'Dead-drift it like a loose egg. Steelhead cannot resist.',
+  pm:'Small and subtle. Trout and shad take it. Reel medium-slow.',mepps:'The classic silver blade. Browns and bass love it.',spoon:'Heavy, flutters on the fall. Kokanee, shad and steelhead.',vibrax:'Big and loud. For chinook, steelhead and bull trout.',
+  worm:'Fresh and wriggly. Everything eats a worm. Nightcrawlers bite even faster.',roe:'Egg clusters. Deadly for steelhead and chinook. Big fish go for it.',corn:'Sweet and smelly. Kokanee go nuts for it.',jig:'Bounces under the bobber. Walleye, steelhead and bass.'};
+if(NEWFISH){
+  Object.assign(ITEMS,{
+    'Adams Dry Fly':{buy:[9,3],desc:'Fly. Floats on top. Rise bait. Pack of 3.',lure:1},'Pheasant Tail Nymph':{buy:[9,3],desc:'Fly. Drifts under a yarn indicator. Pack of 3.',lure:1},
+    'Olive Woolly Bugger':{buy:[10,3],desc:'Fly. Strip it like a hurt minnow. Pack of 3.',lure:1},'Peach Egg Fly':{buy:[9,3],desc:'Fly. Dead-drift it for steelhead. Pack of 3.',lure:1},
+    'Panther Martin':{buy:[8,1],desc:'Spinner. Small and subtle.',lure:1},'Mepps Aglia':{buy:[9,1],desc:'Spinner. The classic silver blade.',lure:1},
+    'Gold Kastmaster':{buy:[10,1],desc:'Spinner. Heavy, flutters on the fall.',lure:1},'Blue Fox Vibrax':{buy:[12,1],desc:'Spinner. Big and loud for big fish.',lure:1},
+    'Corn & Maggot':{buy:[4,10],desc:'Bobber bait. Kokanee go nuts. Jar of 10.'},'Marabou Jig':{buy:[6,3],desc:'Bobber jig. Walleye and steelhead. Pack of 3.',lure:1}
+  });
+  // Any store that sells worms now sells tackle too
+  for(const sc of Object.values(SCN))if(sc.stock&&sc.stock.includes('Worms'))for(const n of['Adams Dry Fly','Panther Martin','Mepps Aglia','Corn & Maggot','Marabou Jig'])if(!sc.stock.includes(n))sc.stock.push(n);
+}
+const fxItem=(m,id)=>id==='worm'?(inv('Nightcrawlers')>0?'Nightcrawlers':'Worms'):FX_ITEM[id];
+const fxCount=(m,id)=>id==='worm'?inv('Nightcrawlers')+inv('Worms'):inv(FX_ITEM[id]);
+const fxHave=(m,id)=>fxCount(m,id)>0;
+function fxLureName(m,id){return fxLureObj(m,id).name}
+
 /* ---------- conditions ---------- */
 const fxMin=()=>S.time%1440;
 function fxHatch(){const t=fxMin();if(t>=570&&t<720)return'dry';if(t>=720&&t<960)return'nymph';if(t>=1050&&t<1230)return'dry';return'none'}
@@ -61,7 +85,14 @@ function fxWaterAhead(){for(let d=1;d<=FX_MAX+4;d+=.5){const t=tAt(pl.x+pl.dx*d,
 function fxRaise(){
   if(frozen(tAt(pl.x+pl.dx*2,pl.y+pl.dy*2)))return toast('Lake\'s froze solid. Darlene sells an ice auger.');
   if(!fxWaterAhead())return toast('Face the water to fish.');
-  fx=null;enterFP('fish');fxBar();
+  fx=null;if(S.fxs){FXS.method=S.fxs.method;Object.assign(FXS.lure,S.fxs.lure);FXS.depth=S.fxs.depth}fxPick();enterFP('fish');fxBar();
+}
+// make sure the rigged lure is one you actually have
+function fxPick(){
+  if(fxHave(FXS.method,FXS.lure[FXS.method]))return;
+  const own=FX_LURES[FXS.method].find(l=>fxHave(FXS.method,l.id));
+  if(own){FXS.lure[FXS.method]=own.id;return}
+  for(const[m]of FX_METHODS){const l=FX_LURES[m].find(x=>fxHave(m,x.id));if(l){FXS.method=m;FXS.lure[m]=l.id;return}}
 }
 function fxEnd(){fx=null;document.body.classList.remove('fxon')}
 
@@ -77,11 +108,18 @@ function fxAction(){
   return null;
 }
 function fxPress(){
-  if(!fx){fx={phase:'charge',method:FXS.method,lure:FXS.lure[FXS.method],depth:FXS.depth,pw:0,pd:1,ph:0,line:.22,rings:[]};return}
+  if(!fx){if(!fxHave(FXS.method,FXS.lure[FXS.method])){fxPick();fxBar();return toast(fxHave(FXS.method,FXS.lure[FXS.method])?'Out of that one. Switched you to '+fxLureName(FXS.method,FXS.lure[FXS.method])+'.':'Nothing to fish with. Darlene sells worms and tackle.')}fx={phase:'charge',method:FXS.method,lure:FXS.lure[FXS.method],depth:FXS.depth,pw:0,pd:1,ph:0,line:.22,rings:[]};return}
   if(fx.phase==='bite')fxStrike();else if(fx.phase==='fight')fxBow();
 }
-function fxSetMethod(m){if(fx&&fx.phase!=='wait'&&fx.phase!=='charge')return;fx=null;FXS.method=m;fxBar()}
-function fxSetLure(id){if(fx&&fx.phase!=='wait'&&fx.phase!=='charge')return;fx=null;FXS.lure[FXS.method]=id;fxBar()}
+function fxSetMethod(m){
+  if(fx&&fx.phase!=='wait'&&fx.phase!=='charge')return;
+  const l=FX_LURES[m].find(x=>x.id===FXS.lure[m]&&fxHave(m,x.id))||FX_LURES[m].find(x=>fxHave(m,x.id));
+  if(!l)return toast('No '+FX_METHODS.find(x=>x[0]===m)[1].toLowerCase()+' tackle. Darlene sells it.');
+  fx=null;FXS.method=m;FXS.lure[m]=l.id;fxBar()}
+function fxSetLure(id){
+  if(fx&&fx.phase!=='wait'&&fx.phase!=='charge')return;
+  if(!fxHave(FXS.method,id))return toast('You\'re out of those. Darlene sells tackle.');
+  fx=null;FXS.lure[FXS.method]=id;fxBar()}
 function fxCycleLure(){const a=FX_LURES[FXS.method],i=a.findIndex(l=>l.id===FXS.lure[FXS.method]);fxSetLure(a[(i+1)%a.length].id)}
 function fxDepth(d){FXS.depth=clamp(FXS.depth+d,1,8);fxBar()}
 function fxMend(){if(!fx||fx.phase!=='wait'||fx.method!=='fly'||fxRetr())return;fx.drag=0;fx.skate=false;fx.rings.push({t:0,x:fx.x,y:fx.y,s:.5});toast('Mended. Clean drift.')}
@@ -125,9 +163,9 @@ function fxInterest(name,lu){
 }
 function fxRoll(dt){
   if(fx.cool>0){fx.cool-=dt;return}
-  const lu=fxLureObj(fx.method,fx.lure),tbl=FISH[fx.water],SM={Spring:{Steelhead:2},Summer:{Kokanee:2,'Rainbow Trout':1.2},Fall:{'Chinook Salmon':2.5,Steelhead:1.3,'Brown Trout':1.5},Winter:{Steelhead:1.8,Kokanee:.5}}[act()===1?'Spring':season()]||{};
-  let tot=0,base=0;const ws=tbl.map(x=>{const sm=SM[x[0]]||1,I=fxInterest(x[0],lu),w=x[1]*sm*fishRareMult(x[2])*rodRare(x[2])*I;tot+=w;base+=x[1]*sm;return[x[0],x[2],w,I]});
-  const rate=.22*(tot/base)*fishBiteMult()*rodBite();
+  const lu=fxLureObj(fx.method,fx.lure),bt=fx.method==='bobber'?fxItem('bobber',fx.lure):null,tbl=FISH[fx.water],SM={Spring:{Steelhead:2},Summer:{Kokanee:2,'Rainbow Trout':1.2},Fall:{'Chinook Salmon':2.5,Steelhead:1.3,'Brown Trout':1.5},Winter:{Steelhead:1.8,Kokanee:.5}}[act()===1?'Spring':season()]||{};
+  let tot=0,base=0;const ws=tbl.map(x=>{const sm=SM[x[0]]||1,I=fxInterest(x[0],lu),w=x[1]*sm*fishRareMult(x[2])*rodRare(x[2])*(bt?baitRare(bt,x[2]):1)*I;tot+=w;base+=x[1]*sm;return[x[0],x[2],w,I]});
+  const rate=.22*(tot/base)*fishBiteMult()*rodBite()*(bt?baitSpeed(bt):1);
   if(rnd()>=rate*dt)return;
   let r=rnd()*tot,ch=ws[0];for(const x of ws){r-=x[2];if(r<=0){ch=x;break}}
   fxStartBite(ch[0],ch[1],ch[3],lu);
@@ -158,14 +196,20 @@ function fxStrike(){
 }
 
 /* ---------- the fight ---------- */
+// The green tension band: a better rod and more Fishing skill make it wider
+function fxBand(){const zs=rodZone()+.012*(lv('Fishing')-1),w=clamp(.44+(zs-.24)*1.25,.4,.7);return[.52-w/2,.52+w/2]}
 function fxHook(B,hookQ){
+  if(FX_BAIT.has(fx.lure))give(fxItem(fx.method,fx.lure),-1);
   const d=fxSp(B.name),dL=Math.max(.3,Math.hypot(fx.x-pl.x,fx.y-pl.y)/FX_MAX)*.8+.2;
   cam.h=fx.h0;pl.dx=Math.cos(cam.h);pl.dy=Math.sin(cam.h);
   fx.f={name:B.name,diff:B.diff,d,T:.4,stam:1,D:dL,D0:dL,state:'rest',st:rr(.8,1.4),dir:1,lat:0,zoneT:0,hiT:0,t:0,slack:0,jumps:0,bowed:0,bow:false,runs:0,call:'Reel!',hookQ};
   fx.phase='fight';fx.bite=null;fx.held=0;toast('FISH ON! Reel while he rests. Let him run.');
 }
 function fxBow(){const f=fx.f;if(f.state!=='leap'||f.bow)return;f.bow=true;f.bowed++;f.T=Math.max(.2,f.T-.25);f.stam-=.05;toast('Bowed to the jumper. Good.')}
-function fxLose(msg){fx=null;sfx.miss();toast(msg)}
+function fxLose(msg,lost){
+  const m=fx.method,id=fx.lure;fx=null;sfx.miss();
+  if(lost&&!FX_BAIT.has(id)){give(FX_ITEM[id],-1);msg+=` Lost your ${fxLureName(m,id)}.`;fxPick();fxBar()}
+  toast(msg)}
 function fxFish(){ // where the fish is, in world tiles
   const f=fx.f,frac=clamp(f.D/f.D0,0,1.2),d=fxLerp(1.6,fx.d0,frac),ca=Math.cos(fx.h0),sa=Math.sin(fx.h0);
   for(let k=1;k>=0;k-=.25){const lat=f.lat*(.22*d+.3)*k,x=pl.x+ca*d-sa*lat,y=pl.y+sa*d+ca*lat;if(k===0||WATER(tAt(x,y)))return{x,y}}
@@ -189,13 +233,13 @@ function fxUpdFight(dt){
   f.T+=(target-f.T)*Math.min(1,dt*3.2);
   if(!held&&f.T>.85)f.T=.85;
   if(f.T>.8)f.hiT+=dt;
-  if(f.T>=(d.tender?.9:1)&&held)return fxLose(d.tender?'The hook tore out of his soft mouth. Too much pressure.':'SNAP! Too much pressure and he took your lure.');
-  if(f.T>.3&&f.T<.74){f.zoneT+=dt;f.stam-=dt*(.04+(side>.3?.05:0))/d.t}else if(f.T<.3)f.stam=Math.min(1,f.stam+dt*.02);
+  if(f.T>=(d.tender?.9:1)&&held)return fxLose(d.tender?'The hook tore out of his soft mouth. Too much pressure.':'SNAP! Too much pressure and he took your lure.',true);
+  const bd=fxBand();if(f.T>bd[0]&&f.T<bd[1]){f.zoneT+=dt;f.stam-=dt*(.04+(side>.3?.05:0))/d.t}else if(f.T<bd[0])f.stam=Math.min(1,f.stam+dt*.02);
   f.stam=clamp(f.stam,0,1);
   const reelRate=.1*(1.2-.6*f.stam)*(f.stam<.1?1.8:1);
   if(held)f.D-=reelRate*(f.state==='run'?.35:1)*dt;
   else f.D+=(f.state==='run'?d.p*.09:f.state==='leap'?.02:.008)*dt*(.6+.5*f.stam);
-  if(f.D>1.35)return fxLose('He ran you out of line. Gone.');
+  if(f.D>1.35)return fxLose('He ran you out of line. Gone.',true);
   if(!held&&f.T<.12&&f.state!=='rest')f.slack+=dt;else f.slack=Math.max(0,f.slack-dt);
   if(f.slack>1.6)return fxLose('Slack line. He spat the hook.');
   f.lat+=((f.state==='run'?f.dir*.8:Math.sin(f.t*1.3)*.25)-f.lat)*Math.min(1,dt*(f.state==='run'?1.4:.8));
@@ -355,8 +399,8 @@ function drawFishHUD(vw,vh){
     const h=Math.min(vh*.3,180*d);fxBarV(vw-36*d,vh*.52,22*d,h,fx.speed,'#ffb347','SPEED');
   }
   if(fx.phase==='fight'){
-    const f=fx.f,h=Math.min(vh*.32,200*d),y=vh*.28,col=f.T>.82?'#e5533d':f.T>.74||f.T<.3?'#e0b030':'#8bc34a';
-    fxBarV(14*d,y,22*d,h,f.T,col,'TENSION',[.3,.74]);
+    const f=fx.f,h=Math.min(vh*.32,200*d),y=vh*.28,bd=fxBand(),col=f.T>.82?'#e5533d':f.T>bd[1]||f.T<bd[0]?'#e0b030':'#8bc34a';
+    fxBarV(14*d,y,22*d,h,f.T,col,'TENSION',bd);
     fxBarV(48*d,y,22*d,h,f.stam,'#5aa0e0','ENERGY');
     fxFont(14);ctx.fillStyle=f.state==='run'?'#ff8a5a':f.state==='leap'?'#ffd35a':'#f3dc8f';ctx.fillText(f.call.toUpperCase(),cx,vh*.2);
   }
@@ -365,10 +409,50 @@ function drawFishHUD(vw,vh){
 /* ---------- gear bar (works on touch too) ---------- */
 function fxBar(){
   let b=document.getElementById('fxBar');
-  if(!b){b=document.createElement('div');b.id='fxBar';b.className='sign';document.body.appendChild(b);b.addEventListener('pointerdown',e=>{const t=e.target.closest('button');if(!t)return;e.preventDefault();e.stopPropagation();const a=t.dataset;if(a.m)fxSetMethod(a.m);else if(a.l)fxSetLure(a.l);else if(a.dp)fxDepth(+a.dp);else if(a.mend)fxMend()})}
-  const m=FXS.method;
+  if(!b){b=document.createElement('div');b.id='fxBar';b.className='sign';document.body.appendChild(b);b.addEventListener('pointerdown',e=>{const t=e.target.closest('button');if(!t)return;e.preventDefault();e.stopPropagation();const a=t.dataset;if(a.m)fxSetMethod(a.m);else if(a.l)fxSetLure(a.l);else if(a.dp)fxDepth(+a.dp);else if(a.mend)fxMend();else if(a.box){fx=null;openMenu('tackle')}})}
+  const m=FXS.method;S.fxs={method:m,lure:{...FXS.lure},depth:FXS.depth};
   b.innerHTML=FX_METHODS.map(([k,n],i)=>`<button data-m="${k}" class="${m===k?'on':''}">${i+1} ${n}</button>`).join('')
-    +'<hr>'+FX_LURES[m].map(l=>`<button data-l="${l.id}" class="${FXS.lure[m]===l.id?'on':''}">${l.name}</button>`).join('')
+    +'<hr>'+FX_LURES[m].map(l=>{const n=fxCount(m,l.id);return`<button data-l="${l.id}" class="${FXS.lure[m]===l.id?'on':''}${n?'':' no'}">${l.name} <small>x${n}</small></button>`}).join('')
     +(m==='bobber'?`<hr><div class="row"><button data-dp="-1">−</button><b>Depth ${FXS.depth} ft</b><button data-dp="1">+</button></div>`:'')
-    +(m==='fly'?'<hr><button data-mend="1">Mend (R)</button>':'');
+    +(m==='fly'?'<hr><button data-mend="1">Mend (R)</button>':'')
+    +'<hr><button data-box="1">Tackle box</button>';
+}
+
+/* ---------- Tackle tab: your lures, and the fish guide ---------- */
+const FX_NOTES={
+  'Rainbow Trout':'Sips mayflies off the top during a hatch. Likes riffles and moving water. Jumps.',
+  'Lunker Rainbow':'A big, old rainbow holed up deep in the lake. Wants a meal, not a snack.',
+  'Brook Trout':'Small and eager. Loves cold, shallow water and a bug on the surface.',
+  'Kokanee':'Landlocked sockeye. Schools up deep and turns red in the fall. Soft mouth. Go easy on the pressure.',
+  'Brown Trout':'Moody and loves low light. Hides under the banks. Eats big bugs and little fish.',
+  'Cutthroat Trout':'The Lewis River native. A willing riser. Fights harder than it looks.',
+  'Steelhead':'Chrome-bright sea-run rainbow. Fights like a freight train and leaps. Best in low light.',
+  'Chinook Salmon':'The king of the river. Holds deep. Wants big flashy lures, fast. Heavy fight, bring patience.',
+  'Bull Trout':'Protected. You can catch one but you have to let it go. Eats big streamers.',
+  'Walleye':'Glass-eyed and nocturnal. Dawn, dusk and night. Likes a jig bounced low.',
+  'Smallmouth Bass':'Hard-fighting river bass. Hits blades and streamers. Jumps.',
+  'American Shad':'Silver runners in spring and summer. Light spinners. They leap and run.',
+  'White Sturgeon':'A living dinosaur. Sits on the bottom and eats bait. Protected, so you let it go.'
+};
+const fxStars=(v,known)=>known?`<span class="price">${'★'.repeat(Math.round(v*5))}<span style="opacity:.3">${'★'.repeat(5-Math.round(v*5))}</span></span>`:'<span class="price" style="opacity:.4">?????</span>';
+function fxDex(){const d={};for(const x of S.fishLog||[]){const e=d[x.name]||(d[x.name]={n:0,best:0});e.n++;e.best=Math.max(e.best,x.len)}return d}
+function tackleTab(){
+  let h=menuTabs('tackle')+'<h2>Tackle box</h2><p class="sub">Match the lure to the fish and the water. Tap a lure to rig it. Flies, spinners and jigs are lost when a line snaps. Bait is used up on a hooked fish.</p>';
+  for(const[m,n]of FX_METHODS){
+    h+=`<h3>${n}</h3>`+FX_LURES[m].map(l=>{const c=fxCount(m,l.id),on=FXS.method===m&&FXS.lure[m]===l.id;
+      return`<div class="row"><div style="flex:1"><b>${esc(l.name)}</b>${on?' <small class="price">Rigged</small>':''}<small>${esc(FX_DESC[l.id])} Have ${c}.</small></div><div class="r"><button class="btn${on?' hot':''}" data-a="rig" data-v="${m}:${l.id}" ${c?'':'disabled'}>${on?'Rigged':'Rig it'}</button></div></div>`}).join('');
+  }
+  const dex=fxDex(),names=[...new Set(Object.values(FISH).flat().map(x=>x[0]))];
+  h+='<h3>Fish guide</h3><p class="sub">Catch a species once to learn which lures it bites. Until then you only have rumors.</p>';
+  for(const name of names){
+    const e=dex[name],sp=fxSp(name),c=document.createElement('canvas');c.width=120;c.height=60;paintFish(c,name);
+    h+=`<div class="row"><img src="${c.toDataURL()}" width="96" height="48" style="image-rendering:pixelated;${e?'':'filter:brightness(0) opacity(.3);'}border-radius:6px;flex:none" alt=""><div style="flex:1"><b>${e?esc(name):'Unknown fish'}</b><small>${esc(FX_NOTES[name]||'')}</small>`;
+    if(e){
+      h+=`<small>Caught ${e.n} · best ${e.best} in · likes the spinner about ${Math.round(sp.sw*100)}% fast · holds about ${sp.d} ft down</small>`;
+      for(const[m,mn]of FX_METHODS){const top=FX_LURES[m].map((l,i)=>[l,sp.s[m][i]]).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>0).slice(0,2);h+=`<small>${mn}: ${top.length?top.map(([l,v])=>`${esc(l.name)} ${fxStars(v,true)}`).join(' · '):'nothing works'}</small>`}
+    }else h+='<small>Fly: ??? · Spinner: ??? · Bobber: ???</small>';
+    h+='</div></div>';
+  }
+  h+='<div class="btns"><button class="btn hot" data-a="close">Done</button></div>';
+  openModal(h,{tab:t=>openMenu(t),rig:v=>{const[m,id]=v.split(':');FXS.method=m;FXS.lure[m]=id;S.fxs={method:m,lure:{...FXS.lure},depth:FXS.depth};if(fx&&fx.phase==='wait')fx=null;fxBar();tackleTab();toast('Rigged: '+fxLureName(m,id))}});
 }

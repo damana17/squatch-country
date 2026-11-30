@@ -15,7 +15,7 @@ function openShop(){
 }
 
 /* ---------- menu ---------- */
-function menuTabs(tab){const tabs=[['pack','Pack'],['skills','Skills'],['journal','Journal'],['map','Map'],...(act()!==1?[['photos','Photos']]:[]),...(act()!==1?[['upgrades','Upgrades']]:[]),['tools','Tools'],...(act()!==1&&(!ST()||act()>=2)?[['crew','Crew'],['business','Business']]:[]),['help','Help'],...(S.dev?[['dev','Dev']]:[])];
+function menuTabs(tab){const tabs=[['pack','Pack'],['skills','Skills'],['journal','Journal'],['map','Map'],...(act()!==1?[['photos','Photos']]:[]),...(act()!==1?[['upgrades','Upgrades']]:[]),['tools','Tools'],...(typeof NEWFISH!=='undefined'&&NEWFISH?[['tackle','Tackle']]:[]),...(act()!==1&&(!ST()||act()>=2)?[['crew','Crew'],['business','Business']]:[]),['help','Help'],...(S.dev?[['dev','Dev']]:[])];
   return`<div class=tabs>${tabs.map(t=>`<button class="btn${t[0]===tab?' on':''}" data-a=tab data-v=${t[0]}>${t[1]}</button>`).join('')}</div>`}
 function openMenu(tab){
   if(tab==='crew')return crewMenu();
@@ -24,6 +24,7 @@ function openMenu(tab){
   if(tab==='business')return businessTab();
   if(tab==='upgrades')return upgradesTab();
   if(tab==='tools')return toolsTab(null);
+  if(tab==='tackle')return tackleTab();
   let h=menuTabs(tab);
   if(tab==='pack'){
     const items=Object.keys(S.inv);
