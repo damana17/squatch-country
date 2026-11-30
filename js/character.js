@@ -32,7 +32,8 @@ const SKILLS=['Fishing','Hunting','Tracking','Foraging','Woodcraft','Cooking','M
 const XPT=[0,40,100,180,290,430,600,800,1050,1350];
 const PERK={Fishing:'Bigger catch zone and quicker bites',Hunting:'Animals spook less. Extra meat at level 5. Bear tag at 3, cougar tag at 5',Tracking:'Reads more kinds of sign: elk at 2, bear at 4, cougar at 6',Foraging:'More berries per bush',Woodcraft:'Two swings per tree at 4, extra firewood at 6, cabin at 3',Cooking:'Cooked food gives more energy, better festival entries',Mechanics:'Less gas, a little more top speed',Outdoors:'Everything costs less energy',Trade:'Better prices when you sell',Hospitality:'Better bar-shift pay and tips',Charm:'Folks warm up to you faster'};
 function lv(k){const x=(S.xp&&S.xp[k])||0;let l=1;for(let i=1;i<10;i++)if(x>=XPT[i])l=i+1;return l}
-function xp(k,n){if(!S||act()===1||!(n>0))return;S.xp=S.xp||{};const b=lv(k);S.xp[k]=(S.xp[k]||0)+n;const a=lv(k);if(a>b){sfx.goal();toast(`${k} up! Level ${a}.`)}}
+const XP_BOOST=1.25;
+function xp(k,n){if(!S||act()===1||!(n>0))return;n*=XP_BOOST;S.xp=S.xp||{};const b=lv(k);S.xp[k]=(S.xp[k]||0)+n;const a=lv(k);if(a>b){sfx.goal();toast(`${k} up! Level ${a}.`)}}
 function skillsHTML(){return'<h2>Skills</h2>'+SKILLS.map(k=>{const l=lv(k),x=(S.xp&&S.xp[k])||0,lo=XPT[l-1],hi=XPT[l]||XPT[9];return`<div class=row><div style="flex:1"><b>${k} <span class=price>Lv ${l}</span></b>${perkHTML(k)}<div class=bar style="margin-top:4px;position:relative"><i style="width:${l>=10?100:Math.round((x-lo)/(hi-lo)*100)}%"></i></div></div></div>`}).join('')}
 /* ---------- calendar ---------- */
 const SEASONS=['Spring','Summer','Fall','Winter'];
