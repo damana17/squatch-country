@@ -2,7 +2,7 @@
 // pay streak, stake a claim on it, and run a sluice box there for gold every morning. New Prospecting skill.
 SKILLS.push('Prospecting');
 PERK.Prospecting='Pan cleaner, find pay streaks, and run a sluice';
-SKILL_PERKS.Prospecting=[[2,'Steadier swirl: the sweet spot in the pan is wider'],[3,'More color in every pan'],[4,'Your pick reads a pay streak from farther off'],[5,'Nuggets turn up more often'],[6,'Sluice box catches more'],[7,'Even more color in every pan'],[8,'Steadier swirl again'],[9,'Nuggets turn up a lot more often'],[10,'Mother lode: rare chance at a big nugget worth $400']];
+SKILL_PERKS.Prospecting=[[2,'Steadier swirl: the sweet spot in the pan is wider; easier shake rhythm'],[3,'More color in every pan'],[4,'Your pick reads a pay streak from farther off'],[5,'Nuggets turn up more often'],[6,'Sluice box catches more; gold flakes sparkle in the black sand'],[7,'Even more color in every pan'],[8,'Steadier swirl again'],[9,'Nuggets turn up a lot more often'],[10,'Mother lode: rare chance at a big nugget worth $400']];
 Object.assign(ITEMS,{
   'Gold Pan':{buy:[15,1],sell:5,desc:'Steel pan for washin\' gold out of river gravel. Wind River\'s got color.'},
   'Prospecting Pick':{buy:[35,1],sell:12,desc:'Rock hammer and a hand lens. Find a pay streak along the Wind River.'},
@@ -48,39 +48,69 @@ function goldDay(){
   return`\nYour sluice box caught ${n} gold flakes.`}
 
 /* ---------- the panning minigame ---------- */
-// Hold to swirl. Keep the swirl in the green band to wash the gravel out. Too hard and you slop gold over the rim.
+// Three stages, like the real thing:
+//  1. Shake: tap in rhythm as the ring closes on the pan. Good shaking settles the gold to the bottom.
+//  2. Swirl: hold to swirl, keep the needle in the green band to wash gravel out. Too hard slops gold over the rim
+//     (well-settled gold stays put better).
+//  3. Pick: tap the gold flakes out of the black sand before your fingers go numb. Skip the brassy fool's gold.
 function panGold(){
   if(!useEnergy(4))return;S.time+=25;
   const l=PRO(),claim=nearClaim(),rich=(claim?3:1)*(1+(l>=3?.35:0)+(l>=7?.35:0));
-  let gold=Math.round(rr(2,6)*rich),gravel=1,v=.2,held=false,band=.5,bandW=.2+(l>=2?.04:0)+(l>=8?.04:0),t=0,run=true,lost=0;
+  let gold=Math.round(rr(2,6)*rich);
   const nug=rnd()<(.05+(l>=5?.06:0)+(l>=9?.08:0))*(claim?2:1),big=l>=10&&rnd()<.03;
-  openModal(`<h2>${claim?'Pannin\' your claim':'Pannin\' for gold'}</h2><p class=sub>Hold the button (or Space) to swirl. Keep the needle in the green band and the gravel washes out. Swirl too hard and you slop gold over the rim.</p><canvas id=panc width=300 height=230 style="width:100%;max-width:330px;display:block;margin:0 auto;border-radius:6px;touch-action:none"></canvas><div class=btns style="justify-content:center"><button class="btn hot" id=panB style="min-width:150px">Swirl</button></div>`,{_lock:1,quit:()=>{run=false;cleanup();closeModal();toast('You dump the pan back in the river.')}});
-  const c=$('#panc'),g=c.getContext('2d'),B=$('#panB');
-  const down=e=>{if(e)e.preventDefault();held=true},up=()=>{held=false};
+  let stage=0,run=true,t=0,held=false,lostGold=0;
+  // shake
+  const BEATS=8,PER=.75,win=.1+.012*l;let beat=0,bt=0,beatScore=[],tapped=false,settle=0,shakeMsg='';
+  // swirl
+  let gravel=1,v=.2,band=.5,bandW=.2+(l>=2?.04:0)+(l>=8?.04:0),lost=0,st=0;
+  // pick
+  let flakes=[],pickT=0,pickMax=6+.5*l,picked=0,fools=0,gotNug=false,pickMsg='';
+  openModal(`<h2>${claim?'Pannin\' your claim':'Pannin\' for gold'}</h2><p class=sub id=panHelp></p><canvas id=panc width=300 height=230 style="width:100%;max-width:330px;display:block;margin:0 auto;border-radius:6px;touch-action:none"></canvas><div class=btns style="justify-content:center"><button class="btn hot" id=panB style="min-width:150px">Shake</button></div>`,{_lock:1,quit:()=>{run=false;cleanup();closeModal();toast('You dump the pan back in the river.')}});
+  const c=$('#panc'),g=c.getContext('2d'),B=$('#panB'),help=$('#panHelp');
+  const setHelp=()=>{help.textContent=stage===0?'Shake! Tap the button (or Space) right as the ring closes on the pan. Good rhythm settles the gold.':stage===1?'Swirl! Hold to swirl. Keep the needle in the green band. Too hard and you slop gold over the rim.':'Pick it out! Tap the gold flakes before your fingers go numb. Skip the brassy fool\'s gold.';B.textContent=stage===0?'Shake':stage===1?'Swirl':'Tap the flakes';B.disabled=stage===2};setHelp();
+  const shakeTap=()=>{if(stage!==0||tapped)return;tapped=true;const err=Math.abs(bt-PER);const s=err<win*.5?1:err<win?.6:0;beatScore.push(s);shakeMsg=s===1?'Perfect':s?'Good':'Off';tone(s?520+s*200:200,.05,'triangle',.04)};
+  const down=e=>{if(e)e.preventDefault();if(stage===0)shakeTap();held=true},up=()=>{held=false};
   B.addEventListener('pointerdown',down);for(const ev of['pointerup','pointerleave','pointercancel'])B.addEventListener(ev,up);
-  const kd=e=>{if(e.code==='Space'){e.preventDefault();held=e.type==='keydown'}};addEventListener('keydown',kd);addEventListener('keyup',kd);
+  const kd=e=>{if(e.code!=='Space')return;e.preventDefault();if(e.type==='keydown'&&!e.repeat&&stage===0)shakeTap();held=e.type==='keydown'};addEventListener('keydown',kd);addEventListener('keyup',kd);
   const cleanup=()=>{removeEventListener('keydown',kd);removeEventListener('keyup',kd)};
-  const r=mulberry(gold*7+3),specks=[...Array(40)].map(()=>({a:r()*6.28,d:Math.sqrt(r()),s:.6+r()*1.2}));
+  c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)*300/r.width,y=(e.clientY-r.top)*230/r.height;
+    if(stage===0){shakeTap();return}if(stage!==2)return;
+    let best=null,bd=1e9;for(const f of flakes){if(f.got)continue;const d=Math.hypot(f.x-x,f.y-y);if(d<f.r+8&&d<bd){bd=d;best=f}}
+    if(!best)return;best.got=true;if(best.fool){fools++;picked=Math.max(0,picked-1);pickMsg='Fool\'s gold!';tone(180,.08,'square',.03)}else if(best.nug){gotNug=true;pickMsg='The nugget!';sfx.goal()}else{picked++;pickMsg='';tone(760,.04,'triangle',.04)}
+    if(flakes.every(f=>f.got||f.fool)){stage=3}});
+  const startPick=()=>{stage=2;setHelp();const n=Math.min(24,gold),r=mulberry(gold*13+7),fr=4.5+.35*l;
+    for(let i=0;i<n;i++){const a=r()*6.28,d=Math.sqrt(r())*.9;flakes.push({x:150+Math.cos(a)*d*95,y:120+Math.sin(a)*d*48,r:fr,tw:r()*6})}
+    for(let i=0;i<Math.max(0,4-Math.floor(l/3));i++){const a=r()*6.28,d=Math.sqrt(r())*.9;flakes.push({x:150+Math.cos(a)*d*95,y:120+Math.sin(a)*d*48,r:fr+1,fool:true,tw:r()*6})}
+    if(nug){const a=r()*6.28;flakes.push({x:150+Math.cos(a)*50,y:120+Math.sin(a)*24,r:big?10:7,nug:true,tw:0})}};
   let last=performance.now();
-  const tick=now=>{if(!run)return;const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
-    v+=(held?1.1:-.9)*dt;v=clamp(v,0,1);band=.5+Math.sin(t*.9)*.18+Math.sin(t*2.3)*.06;
-    const inB=Math.abs(v-band)<bandW/2;if(inB)gravel-=dt*.12;else if(v>band+bandW/2){lost+=dt;if(lost>.6&&gold>0){gold--;lost=0;tone(500,.05,'triangle',.03)}}
-    // draw: water, the pan, gravel and gold
+  const pan=(cx,cy)=>{g.fillStyle='#3a3a3a';g.beginPath();g.ellipse(cx,cy,110,60,0,0,6.283);g.fill();g.fillStyle='#5a5a5a';g.beginPath();g.ellipse(cx,cy,98,52,0,0,6.283);g.fill()};
+  const tick=now=>{if(!run)return;const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;panGold.dbg={stage,gravel,gold,st,v,band,settle,picked,bt};
     g.fillStyle='#2f6a6a';g.fillRect(0,0,300,230);g.fillStyle='rgba(255,255,255,.08)';for(let i=0;i<8;i++)g.fillRect((i*47+t*40)%300,20+i*25,60,2);
-    const cx=150+Math.sin(t*6)*v*10,cy=120;g.fillStyle='#3a3a3a';g.beginPath();g.ellipse(cx,cy,110,60,0,0,6.283);g.fill();g.fillStyle='#5a5a5a';g.beginPath();g.ellipse(cx,cy,98,52,0,0,6.283);g.fill();
-    g.fillStyle='rgba(60,110,110,.6)';g.beginPath();g.ellipse(cx,cy,92,48,0,0,6.283);g.fill();
-    const gr=Math.max(0,gravel);if(gr>0){g.fillStyle='#6e5e48';g.beginPath();g.ellipse(cx+gr*20-20,cy+8,60*gr+8,30*gr+5,0,0,6.283);g.fill();for(let i=0;i<30*gr;i++){g.fillStyle=['#8a7a60','#4a4038','#a89878'][i%3];g.beginPath();g.arc(cx-50*gr+((i*37)%100)*gr,cy-10+((i*23)%30)*gr,2.4,0,6.283);g.fill()}}
-    g.fillStyle='#2a2420';g.beginPath();g.ellipse(cx-30,cy+18,26,10,0,0,6.283);g.fill();
-    specks.slice(0,Math.min(40,gold*4)).forEach(s=>{if(gr>.35)return;g.fillStyle='#f0c840';g.beginPath();g.arc(cx-30+Math.cos(s.a)*s.d*22,cy+18+Math.sin(s.a)*s.d*7,s.s,0,6.283);g.fill()});
-    if(nug&&gr<.15){g.fillStyle='#e8b830';g.beginPath();g.ellipse(cx-26,cy+16,big?7:4,big?5:3,.4,0,6.283);g.fill()}
-    // swirl meter
-    g.fillStyle='rgba(0,0,0,.45)';g.fillRect(270,20,18,190);g.fillStyle='rgba(120,220,120,.7)';g.fillRect(270,20+(1-(band+bandW/2))*190,18,bandW*190);g.fillStyle='#f3dc8f';g.fillRect(266,20+(1-v)*190-2,26,4);
-    g.fillStyle='#f3dc8f';g.font="13px 'Tiny5','Pixelify Sans',sans-serif";g.textAlign='left';g.fillText(`Gravel ${Math.round(Math.max(0,gravel)*100)}%`,10,20);
-    if(gravel<=0){run=false;cleanup();finish();return}
-    if(t>30){run=false;cleanup();closeModal();return toast('Your arms give out. You dump the pan and shake out your hands.')}
+    g.font="13px 'Tiny5','Pixelify Sans',sans-serif";g.textAlign='left';
+    if(stage===0){bt+=dt;if(bt>=PER+win){if(!tapped){beatScore.push(0);shakeMsg='Missed'}beat++;bt=0;tapped=false;if(beat>=BEATS){settle=beatScore.reduce((a,b)=>a+b,0)/BEATS;stage=1;setHelp()}}
+      const jig=tapped?Math.sin(t*40)*3:0;pan(150+jig,120);g.fillStyle='#6e5e48';g.beginPath();g.ellipse(150+jig,128,68,34,0,0,6.283);g.fill();
+      const R=22+Math.max(0,(PER-bt))/PER*70;g.strokeStyle='rgba(243,220,143,.9)';g.lineWidth=3;g.beginPath();g.ellipse(150,120,R*1.6,R*.85,0,0,6.283);g.stroke();
+      g.strokeStyle='rgba(120,220,120,.8)';g.lineWidth=2;g.beginPath();g.ellipse(150,120,22*1.6,22*.85,0,0,6.283);g.stroke();
+      g.fillStyle='#f3dc8f';g.fillText(`Beat ${Math.min(beat+1,BEATS)}/${BEATS}  ${shakeMsg}`,10,20)}
+    else if(stage===1){st+=dt;v+=(held?1.1:-.9)*dt;v=clamp(v,0,1);band=.5+Math.sin(st*.9)*.18+Math.sin(st*2.3)*.06;
+      const inB=Math.abs(v-band)<bandW/2;if(inB)gravel-=dt*.12;else if(v>band+bandW/2){lost+=dt;if(lost>.6*(.6+settle)&&gold>0){gold--;lostGold++;lost=0;tone(500,.05,'triangle',.03)}}
+      const cx=150+Math.sin(t*6)*v*10,cy=120;pan(cx,cy);g.fillStyle='rgba(60,110,110,.6)';g.beginPath();g.ellipse(cx,cy,92,48,0,0,6.283);g.fill();
+      const gr=Math.max(0,gravel);if(gr>0){g.fillStyle='#6e5e48';g.beginPath();g.ellipse(cx+gr*20-20,cy+8,60*gr+8,30*gr+5,0,0,6.283);g.fill();for(let i=0;i<30*gr;i++){g.fillStyle=['#8a7a60','#4a4038','#a89878'][i%3];g.beginPath();g.arc(cx-50*gr+((i*37)%100)*gr,cy-10+((i*23)%30)*gr,2.4,0,6.283);g.fill()}}
+      g.fillStyle='rgba(0,0,0,.45)';g.fillRect(270,20,18,190);g.fillStyle='rgba(120,220,120,.7)';g.fillRect(270,20+(1-(band+bandW/2))*190,18,bandW*190);g.fillStyle='#f3dc8f';g.fillRect(266,20+(1-v)*190-2,26,4);
+      g.fillStyle='#f3dc8f';g.fillText(`Gravel ${Math.round(gr*100)}%  Settled ${Math.round(settle*100)}%`,10,20);
+      if(gravel<=0)startPick();if(st>30){run=false;cleanup();closeModal();return toast('Your arms give out. You dump the pan and shake out your hands.')}}
+    else{pickT+=dt;pan(150,120);g.fillStyle='#1e1a18';g.beginPath();g.ellipse(150,120,96,50,0,0,6.283);g.fill();
+      for(let i=0;i<60;i++){g.fillStyle=i%2?'#2a2420':'#3a322c';g.fillRect(150+Math.cos(i*2.4)*(i%9)*10,120+Math.sin(i*1.7)*(i%7)*6,2,2)}
+      for(const f of flakes){if(f.got)continue;g.fillStyle=f.fool?'#b89a48':f.nug?'#e8b830':'#f0c840';g.beginPath();if(f.fool){g.fillRect(f.x-f.r*.8,f.y-f.r*.8,f.r*1.6,f.r*1.6)}else{g.ellipse(f.x,f.y,f.r,f.r*.75,.5,0,6.283);g.fill()}
+        if(l>=6&&!f.fool&&Math.sin(t*4+f.tw)>.7){g.fillStyle='#fff8d0';g.fillRect(f.x-.5,f.y-f.r-3,1,4);g.fillRect(f.x-2,f.y-f.r-1.5,4,1)}}
+      const left=Math.max(0,pickMax-pickT);g.fillStyle='#f3dc8f';g.fillText(`Picked ${picked}${pickMsg?'  '+pickMsg:''}`,10,20);g.fillStyle='rgba(0,0,0,.45)';g.fillRect(10,210,280,8);g.fillStyle=left<2?'#e05030':'#8bc34a';g.fillRect(10,210,280*left/pickMax,8);
+      if(left<=0)stage=3}
+    if(stage===3){run=false;cleanup();finish();return}
     requestAnimationFrame(tick)};
   requestAnimationFrame(tick);
-  const finish=()=>{const items=[];if(gold>0){give('Gold Flake',gold);items.push(`${gold} gold flake${gold>1?'s':''}`)}if(big){give('Big Nugget');items.push('a BIG nugget')}else if(nug){give('Gold Nugget');items.push('a nugget')}
-    xp('Prospecting',8+gold*2+(nug?15:0)+(big?40:0));if(claim&&S.gold.claim){S.gold.claim.left--;if(S.gold.claim.left<=0){S.gold.claim=null;if(S.gold.sluice){S.gold.sluice=null;give('Sluice Box')}}}
-    closeModal();say(items.length?'Color!':'Skunked',items.length?`Down in the black sand at the bottom of the pan: ${items.join(' and ')}.${big?' It\'s the size of your thumbnail. Your hands are shakin\'.':''}`:'Nothin\' but black sand. Swirled it too hard, or there just wasn\'t any. Try again.',[['Pan again','again'],['Done','close']],{again:()=>{closeModal();panGold()}})};
+  const finish=()=>{const items=[],rest=flakes.filter(f=>!f.got&&!f.fool&&!f.nug).length,vial=Math.floor(rest*.3),n=picked+vial;
+    if(n>0){give('Gold Flake',n);items.push(`${n} gold flake${n>1?'s':''}`)}if(gotNug&&big){give('Big Nugget');items.push('a BIG nugget')}else if(gotNug){give('Gold Nugget');items.push('a nugget')}
+    xp('Prospecting',8+n*2+(gotNug?15:0)+(gotNug&&big?40:0)+Math.round(settle*10));if(claim&&S.gold.claim){S.gold.claim.left--;if(S.gold.claim.left<=0){S.gold.claim=null;if(S.gold.sluice){S.gold.sluice=null;give('Sluice Box')}}}
+    const grade=`Shake ${Math.round(settle*100)}% · slopped ${lostGold} · picked ${picked}${rest?` (${rest} left in the sand, ${vial} washed into your vial)`:''}${fools?` · ${fools} fool\'s gold`:''}${nug&&!gotNug?' · you missed a nugget!':''}`;
+    closeModal();say(items.length?'Color!':'Skunked',(items.length?`Down in the black sand: ${items.join(' and ')}.${gotNug&&big?' It\'s the size of your thumbnail. Your hands are shakin\'.':''}`:'Nothin\' but black sand this time.')+'\n'+grade,[['Pan again','again'],['Done','close']],{again:()=>{closeModal();panGold()}})};
 }

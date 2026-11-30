@@ -31,7 +31,8 @@ function hook(){
   const f=fishing;const wind=f.water==='river'&&pl.x>105&&pl.y>100;if(wind&&creekBad()&&rnd()<.4){endFish();sfx.miss();return toast('You reel in a dead trout, belly up and milky-eyed. Somethin\'s wrong upstream.')}
   const SM={Spring:{Steelhead:2},Summer:{Kokanee:2,'Rainbow Trout':1.2},Fall:{'Chinook Salmon':2.5,Steelhead:1.3,'Brown Trout':1.5},Winter:{Steelhead:1.8,Kokanee:.5}}[act()===1?'Spring':season()]||{};const tbl=FISH[f.water].map(x=>[x[0],x[1]*(SM[x[0]]||1)*fishRareMult(x[2])*rodRare(x[2])*baitRare(f.bait,x[2]),x[2]]);let tot=0;for(const x of tbl)tot+=x[1];let r=rnd()*tot,ch=tbl[0];for(const x of tbl){r-=x[1];if(r<=0){ch=x;break}}
   if(f.bait)give(f.bait,-1);
-  Object.assign(f,{phase:'reel',name:ch[0],diff:ch[2]*FISH_EASE,fy:.5,ftar:rnd(),ft:0,zy:.3,zv:0,prog:.35,zs:(rodZone())+.012*(lv('Fishing')-1)});
+  Object.assign(f,{phase:'reel',name:ch[0],diff:ch[2]*FISH_EASE,fy:.5,ftar:rnd(),ft:0,zy:.3,zv:0,prog:.4,zs:(rodZone())+.012*(lv('Fishing')-1),
+    ten:0,run:0,warn:0,runT:rr(2.5,4.5),jump:0,jumpT:rr(4,8),jumps:0,jumpsHit:0,zoneT:0,closeT:0,prevHeld:true});
 }
 // Base fishing difficulty: 0.9 = every fish fights 10% less (moves slower, drains the line slower when you lose it)
 const FISH_EASE=.9;
@@ -41,10 +42,22 @@ function updFish(dt){
   if(f.phase==='wait'){f.t-=dt;if(f.t<=0){f.phase='bite';f.t=1.1;sfx.bite()}}
   else if(f.phase==='bite'){f.t-=dt;if(f.t<=0){toast("Missed 'im. Spit the hook.");sfx.miss();endFish()}}
   else if(f.phase==='reel'){
-    f.ft-=dt;if(f.ft<=0){f.ft=rr(.35,1.2)/(.5+f.diff);f.ftar=rnd()}
-    f.fy+=(f.ftar-f.fy)*Math.min(1,dt*(1.2+f.diff*4));f.fy=clamp(f.fy+(rnd()-.5)*dt*f.diff,0,1);
-    f.zv+=(inp.held?3.4:-2.8)*dt;f.zv*=Math.pow(.25,dt);f.zy+=f.zv*dt;const hz=f.zs/2;if(f.zy<hz){f.zy=hz;f.zv*=-.3}if(f.zy>1-hz){f.zy=1-hz;f.zv*=-.3}
-    f.fightT=(f.fightT||0)+dt;const inZ=Math.abs(f.fy-f.zy)<hz;f.prog+=(inZ?.3:-(.2+f.diff*.08))*dt;
+    // The fight: keep the fish in the green zone, watch the drag, let him run, and bow when he jumps.
+    const L=lv('Fishing'),held=inp.held,press=held&&!f.prevHeld;f.prevHeld=held;f.fightT=(f.fightT||0)+dt;
+    // runs: a warning flash, then he tears off toward the top or bottom
+    if(f.run>0){f.run-=dt;if(f.run<=0){f.run=0;f.runT=rr(2.5,5)/(.6+f.diff*.6)}}
+    else if(f.warn>0){f.warn-=dt;if(f.warn<=0){f.run=rr(.7,1.4);f.ftar=f.fy>.5?rr(0,.12):rr(.88,1);sfx.splash()}}
+    else if(!f.jump){f.runT-=dt;if(f.runT<=0)f.warn=.35+.045*L}
+    // jumps: tap the instant he clears the water
+    if(f.jump>0){f.jump-=dt;if(press){f.jump=0;f.jumpsHit++;f.prog=Math.min(.99,f.prog+.12);sfx.pick()}else if(f.jump<=0){if(rnd()<.35){toast('He jumped and threw the hook!');sfx.miss();return endFish()}f.prog-=.08}}
+    else if(!f.run&&!f.warn&&f.prog>.2){f.jumpT-=dt;if(f.jumpT<=0){f.jump=.45+.035*L;f.jumps++;f.jumpT=rr(5,9);sfx.splash()}}
+    f.ft-=dt;if(f.ft<=0&&!f.run){f.ft=rr(.35,1.2)/(.5+f.diff);f.ftar=rnd()}
+    f.fy+=(f.ftar-f.fy)*Math.min(1,dt*(1.2+f.diff*4)*(f.run?2.6:1));f.fy=clamp(f.fy+(rnd()-.5)*dt*f.diff,0,1);
+    f.zv+=(held?3.4:-2.8)*dt;f.zv*=Math.pow(.25,dt);f.zy+=f.zv*dt;const hz=f.zs/2;if(f.zy<hz){f.zy=hz;f.zv*=-.3}if(f.zy>1-hz){f.zy=1-hz;f.zv*=-.3}
+    // drag: reeling builds tension, reeling against a run builds it fast, letting off bleeds it
+    const tr=1-.045*(L-1);f.ten=clamp(f.ten+(held?(.12+f.diff*.1+(f.run?1.25:0))*tr:-.4)*dt,0,1);if(f.ten>.8)f.closeT+=dt;
+    if(f.ten>=1){toast('SNAP. Too much drag. He\'s gone, hook and all.');sfx.miss();return endFish()}
+    const inZ=Math.abs(f.fy-f.zy)<hz;if(inZ)f.zoneT+=dt;f.prog+=(f.run?(held?-.12:-.03):inZ?.3:-(.2+f.diff*.08))*dt;
     if(f.prog>=1)caught(f);else if(f.prog<=0){toast('He threw the hook. Dang.');sfx.miss();endFish()}
   }
 }
@@ -69,16 +82,19 @@ function paintFish(c,name){
 }
 function caught(f){
   if(act()===1&&ST().step==='fish')setTimeout(()=>a1('cook'),50);
-  endFish();sfx.catch();S.st.fish++;xp('Fishing',6+Math.round(f.diff/FISH_EASE*12));dayLog.fish++;award('fish1');if(S.st.fish>=10)award('fish10');
-  const sz=FSZ[f.name],k=fishSizeK(),len=+(sz[0]+(sz[1]-sz[0])*k).toFixed(1),lb=Math.max(.2,len**3/sz[2]),wt=lb<1?`${Math.round(lb*16)} oz`:`${lb.toFixed(1)} lb`;
+  const q=fishGrade(f),gr=q>=.85?'S':q>=.7?'A':q>=.5?'B':'C';
+  endFish();sfx.catch();S.st.fish++;xp('Fishing',(6+Math.round(f.diff/FISH_EASE*12))*(.8+q*.6));dayLog.fish++;award('fish1');if(S.st.fish>=10)award('fish10');
+  const sz=FSZ[f.name],k=clamp(fishSizeK()*(.7+q*.5)+(gr==='S'?.08:0),0,1),len=+(sz[0]+(sz[1]-sz[0])*k).toFixed(1),lb=Math.max(.2,len**3/sz[2]),wt=lb<1?`${Math.round(lb*16)} oz`:`${lb.toFixed(1)} lb`;
   const rel=f.name==='Bull Trout'||f.name==='White Sturgeon',water=f.water==='columbia'?'Columbia River':f.water==='river'?(pl.x>105&&pl.y>100?'Wind River':'Lewis River'):f.water==='deep'?'Takhlakh Lake, deep water':'Takhlakh Lake, from shore',fight=Math.max(1,Math.round(f.fightT||1));
   const prev=(S.fishLog||[]).filter(x=>x.name===f.name).reduce((m,x)=>Math.max(m,x.len),0),pb=len>prev&&prev>0;
   (S.fishLog=S.fishLog||[]).push({name:f.name,len,wt,day:S.day,water,rel});qEvent('fish',{name:f.name,len});if(S.fishLog.length>200)S.fishLog.shift();
-  const prize=rel?{item:f.name,note:''}:fishPrize(f.name,k),dbl=!rel&&fishDouble();if(!rel){give(prize.item);if(dbl)give(f.name);if(f.name==='Chinook Salmon')award('chinook')}
+  const prize=rel?{item:f.name,note:''}:fishPrize(f.name,k),dbl=!rel&&(fishDouble()||(gr==='S'&&rnd()<.15));if(!rel){give(prize.item);if(dbl)give(f.name);if(f.name==='Chinook Salmon')award('chinook')}
   const big=k>.8?'That\'s a hog. Darlene\'s gonna want a picture.':k<.15?'Little fella. Still counts.':pick(['Nice fish.','Fryin\' size.','Dale\'s gonna say it was bigger when he caught it.']);
   const c=document.createElement('canvas');c.width=320;c.height=160;paintFish(c,f.name);
-  openModal(`<h2>${rel?(f.name==='White Sturgeon'?'White sturgeon! Released':'Bull trout! Released'):esc(f.name)+'!'}${pb?' <small class=price>New personal best</small>':''}</h2><img class=polaroid src="${c.toDataURL()}" alt="Painting of your ${esc(f.name)}"><dl class=stats><dt>Length</dt><dd>${len} in</dd><dt>Weight</dt><dd>${wt}</dd><dt>Fight</dt><dd>${fight} sec</dd><dt>Bait</dt><dd>${f.bait?esc(f.bait):'Bare hook'}</dd><dt>Caught</dt><dd>Day ${S.day}, ${fmtTime(S.time)}</dd><dt>Where</dt><dd>${esc(water)}</dd><dt>Worth</dt><dd>${rel?'Protected, back in the river':'$'+ITEMS[prize.item].sell+' at the store'}</dd></dl>${!rel&&(prize.note||dbl)?`<p class=sub><b>${esc([prize.note,dbl?'Landed a second one too!':''].filter(Boolean).join(' '))}</b></p>`:''}<p class=sub>${rel?(f.name==='White Sturgeon'?'A dinosaur with fins. Sturgeon go back in the river, so you ease him home.':'Bull trout are protected in the Lewis. You ease him back in and watch him swim off.'):esc(big)}</p><div class=btns><button class="btn hot" data-a=close>Keep fishin'</button></div>`);
+  openModal(`<h2>${rel?(f.name==='White Sturgeon'?'White sturgeon! Released':'Bull trout! Released'):esc(f.name)+'!'}${pb?' <small class=price>New personal best</small>':''}</h2><img class=polaroid src="${c.toDataURL()}" alt="Painting of your ${esc(f.name)}"><dl class=stats><dt>Length</dt><dd>${len} in</dd><dt>Weight</dt><dd>${wt}</dd><dt>Fight</dt><dd>${fight} sec · grade ${gr}</dd><dt>Bait</dt><dd>${f.bait?esc(f.bait):'Bare hook'}</dd><dt>Caught</dt><dd>Day ${S.day}, ${fmtTime(S.time)}</dd><dt>Where</dt><dd>${esc(water)}</dd><dt>Worth</dt><dd>${rel?'Protected, back in the river':'$'+ITEMS[prize.item].sell+' at the store'}</dd></dl>${!rel&&(prize.note||dbl)?`<p class=sub><b>${esc([prize.note,dbl?'Landed a second one too!':''].filter(Boolean).join(' '))}</b></p>`:''}<p class=sub>${rel?(f.name==='White Sturgeon'?'A dinosaur with fins. Sturgeon go back in the river, so you ease him home.':'Bull trout are protected in the Lewis. You ease him back in and watch him swim off.'):esc(big)}</p><div class=btns><button class="btn hot" data-a=close>Keep fishin'</button></div>`);
 }
+// how well you fought him: time in the zone, jumps you bowed to, how long you rode the red
+function fishGrade(f){const zf=f.fightT?f.zoneT/f.fightT:.5,jp=f.jumps?f.jumpsHit/f.jumps:1;return clamp(.6*clamp((zf-.35)/.5,0,1)+.25*jp+.15*(1-Math.min(1,f.closeT/1.5)),0,1)}
 function drawFishUI(){
   const f=fishing,vw=cv.width,vh=cv.height,u=dpr;
   const bxp=f.x*ts+view.ox,byp=f.y*ts+view.oy+Math.sin(T*4)*2*u+(f.phase==='bite'?3*u:0);
@@ -90,9 +106,14 @@ function drawFishUI(){
     const bh=Math.min(vh*.55,320*u),bw=34*u,x0=vw-bw-(isTouch?150:30)*u,y0=Math.max(90*u,(vh-bh)/2-(isTouch?50*u:0));
     ctx.fillStyle='#2e1c0d';ctx.fillRect(x0-6*u,y0-6*u,bw+30*u,bh+12*u);ctx.fillStyle='#3d7d99';ctx.fillRect(x0,y0,bw,bh);
     const zh=f.zs*bh;ctx.fillStyle='rgba(139,195,74,.75)';ctx.fillRect(x0,y0+bh-f.zy*bh-zh/2,bw,zh);
-    const fy=y0+bh-f.fy*bh;ctx.fillStyle='#ffcf8a';ctx.fillRect(x0+6*u,fy-5*u,bw-12*u,10*u);ctx.fillStyle='#2e1c0d';ctx.fillRect(x0+bw-11*u,fy-2*u,3*u,3*u);
+    const fy=y0+bh-f.fy*bh;ctx.fillStyle=f.warn>0&&Math.floor(T*12)%2?'#ff4a3a':f.run?'#ff8a5a':'#ffcf8a';ctx.fillRect(x0+6*u,fy-5*u,bw-12*u,10*u);ctx.fillStyle='#2e1c0d';ctx.fillRect(x0+bw-11*u,fy-2*u,3*u,3*u);
     ctx.fillStyle='#1a0f06';ctx.fillRect(x0+bw+8*u,y0,12*u,bh);ctx.fillStyle=f.prog>.66?'#8bc34a':f.prog>.33?'#e0c030':'#e05030';ctx.fillRect(x0+bw+8*u,y0+bh*(1-f.prog),12*u,bh*f.prog);
-    ctx.fillStyle='#f3dc8f';ctx.font=`${Math.round(14*u)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='right';ctx.fillText(isTouch?'Hold A':'Hold Space',x0-12*u,y0+bh/2);
+    // drag meter
+    const tx=x0-24*u;ctx.fillStyle='#1a0f06';ctx.fillRect(tx,y0,12*u,bh);ctx.fillStyle=f.ten>.8?'#e03a2a':f.ten>.55?'#e0a030':'#7ab0c8';ctx.fillRect(tx,y0+bh*(1-f.ten),12*u,bh*f.ten);
+    ctx.fillStyle='#f3dc8f';ctx.font=`${Math.round(12*u)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='center';ctx.fillText('DRAG',tx+6*u,y0+bh+16*u);
+    ctx.font=`${Math.round(14*u)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='right';
+    const call=f.jump>0?['JUMP! TAP!','#ffd35a']:f.warn>0?['RUN! LET GO','#ff6a4a']:f.run?['LET HIM RUN','#ff8a5a']:f.ten>.8?['EASE OFF','#ff6a4a']:[isTouch?'Hold A':'Hold Space','#f3dc8f'];
+    ctx.fillStyle=call[1];if(f.jump>0||f.warn>0){ctx.font=`${Math.round(22*u)}px 'Alfa Slab One',serif`}ctx.fillText(call[0],tx-10*u,y0+bh/2);
   }
 }
 
