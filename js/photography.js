@@ -9,7 +9,7 @@ PERK.Photography='Steadier hands and better photos. Level 5 is clean, 8 is stunn
 const PH_W=360,PH_H=270,PH_BW=504,PH_BH=378;
 const LANDMARKS={
   adams:{name:'Mt. Adams',where:'Mt. Adams Viewpoint',target:[.5,.44],tip:'Put the summit in the top third and let the lake hold the reflection.'},
-  helens:{name:'Mt. St. Helens',where:'Mt. St. Helens Viewpoint',target:[.48,.42],tip:'Center the crater. The blast zone leads your eye in.'},
+  helens:{name:'Mt. St. Helens',where:'Mt. St. Helens Viewpoint',target:[.56,.4],tip:'Put the whole mountain in the frame. The wildflowers lead your eye in.'},
   falls:{name:'Lower Lewis Falls',where:'Lower Lewis Falls',target:[.54,.52],tip:'Get the whole curtain, with a little pool up front.'}
 };
 const PH_GRADE=[[9,'Masterpiece'],[7,'Stunning'],[5,'Sharp'],[3,'Decent'],[0,'Snapshot']];
@@ -105,7 +105,21 @@ function phAdams(g,W,H,D,c,r){
   if(D>.5){phFir(g,W*.04,H*1.02,H*.95,'#0f2a1c',D,r,'#1e3e28',winter);phFir(g,W*.97,H*1.04,H*.8,'#0f2a1c',D,r,'#1e3e28',winter)}
   phWeather(g,W,H,c,D,r);
 }
+// The real photo, graded for the current light, weather and season. Returns false until the image has loaded.
+function phHelensPhoto(g,W,H,D,c,r){
+  const im=typeof PH_HELENS_PHOTO!=='undefined'&&PH_HELENS_PHOTO;if(!im||!im.complete||!im.naturalWidth)return false;
+  const s=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s,se=c.se,fx=(m,col)=>{g.globalCompositeOperation=m;g.fillStyle=col;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over'};
+  g.drawImage(im,(W-w)/2,(H-h)/2,w,h);
+  // the photo is alpenglow already, so golden, dawn and dusk keep it as shot and day cools it toward blue
+  if(c.lt==='day'){const sg=g.createLinearGradient(0,0,0,H*.5);sg.addColorStop(0,'rgba(90,150,230,.55)');sg.addColorStop(1,'rgba(150,190,235,0)');g.globalCompositeOperation='color';g.fillStyle=sg;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';fx('soft-light','rgba(170,205,255,.35)')}
+  if(c.wx!=='clear'&&PH_WXSKY[c.wx]){fx('saturation','rgba(128,128,128,.6)');const sc=PH_WXSKY[c.wx],sg=g.createLinearGradient(0,0,0,H*.45);sg.addColorStop(0,phA(sc[0],.85));sg.addColorStop(.7,phA(sc[2],.7));sg.addColorStop(1,phA(sc[2],0));g.globalCompositeOperation='color';g.fillStyle=sg;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';fx('multiply',c.wx==='storm'?'rgba(120,128,140,.7)':'rgba(205,210,216,.6)')}
+  if(se==='Winter'||se==='Spring'){const sn=g.createLinearGradient(0,H*.38,0,H*.85);sn.addColorStop(0,'rgba(236,241,248,0)');sn.addColorStop(.5,`rgba(236,241,248,${se==='Winter'?.75:.3})`);sn.addColorStop(1,`rgba(246,249,252,${se==='Winter'?.92:.4})`);g.fillStyle=sn;g.fillRect(0,0,W,H)}
+  else if(se==='Fall')fx('soft-light','rgba(225,140,40,.5)');
+  phWeather(g,W,H,{lt:c.lt==='golden'||c.lt==='dawn'||c.lt==='dusk'?'day':c.lt,wx:c.wx,se},D,r);
+  return true;
+}
 function phHelens(g,W,H,D,c,r){
+  if(phHelensPhoto(g,W,H,D,c,r))return;
   const se=c.se,winter=se==='Winter',hz=phSkyCols(c)[2],snow=winter||se==='Spring';
   phSky(g,W,H,c,D,r,.58);
   if(D>.3)phRidge(g,W,H,.57,.05,phMix('#7a8a9a',hz,.6),21,D);
