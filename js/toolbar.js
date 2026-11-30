@@ -15,7 +15,7 @@ const TOOL_DEFS={
   'Trail Cam':{own:()=>inv('Trail Cam')>0,count:()=>inv('Trail Cam'),desc:'Strap a trail camera to the tree you\'re facing.'},
   'Ice Auger':{own:()=>inv('Ice Auger')>0,desc:'Drill the lake ice in winter and fish through the hole.'}
 };
-function bar(){if(!S.bar||S.bar.length!==7)S.bar=BASE_BAR.slice();return S.bar}
+function bar(){if(typeof belts==='function'&&S)belts();if(!S.bar||S.bar.length!==7)S.bar=BASE_BAR.slice();return S.bar}
 const curTool=()=>S?bar()[S.tool]||'Hands':'Hands';
 const toolIs=n=>curTool()===n;
 
@@ -30,7 +30,7 @@ function toolIcon(name){
   return c;
 }
 function buildHotbar(){const hb=$('#hotbar');hb.innerHTML='';bar().forEach((n,i)=>{const b=document.createElement('button');b.className='slot';b.title=n;b.setAttribute('aria-label',n);b.appendChild(toolIcon(n));b.insertAdjacentHTML('beforeend',`<kbd>${i+1}</kbd><small></small>`);b.addEventListener('pointerdown',e=>{e.preventDefault();au();if(started&&!paused)selTool(i)});hb.appendChild(b)})}
-function updHotbar(){const sl=$('#hotbar').children,B=bar();for(let i=0;i<sl.length;i++){const d=TOOL_DEFS[B[i]]||{};sl[i].classList.toggle('sel',i===S.tool);sl[i].style.opacity=d.own&&!d.own()?.45:1;const n=d.count?d.count():'';sl[i].querySelector('small').textContent=n===''?'':n}}
+function updHotbar(){const sl=$('#hotbar').querySelectorAll('.slot:not(.beltBtn)'),B=bar();for(let i=0;i<sl.length;i++){const d=TOOL_DEFS[B[i]]||{};sl[i].classList.toggle('sel',i===S.tool);sl[i].style.opacity=d.own&&!d.own()?.45:1;const n=d.count?d.count():'';sl[i].querySelector('small').textContent=n===''?'':n}}
 function selTool(i){S.tool=i;sfx.click();updHotbar();if(fishing&&curTool()!=='Rod'&&curTool()!=='Ice Auger')endFish();const n=curTool();toast(n==='Bait'?'Bait: box of donuts':n)}
 
 /* ---------- what the extra tools do ---------- */
@@ -45,12 +45,12 @@ function extraToolAction(n){
 
 /* ---------- the Tools tab ---------- */
 function toolsTab(pickSlot){
-  const B=bar();let h=menuTabs('tools')+`<h2>Tool bar</h2><p class=sub>Seven slots. Your base tools are Hands, Rod, Rifle, Camera, Eat, Bait and Axe. Tap a slot to swap in somethin' else you own.</p>`;
+  const B=bar();let h=menuTabs('tools')+`<h2>Tool bar</h2><p class=sub>Seven slots. Your base tools are Hands, Rod, Rifle, Camera, Eat, Bait and Axe. Tap a slot to swap in somethin' else you own.</p>`+(typeof beltsHTML==='function'?beltsHTML():'');
   h+='<div class=tbar>'+B.map((n,i)=>`<button class="btn tslot${pickSlot===i?' on':''}" data-a=slot data-v=${i}><span class=tnum>${i+1}</span><canvas data-tool="${esc(n)}" width=32 height=32></canvas><small>${esc(n)}</small></button>`).join('')+'</div>';
   if(pickSlot!=null){const list=Object.keys(TOOL_DEFS);h+=`<h3>Put in slot ${pickSlot+1}</h3>`+list.map(n=>{const d=TOOL_DEFS[n],own=d.own(),inBar=B.indexOf(n);return`<div class=row><div><b>${esc(n)}</b><small>${esc(d.desc)}${own?'':' · not owned yet'}${inBar>=0&&inBar!==pickSlot?` · in slot ${inBar+1} (they\'ll swap)`:''}</small></div><div class=r><button class=btn data-a=put data-v="${esc(n)}" ${inBar===pickSlot?'disabled':''}>${inBar===pickSlot?'Here':'Use'}</button></div></div>`}).join('')}
   h+='<div class=btns><button class=btn data-a=reset>Reset to base tools</button><button class="btn hot" data-a=close>Back to the woods</button></div>';
-  openModal(h,{tab:t=>openMenu(t),slot:i=>toolsTab(+i),
+  openModal(h,{...(typeof beltHandlers==='object'?beltHandlers:{}),tab:t=>openMenu(t),slot:i=>toolsTab(+i),
     put:n=>{const i=pickSlot,j=B.indexOf(n);if(j>=0)B[j]=B[i];B[i]=n;buildHotbar();updHotbar();sfx.pick();toolsTab(null)},
-    reset:()=>{S.bar=BASE_BAR.slice();buildHotbar();updHotbar();toast('Tool bar back to your base tools.');toolsTab(null)}});
+    reset:()=>{S.bar.splice(0,7,...BASE_BAR);buildHotbar();updHotbar();toast('Tool bar back to your base tools.');toolsTab(null)}});
   document.querySelectorAll('canvas[data-tool]').forEach(cv=>{cv.getContext('2d').drawImage(toolIcon(cv.dataset.tool),0,0)});
 }
