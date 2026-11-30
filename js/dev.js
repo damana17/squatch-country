@@ -9,6 +9,9 @@ const DEV_JUMPS=[
   ['a2','Act 2: earn trust, 1969 clues'],
   ['a3','Act 3: start (get the tooth)'],
   ['a3photo','Act 3: ready to photograph Squatch'],
+  ['a4','Act 4: the threat'],
+  ['a5','Act 5: the home'],
+  ['a6','Act 6: fire season'],
   ['keeper','Endgame: Keeper'],
   ['fame','Endgame: Fame']
 ];
@@ -60,11 +63,13 @@ function devStart(f){
     if(f.jump!=='a2'){
       TOWNN.forEach(t=>{S.rep[t]=60});s.clues=TOWNN.slice();s.act=3;
       if(f.jump!=='a3'){give('Carved Tooth');s.f1980=true;S.ev=3;spawnEvidence()}
-      if(f.jump==='keeper'||f.jump==='fame'){s.act=4;s.ending=f.jump;S.flags.photo=true}
+      if(f.jump==='keeper'||f.jump==='fame'){s.act=7;s.ending=f.jump;s.daleFree=1;S.flags.photo=true}
+      if(/^a[456]$/.test(f.jump))sagaJump(+f.jump[1]);
     }
     buildNPCs();
   }
   devApply(f);
+  if(f.jump==='a3photo'){S.ev=6;ST().sg={i:2,t:{},n:{}}}
   if(f.jump==='a3photo')S.time=Math.max(S.time,21*60);
   toast('Dev: '+DEV_JUMPS.find(j=>j[0]===f.jump)[1]);
 }

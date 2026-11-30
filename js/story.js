@@ -62,8 +62,9 @@ function storyGoal(){
   const s=ST();if(!s)return'';
   if(s.act===1)return A1GOAL[s.step]||'';
   if(s.act===2){const c=s.clues.length;return c>=4||TOWNN.reduce((a,t)=>a+rep(t),0)>=260?'Go see the sheriff in Stevenson':`Earn trust, find 1969 clues (${c}/4)`}
-  if(s.act===3){if(!inv('Carved Tooth'))return'Get the carved tooth from Dale\'s tackle box at camp';if(!s.f1980)return'Visit Dale\'s cell. Ask him about 1980';if(S.ev<3)return`Find Squatch sign (${S.ev}/3)`;return'Photograph it up close at night'}
-  if(s.act===4)return s.ending==='keeper'?'Keeper: protect the woods. Visit Dale at camp.':'Free roam';
+  if(s.act===3){if(!inv('Carved Tooth'))return'Get the carved tooth from Dale\'s tackle box at camp';if(!s.f1980)return'Visit Dale\'s cell. Ask him about 1980';return sagaGoal()}
+  if(s.act>=4&&s.act<=6)return sagaGoal();
+  if(s.act===7)return s.ending==='keeper'?'Keeper: protect the woods. Visit Dale at camp.':'Free roam';
   return'';
 }
 /* ---------- act 1 ---------- */
@@ -126,7 +127,8 @@ function storyObjs(){
   }
   if(s.act>=2)PAGES.forEach((pg,i)=>{if(!s.pages.includes(i))o.push({t:'page',x:pg[0],y:pg[1],lab:'Pick up a weathered journal page',fn:()=>{s.pages.push(i);sfx.goal();say(`Dale's journal, page ${s.pages.length} of ${PAGES.length}`,pg[2]+'\n\nTip: '+pg[3])}})});
   if(s.act===3&&!inv('Carved Tooth'))o.push({t:'tackle',x:57.4,y:68.6,lab:'Open Dale\'s tackle box',fn:()=>{give('Carved Tooth');sfx.goal();say('Dale\'s tackle box','Under the bobbers and a 1972 fishing license: the carved tooth. Same one you found in 1969. Er, Dale found.\nGoal: '+(S.ev<3?'find Squatch sign in the woods':'find it at night and photograph it'))}});
-  if(s.ending==='keeper')o.push({t:'oldDale',x:64,y:65.6,lab:'Talk to Uncle Dale',fn:()=>say('Uncle Dale',pick(['Heard it knock last night. Three times. I knocked back.','You did right, kid. Your granddad would\'ve too. Well. Maybe.','Keep them drones off the ridge for me, would ya?']))});
+  if(s.ending==='keeper'&&!s.daleFree)o.push({t:'oldDale',x:64,y:65.6,lab:'Talk to Uncle Dale',fn:()=>say('Uncle Dale',pick(['Heard it knock last night. Three times. I knocked back.','You did right, kid. Your granddad would\'ve too. Well. Maybe.','Keep them drones off the ridge for me, would ya?']))});
+  o.push(...sagaObjs());
   return o;
 }
 const BUDDY={Bud:['Bigfoot hunter! Ha! You can\'t even light a fire.','My daddy says there ain\'t no such thing. My daddy\'s never wrong.','Where\'d you go off to last month, Dale? Ever since March you been weird.'],Walt:['Catch somethin\' for dinner, would ya? I\'m starvin\'.','Rainier\'s gettin\' warm. That\'s your fault somehow.','If you see him, ask if he wants a beer.'],Earl:['Read the tracks, Dale. Deer go where the grass is.','Knock on a tree after dark. Old timers say they knock back.','I ain\'t sayin\' I believe. I ain\'t sayin\' I don\'t.']};
@@ -139,6 +141,7 @@ const PAGES=[
   [124.5,120.6,'"Oct. Moved my camp up the Wind River. Bud keeps askin\' where I go. I don\'t tell him."','The Wind River valley is quiet country. Good for sign.']
 ];
 function drawStoryObj(o,sx,sy){
+  if(o.t==='saga')return drawSaga(o,sx,sy);
   switch(o.t){
     case'stick':bx=sx-6*p;by=sy-4*p;fl=false;fw=12;LN('#6b4a2b',1,[[1,3],[11,1]]);LN('#5a3a22',1,[[2,1],[10,4]]);LN('#7a5a3a',.8,[[3,4],[9,0]]);break;
     case'buddy':drawPerson(sx,sy,'d',0,o.o);break;
@@ -158,6 +161,7 @@ function clueRow(town){const s=ST();if(!s||s.act!==2||s.clues.includes(town))ret
 function askClue(town){
   const s=ST(),[who,txt]=CLUES[town];closeModal();
   if(rep(town)<50)return say(who,pick(['Nineteen sixty-what? Never heard of it.','You ain\'t from here. Why you askin\'?','Some things are better left in the timber, city kid.'])+`\n(Earn more trust in ${town}: ${rep(town)}/50. Try the Help Wanted board.)`);
+  if(!sagaClue(town,who))return;
   cutscene([{panel:town==='Carson'?'clue':null,who,text:txt}],()=>{s.clues.push(town);sfx.goal();hudCache='';toast(`Clue ${s.clues.length}/4.`);if(s.clues.length>=4)toast('Goal: Go see the sheriff in Stevenson.')});
 }
 function sheriffTalk(){
@@ -166,6 +170,7 @@ function sheriffTalk(){
   if(s.act===2){const tot=TOWNN.reduce((a,t)=>a+rep(t),0);
     if(s.clues.length<4&&tot<260)return say('Sheriff Pruitt',`Your uncle\'s in for interferin\' with a lawful hunt and assaultin\' a drone. Bail\'s twenty-five thousand. No visitors.\nAnd don\'t go stirrin\' up old stories around here.\n(${s.clues.length}/4 clues · town trust ${tot}/260)`);
     return cutscene([{panel:'sheriff',who:'You',text:'I know about 1969. The tarp on the tailgate. Bud Pruitt shot a young one, and the town made Dale the joke so nobody\'d believe him.'},{who:'Sheriff Pruitt',text:'...Bud was my granddad. ...Five minutes. And this conversation didn\'t happen.'},{panel:'visit',who:'Uncle Dale',text:'Took you long enough. Your mother called here eleven times.'},{who:'Uncle Dale',text:'Listen, kid. Somethin\'s washed out of the mudflow up by the mountain. Bones. The old secret\'s comin\' up, and Pruitt\'s family knows it. That\'s why I\'m in here.'},{who:'Uncle Dale',text:'I found it. It\'s still out there. Old as me. Find it before that YouTube fella with the drones does.\nMy carved tooth is in the tackle box at camp. Take it with you. It\'ll know.'}],()=>{s.act=3;hudCache='';save();toast('Goal: '+storyGoal())})}
+  if(s.act>=4&&s.act<=6)return sagaSheriff();
   if(s.act===3)return say('Sheriff Pruitt','Five minutes was yesterday. Go do whatever he told you to do.');
   return say('Sheriff Pruitt',s.ending==='keeper'?'Charges dropped. Don\'t make me regret it.':'Busy week. TV trucks everywhere. Thanks for that.');
 }
@@ -176,24 +181,24 @@ function marlaMenu(){
   h+=`<div class=row><div><b>Where's it been seen lately?</b><small>She points you at fresh sign</small></div><div class=r><button class=btn data-a=tip>Ask</button></div></div>`+clueRow('Carson')+'<div class=btns><button class="btn hot" data-a=close>Thanks, Doc</button></div>';
   openModal(h,{sell:n=>{const pr=opts.find(x=>x[0]===n)[1];if(!inv(n))return;give(n,-1);S.money+=pr;addRep('Carson',5);sfx.goal();marlaMenu()},tip:()=>{closeModal();rumor()},clue:()=>askClue('Carson')});
 }
-function cellTalk(){const s=ST();if(!s||s.act<3)return say('Sheriff Pruitt','Step away from the cell.');if(s.ending==='keeper')return toast('The cell\'s empty. Dale\'s home.');if(s.act===3&&inv('Carved Tooth')&&!s.f1980)return say('Uncle Dale',`You got the tooth. Good. Sit down, ${pName()}. There\'s somethin\' you oughta know about 1980.`,[['Hear it','go'],['Later','close']],{go:()=>{closeModal();startFlash()}});say('Uncle Dale',pick(['Find it, kid.','Bring donuts. Maple bars. It\'s got a sweet tooth.','Hold still and let it come to you. Like fishin\'.']))}
-function momCall(){const s=ST();if(!s||s.act<2||s.act>3)return'';return'\n\n'+pick(['Mom calls the motel: "'+pName()+', is he out yet? Why isn\'t he out yet? Are you eating?"','Mom calls: "Your Uncle Dale once drove a tractor into the Columbia. Just so you know what you\'re dealing with."','Mom calls: "Have you tried being nice to people? Bring them pie."','Mom calls: "Twenty-five THOUSAND? For an eighty-two-year-old? Keep working on it, sweetie."'])}
+function cellTalk(){const s=ST();if(!s||s.act<3)return say('Sheriff Pruitt','Step away from the cell.');if(s.daleFree||s.ending==='keeper')return toast('The cell\'s empty. Dale\'s home.');if(s.act===3&&inv('Carved Tooth')&&!s.f1980)return say('Uncle Dale',`You got the tooth. Good. Sit down, ${pName()}. There\'s somethin\' you oughta know about 1980.`,[['Hear it','go'],['Later','close']],{go:()=>{closeModal();startFlash()}});say('Uncle Dale',pick(['Find it, kid.','Bring donuts. Maple bars. It\'s got a sweet tooth.','Hold still and let it come to you. Like fishin\'.']))}
+function momCall(){const s=ST();if(!s||s.act<2||s.act>4||s.daleFree)return'';return'\n\n'+pick(['Mom calls the motel: "'+pName()+', is he out yet? Why isn\'t he out yet? Are you eating?"','Mom calls: "Your Uncle Dale once drove a tractor into the Columbia. Just so you know what you\'re dealing with."','Mom calls: "Have you tried being nice to people? Bring them pie."','Mom calls: "Twenty-five THOUSAND? For an eighty-two-year-old? Keep working on it, sweetie."'])}
 /* ---------- act 4 ---------- */
 function storyPhoto(shot){
-  const s=ST();if(!s||s.act!==3)return false;
+  const s=ST();if(!s||s.act!==3||!sagaPhotoReady())return false;
   if(!inv('Carved Tooth')){toast('Somethin\'s missin\'. Dale said bring the tooth.');return false}
   cutscene([
     {panel:'reveal',text:'It\'s old. Gray around the face, movin\' slow. It stops and looks at the carved tooth in your hand.'},
     {text:'It reaches out, real gentle, and touches the carving. It knows it. It knows Dale.'},
     {text:'And now you get it. Uncle Dale was never huntin\' it. In 1969 he was keepin\' the hunters away, and that\'s why they locked him up. Now somebody\'s diggin\' up the old secret, and they locked him up again.'},
-    {text:'You\'ve got the clearest picture of a Sasquatch anybody ever took. What do you do with it?'}
-  ],()=>openModal(`<h2>Your call</h2><img class=polaroid src="${shot}" alt="Your photo"><div class=btns><button class="btn hot" data-a=keep>Keep the secret</button><button class=btn data-a=fame>Go public</button></div>`,{_lock:1,keep:()=>ending('keeper'),fame:()=>ending('fame')}));
+    {text:'You\'ve got the clearest picture of a Sasquatch anybody ever took. Nobody has to know. Not yet.'}
+  ],()=>sagaContact());
   return true;
 }
 function ending(k){
-  const s=ST();s.act=4;s.ending=k;closeModal();
-  if(k==='keeper'){award('photo');cutscene([{panel:'keeper',who:'The Keeper ending',text:'You never show anybody the picture. Sheriff Pruitt drops the charges the day you mention a certain tailgate photo.\nYou drive Uncle Dale out to the timber one last time. Somethin\' big knocks three times. Dale knocks back.'},{text:'You stay on. Somebody\'s got to keep the drones off the ridge.\nThe woods are yours to protect now. Dale\'s back at camp.'}],()=>{hudCache='';save()})}
-  else if(k==='fame'){S.money+=5000;award('photo');cutscene([{panel:'fame',who:'The Fame ending',text:'Front page of every paper in the country. $5,000 from the tabloids and your own TV special.\nTV trucks clog Highway 14. Drones buzz the ridges every night. The woods get worse.'},{text:'Dale gets out on a technicality and won\'t speak to you for a year.\nThe game keeps going, but it\'ll never quite be the same up there.'}],()=>{hudCache='';save()})}
+  const s=ST();s.act=7;s.ending=k;s.daleFree=1;closeModal();
+  if(k==='keeper'){award('photo');cutscene([{panel:'keeper',who:'The Keeper ending',text:'You never show anybody the picture. As commissioner you sign one order: the Divide closes to motors, drones and cages. Forever.\nYou drive Uncle Dale out to the timber one last time. Somethin\' big knocks three times. Dale knocks back.'},{text:'You stay on. Somebody\'s got to keep the drones off the ridge.\nThe woods are yours to protect now. Dale\'s back at camp.'}],()=>{hudCache='';save()})}
+  else if(k==='fame'){S.money+=25000;award('photo');cutscene([{panel:'fame',who:'The Fame ending',text:'Front page of every paper in the country. $25,000 from the networks and your own TV special.\nTV trucks clog Highway 14. Drones buzz the ridges every night. The woods get worse.'},{text:'The hollow is empty within a month. Dale won\'t speak to you for a year.\nThe game keeps going, but it\'ll never quite be the same up there.'}],()=>{hudCache='';save()})}
   else{cutscene([{panel:'felony',who:'The Felony ending',text:'The shot echoes off the ridge. Then nothin\'.\nSkamania County Ordinance 69-01 finally gets used for real. Sheriff Pruitt smiles for the first time.'},{text:'That\'s a dead end, partner. Back to your last morning.'}],()=>{const sv2=loadSave();closeModal();if(sv2)startGame(sv2);else{s.act=3;s.ending=null}})}
 }
 
