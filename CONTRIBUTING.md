@@ -78,6 +78,8 @@ Keep the right version (or combine both), delete the marker lines, then `git add
 | `js/audio.js` | Sound |
 | `js/graphics.js` | Rendering setup, ground, painted sprites |
 | `js/people.js` | How every person is drawn: faces, hair, hats, clothes, walking |
+| `js/critters.js` | Deer, elk, bear, cougar, dogs, cat and Bigfoot. The rifle reads these drawings, so keep body parts where they are |
+| `js/vehicles.js` | Truck, snowmobile, canoe |
 | `js/first-person.js` | First-person view |
 | `js/controls.js` | Map helpers, keyboard/touch input, hotbar, basic UI |
 | `js/actions.js` | Player actions |

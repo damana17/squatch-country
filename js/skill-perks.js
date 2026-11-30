@@ -114,14 +114,3 @@ function mudPay(){return L_('Mechanics')>=6?20:10}
 function wrenchPay(){const l=L_('Mechanics');return(15+10*l)*(l>=10?2:1)}
 function wrenchRow(){if(act()===1||L_('Mechanics')<3)return'';const done=S.wrenchDay===S.day;return`<div class=row><div><b>Wrench on somebody\'s rig</b><small>${done?'You already turned wrenches today.':'Two hours of work. Pay grows with Mechanics.'}</small></div><div class=r><span class=price>$${wrenchPay()}</span><button class=btn data-a=wrench ${done?'disabled':''}>Work</button></div></div>`}
 function doWrench(town){if(S.wrenchDay===S.day||!useEnergy(10))return;S.wrenchDay=S.day;const pay=wrenchPay();S.money+=pay;give('Scrap Parts',1+(rnd()<.5?1:0));S.time+=120;xp('Mechanics',20);addRep(town,4);sfx.pick();toast(pick(['Busted alternator. Fixed. +$','Swapped a fuel pump in the rain. +$','Somebody put diesel in a gas truck. +$'])+pay)}
-function drawSled(sx,sy,h){
-  const g=pc,f=Math.cos(h)<0?-1:1;g.save();g.translate(sx,sy);g.scale(f*p,p);
-  g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(0,-.5,13,2.2,0,0,7);g.fill();
-  g.strokeStyle='#222';g.lineWidth=1;g.beginPath();g.moveTo(-10,-1);g.lineTo(8,-1);g.quadraticCurveTo(12,-1,12,-4);g.stroke();
-  g.fillStyle='#2a2a2a';g.fillRect(-11,-6,12,4);
-  g.fillStyle='#c8322a';g.beginPath();g.moveTo(-4,-6);g.lineTo(11,-5);g.quadraticCurveTo(13,-8,9,-10);g.lineTo(-1,-10);g.closePath();g.fill();
-  g.fillStyle='#8fb6c8';g.beginPath();g.moveTo(5,-10);g.lineTo(8,-15);g.lineTo(9.5,-10);g.closePath();g.fill();
-  g.fillStyle='#1a1a1a';g.fillRect(-9,-9,9,3);
-  const lk=S.look||{},o=OUTFITS[lk.outfit]||OUTFITS.flannel;g.fillStyle=o.pants||'#3f5c86';g.fillRect(-6,-12,5,4);g.fillStyle=o.shirt;g.fillRect(-6,-19,5,7);g.fillStyle='#e3b08a';g.beginPath();g.arc(-3.5,-21,2.2,0,7);g.fill();g.fillStyle=(HATS[lk.hat]||HATS.cap).col;g.fillRect(-6,-24,5,2);
-  g.restore();
-}
