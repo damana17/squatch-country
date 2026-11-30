@@ -51,7 +51,7 @@ function updPlayer(dt){
   if(mode==='foot'){
     if(m.m>0){pl.dx=m.x;pl.dy=m.y;if(fishing&&fishing.phase!=='reel')endFish()}
     if(fishing&&fishing.phase==='reel'){pl.moving=false;pl.still+=dt;return}
-    const spd=(S.energy<=0?2.4:m.sneak?2:4.4)*m.m*snowSpeed();
+    const spd=(S.energy<=0?2.4:m.sneak?2:4.4)*m.m*snowSpeed()*treeSlow();
     if(m.m>0)tryMove(pl,m.x*spd*dt,m.y*spd*dt,.28,footOK);
     const moved=dist(ox,oy,pl.x,pl.y);pl.moving=moved>.001;pl.anim+=moved;
     if(act()===1&&dist(pl.x,pl.y,CAMP.x,CAMP.y)>23){pl.x=ox;pl.y=oy;if(T>bumpT){bumpT=T+4;toast(pick(['Bud hollers: "Don\'t wander off, Dale! You got the cooler!"','Walt: "Camp\'s back this way, Daniel Boone."']))}}

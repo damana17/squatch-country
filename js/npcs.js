@@ -36,7 +36,7 @@ const QDEF={
   views:{title:'Three mountains',giver:'ingrid',ask:'You can\'t understand this country till you\'ve seen it. Visit all three viewpoints: Lewis Falls, Mt. St. Helens and Mt. Adams. Then come tell me about it.',done:'Now you get it. Here, take my old field guide. It\'ll help you read sign.',prog:()=>`Viewpoints seen: ${Object.keys(S.st.views||{}).length}/3`,check:()=>Object.keys(S.st.views||{}).length>=3,reward:()=>{xp('Tracking',120);addRep('Trout Lake',10);S.money+=30;return'a field guide (+Tracking) and $30'}},
   elk:{title:'Elk survey',giver:'pat',ask:'I\'m counting herds this season. Follow 2 animal sign trails all the way to the animal and report back. Your Tracking skill decides which trails you can read.',done:'Excellent field notes. Here\'s your stipend from the state. Don\'t spend it all on beer. Spend some.',prog:q=>`Sign trails followed: ${Math.min(2,q.n||0)}/2`,check:q=>(q.n||0)>=2,reward:()=>{S.money+=70;addRep('Trout Lake',8);xp('Tracking',60);return'+$70'}},
   hide:{title:'A proper coat',giver:'gus',ask:'Winters get mean up here. Bring me a bear hide and I\'ll pay better\'n any store. And I\'ll tell you what I seen in that cave in \'77.',need:{'Bear Hide':1},done:'Fine hide. Here\'s your money. Now, \'77. I was in that cave and somethin\' was breathin\' behind me. Big. I walked out backwards. Ain\'t been back past the first bend since.',reward:()=>{S.money+=180;xp('Hunting',40);return'+$180'}},
-  lookout:{title:'Lookout supplies',giver:'dot',ask:'Supply truck\'s three weeks late. Bring me 3 coffees and 2 cans of chili and I\'ll share what I seen through the scope at night.',need:{Coffee:3,'Canned Chili':2},done:'Bless you. Okay, here\'s the thing. Two nights ago, a tall shape crossed the snowfield east of here. On two legs. I marked it on your map.',reward:()=>{S.money+=50;S.rumor=spotNear(rr(140,175),rr(40,70));xp('Charm',20);return'+$50 and a sighting on your map'}},
+  lookout:{title:'Lookout supplies',giver:'dot',ask:'Supply truck\'s three weeks late. Bring me 3 coffees and 2 cans of chili and I\'ll share what I seen through the scope at night.',need:{Coffee:3,'Canned Chili':2},done:'Bless you. Okay, here\'s the thing. Two nights ago, a tall shape crossed the snowfield east of here. On two legs. Here, I circled it on your map. Roughly.',reward:()=>{S.money+=50;{const q_=spotNear(rr(140,175),rr(40,70));S.lead={x:q_.x,y:q_.y,r:12,d:S.day,w:'Dot'}}xp('Charm',20);return'+$50 and a circle on your map'}},
   hiker:{title:'Lost on the mountain',giver:'brent',ask:'',done:'',reward:()=>{S.money+=100;addRep('Cougar',10);xp('Outdoors',50);return'+$100'}},
 };
 function qs(id){S.q=S.q||{};return S.q[id]}
@@ -51,12 +51,12 @@ function npcState(n){if(S.rq){if(Object.values(S.rq).some(q=>q.s==='active'&&q.t
 function questReady(id){const q=qs(id),d=QDEF[id];if(!q)return false;if(q.s==='ready')return true;if(q.s!=='active')return false;if(d.need)return Object.entries(d.need).every(([k,v])=>inv(k)>=v);if(d.items)return q.items.every(i=>i.t);if(d.check)return d.check(q);if(id==='chinook')return!!q.ok;if(id==='biscuit')return false;return false}
 function talkNPC(n){
   if(rqDeliverTo(n))return;if(n.id!=='brent'&&(n.amb||!n.q||qs(n.q)&&qs(n.q).s==='done')&&rqTalk(n))return;
-  if(n.amb)return say(n.name,pick(n.lines||AMBL.concat(LORE.slice(0,3))));
+  if(n.amb)return talkOpen(n,`"${pick(n.lines||AMBL)}"`);
   if(n.id==='brent')return brentTalk(n);
   const id=n.q,d=QDEF[id],q=qs(id);
   if(!q)return say(n.name,`${pick(n.lines)}\n\n${d.ask}`,[[`Take the job: ${d.title}`,'acc'],['Maybe later','close']],{acc:()=>{S.q[id]={s:'active',n:0};if(d.items)S.q[id].items=d.items().map(p=>({x:p.x,y:p.y,t:0}));buildQMarks();closeModal();sfx.goal();toast(`Side quest: ${d.title}. It\'s in your journal.`)}});
-  if(q.s==='done')return say(n.name,pick(n.lines));
-  if(questReady(id)){if(d.need)for(const[k,v]of Object.entries(d.need))give(k,-v);const r=d.reward();q.s='done';buildQMarks();if(id==='biscuit')biscuit=null;sfx.goal();return say(n.name,`${d.done}\n\nReward: ${r}.`)}
+  if(q.s==='done')return talkOpen(n,`"${pick(n.lines)}"`);
+  if(questReady(id)){if(d.need)for(const[k,v]of Object.entries(d.need))give(k,-v);const r=d.reward();q.s='done';addTrust(n.name,25);buildQMarks();if(id==='biscuit')biscuit=null;sfx.goal();return say(n.name,`${d.done}\n\nReward: ${r}.`)}
   say(n.name,`${pick(n.lines)}\n\n${d.title}: ${d.prog?d.prog(q):'Bring '+Object.entries(d.need).map(([k,v])=>`${v} ${k} (have ${inv(k)})`).join(', ')}`);
 }
 function brentTalk(n){const q=qs('hiker');if(!q||q.s!=='active')return;const food=Object.keys(S.inv).find(k=>ITEMS[k]&&ITEMS[k].en);

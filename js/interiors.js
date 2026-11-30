@@ -128,8 +128,8 @@ const INTERIOR_ACTS={
   cot:()=>churchCot(),
   plate:()=>{if(S.money<5)return toast('Not much to give today.');S.money-=5;addRep('Stevenson',3);sfx.pick();toast('Five dollars in the plate. You feel a little lighter.')},
   map:()=>say('Wind River district map','Pins mark the campgrounds: Beaver, Paradise Creek, Panther Creek. Red pins mark fires going back decades. Somebody stuck a little paper Bigfoot up near Trapper Creek and nobody took it down.'),
-  ranger:()=>{const ok=S.time<=16*60;say('Ranger Pat',pick(['We\'re short-handed. Always short-handed.','Fire danger\'s up. Drown your campfire, stir it, drown it again.','Folks call in Bigfoot sightings every week. I write \'em all down.']),[['Ask about the backcountry','tip'],[ok?'Work a trail crew shift (4 hrs)':'Trail crew (come back before 4 PM)','work'],['Ask about hunting tags','tags'],['Bye','close']],{
-    tip:()=>{if(!onceToday('ranger:tip'))return say('Ranger Pat','I already told you what I heard today. Go look.');closeModal();rangerTip()},
+  ranger:()=>{const ok=S.time<=16*60;say('Ranger Pat',pick(['We\'re short-handed. Always short-handed.','Fire danger\'s up. Drown your campfire, stir it, drown it again.','Folks call in Bigfoot sightings every week. I write \'em all down.']),[['Talk a while','tip'],[ok?'Work a trail crew shift (4 hrs)':'Trail crew (come back before 4 PM)','work'],['Ask about hunting tags','tags'],['Bye','close']],{
+    tip:()=>{closeModal();talkOpen({name:'Ranger Pat'})},
     work:()=>workShift('Trail crew',4,30+4*lv('Outdoors'),'Outdoors',['You cleared blowdown off a mile of trail.','Rebuilt a water bar and only hit your thumb twice.','Found a footprint in the mud. Ranger Pat said "elk". It wasn\'t elk.']),
     tags:()=>say('Ranger Pat','Deer and elk are fair game in season. Bears and cougars take a tag, and I don\'t hand those out to rookies. Get your Hunting skill up: bear at level 3, cougar at 5. No tag, the game warden writes you a ticket.')})},
   mail:()=>{if(!onceToday('mail'))return say('Ida','Already gave you everything that came in today, hon.');const[t,txt,$m]=pick(MAIL);if($m)S.money+=$m;addRep('Carson',1);say(t,txt+($m?`\n+$${$m}`:''))},
@@ -140,14 +140,6 @@ const INTERIOR_ACTS={
   placard:()=>say('How salmon come home','Salmon hatch in river gravel, head down the Columbia to the ocean as young smolts, and spend a few years at sea. Then they swim all the way back, past the dams, to the same stream they were born in. Hatcheries like this one raise them through the risky early months.'),
   horseshoes:b=>{S.time+=15;const s=Math.floor(rr(0,4)+lv('Outdoors')*.3);addRep(b.town,1);toast(s>=3?'Ringer! The campers by the shelter cheer.':s>=2?'Two leaners. Respectable.':'Clang. Clang. Dirt. You blame the wind.')}
 };
-// Like a bar rumor, but from the sightings log at the ranger station
-function rangerTip(){
-  const o=S.sceneRet||pl;
-  if(!evid.length)return say('Ranger Pat','Quiet week. Nobody\'s called anything in. Check back tomorrow.');
-  const e=evid.reduce((a,b)=>dist(o.x,o.y,a.x,a.y)<dist(o.x,o.y,b.x,b.y)?a:b);S.rumor={x:e.x,y:e.y};
-  const dirs=['east','southeast','south','southwest','west','northwest','north','northeast'],k=((Math.round(Math.atan2(e.y-o.y,e.x-o.x)/(Math.PI/4))%8)+8)%8;
-  say('Ranger Pat',`Ranger Pat flips open the sightings log. "Fire lookout called this one in. Something big near ${zoneAt(e.x,e.y)}, ${dirs[k]} of here. Off the record."\nIt\x27s marked on your map with a red X.`);
-}
 // Hooked into sceneAction and drawFurn in js/towns.js
 function interiorCands(sc,c,d,cand){const s=sc.spots&&sc.spots[c];if(s)cand(d+.05,s[0],()=>INTERIOR_ACTS[s[1]](c))}
 function drawCat(sx,sy){bx=sx-8*p;by=sy-11*p;fl=Math.sin(T*.4)>0;fw=16;SHD(8,10.6,5,1.2);E('#e08a3a',8,8,4.4,2.6);E('#e08a3a',11.6,5.4,2.6,2.4);PG('#e08a3a',[[10,4],[10.6,1.6],[11.8,3.6]]);PG('#e08a3a',[[12.4,3.6],[13.2,1.6],[13.6,4.2]]);LN('#e08a3a',1.1,[[4,8],[2,5+Math.sin(T*2)],[2.6,3]]);E('#2a2a2a',11,5.2,.4,.6,0,0);E('#2a2a2a',12.8,5.2,.4,.6,0,0);LN('#b8682a',.5,[[6,7],[6,10]],.6);LN('#b8682a',.5,[[8,6.6],[8,10.4]],.6)}
