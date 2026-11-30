@@ -174,10 +174,11 @@ function buildCaches(){
 }
 function resize(){
   dpr=Math.min(window.devicePixelRatio||1,2);
-  cv.width=Math.floor(innerWidth*dpr);cv.height=Math.floor(innerHeight*dpr);dk.width=cv.width;dk.height=cv.height;
-  const zoom=clamp(Math.min(innerWidth,innerHeight)/(11*16),1.5,3.4);
+  const iw=innerWidth||360,ih=innerHeight||640; // a hidden tab can report no size at all
+  cv.width=Math.floor(iw*dpr);cv.height=Math.floor(ih*dpr);dk.width=cv.width;dk.height=cv.height;
+  const zoom=clamp(Math.min(iw,ih)/(11*16),1.5,3.4);
   ts=Math.max(16,Math.round(16*zoom*dpr));PX=Math.max(1,Math.round(ts/38));ts=Math.round(ts/PX)*PX;p=ts/16;buildCaches();if(!paperPat)makePaper();fpResize();
-  const tc=$('#tc');tc.width=Math.floor(innerWidth*dpr/2);tc.height=Math.floor(innerHeight*dpr/2);paintVista(tc,'title');
+  const tc=$('#tc');tc.width=Math.floor(iw*dpr/2);tc.height=Math.floor(ih*dpr/2);paintVista(tc,'title');
 }
 
 /* ---------- sprites (painted) ---------- */
