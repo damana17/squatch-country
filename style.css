@@ -117,3 +117,4 @@ dl.stats{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;marg
 #hGoal.sign[hidden]{display:none}
 #toast{top:calc(var(--hudB,96px) + 10px)}
 @media (max-width:600px){#toast{top:calc(var(--hudB,88px) + 8px)}}
+.cards{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}.card{width:44px;height:62px;background:#fbf6e8;border-radius:6px;color:#1a1a1a;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 17px/1 Georgia,serif;box-shadow:0 2px 0 rgba(0,0,0,.35);border:2px solid #d8ccb0;cursor:pointer;transition:transform .1s}.card i{font-style:normal;font-size:19px}.card.r{color:#c0282a}.card.back{background:repeating-linear-gradient(45deg,#7a1e1e 0 6px,#9a2a2a 6px 12px);border-color:#5a1414}.card.sel{transform:translateY(-8px);outline:3px solid #f3dc8f;opacity:.75}

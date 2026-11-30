@@ -48,7 +48,7 @@ function getAction(){
   if(inv('Trail Cam')&&toolIs('Hands')&&treeAhead())cand(1.5,'Strap a trail cam to this tree',placeCam);
   goldCands(cand);
   if(dogActive()&&toolIs('Hands'))cand(1.65,`Tell ${S.dog.name} to sniff`,sniff);
-  if(S.cl&&S.cl.pkg&&dist(pl.x,pl.y,200.5,101.6)<2.2)cand(1,'Drop off Cletus\'s package',()=>{S.cl.pkg=0;give('Mystery Package',-1);S.money+=150;S.cl.heat+=15;addShady(3);sfx.pick();toast('A guy in a truck takes the box without a word. +$150.')});
+  if(S.cl&&S.cl.pkg&&dist(pl.x,pl.y,195.4,101.6)<2.2)cand(0,'Drop off Cletus\'s package',()=>{S.cl.pkg=0;give('Mystery Package',-1);S.money+=150;S.cl.heat+=15;addShady(3);sfx.pick();toast('A guy in a truck takes the box without a word. +$150.')});
   return best||toolAction();
 }
 function toolAction(){
