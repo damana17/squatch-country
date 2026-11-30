@@ -17,7 +17,7 @@ function crossWind(){return Math.cos(HUNT.wa)*-Math.sin(cam.h)+Math.sin(HUNT.wa)
 
 // called every frame from the main loop
 function huntTick(dt){
-  if(!started||paused||!S||act()===1)return;const L=lv('Hunting');
+  if(!started||paused||!S||act()===1)return;huntLureTick(dt);const L=lv('Hunting');
   // wind wanders slowly; storms blow harder
   HUNT.wa+=(Math.sin(T*.07)*.03+rr(-.02,.02))*dt;HUNT.ws=clamp(.35+.35*(.5+.5*Math.sin(T*.021))+(wx()==='storm'?.35:wx()==='rain'?.1:0),.1,1);
   // pulse: running gets it pounding, standing still brings it down
@@ -31,7 +31,7 @@ function huntTick(dt){
   // the shot: sway and breath
   if(pov==='fp'&&fpKind==='aim'){
     const holding=!!(keys.ShiftLeft||keys.ShiftRight||HUNT.hold);
-    let amp=(.004+.03*HUNT.hr)*Math.max(.3,1-.06*(L-1))+(buzz>=2?.005*buzz:0);
+    let amp=((.004+.03*HUNT.hr)*Math.max(.3,1-.06*(L-1))+(buzz>=2?.005*buzz:0))*(inBlind()?.6:1);
     if(holding&&!HUNT.blown){HUNT.air-=dt;amp*=.12;if(HUNT.air<=0){HUNT.blown=1.6;sfx.miss()}}
     else{if(HUNT.blown>0){HUNT.blown-=dt;amp*=2.2;if(HUNT.blown<=0)HUNT.blown=0}HUNT.air=Math.min(airMax(),HUNT.air+dt*.7)}
     const nx=amp*(Math.sin(T*1.3)+.5*Math.sin(T*3.7)),ny=amp*.7*(Math.cos(T*1.1)+.4*Math.sin(T*2.9));
@@ -41,9 +41,9 @@ function huntTick(dt){
 
 // replaces "spook the instant you're in range": an alert meter that fills while you're close, moving, or upwind
 function huntDetect(a,d,det,dt){
-  a.alert=a.alert||0;if(a.flee>0)return false;let gain=0;
+  a.alert=a.alert||0;if(a.flee>0)return false;let gain=0;const blind=typeof inBlind==='function'&&inBlind();if(blind)det*=.45;if(a.lure)det*=.75;
   if(d<det)gain+=1.6*(1-d/det)+.5;
-  if(mode==='foot'){const L=d||1,al=((a.x-pl.x)/L)*Math.cos(HUNT.wa)+((a.y-pl.y)/L)*Math.sin(HUNT.wa),R=5+HUNT.ws*9;
+  if(mode==='foot'){const L=d||1,al=((a.x-pl.x)/L)*Math.cos(HUNT.wa)+((a.y-pl.y)/L)*Math.sin(HUNT.wa),R=(5+HUNT.ws*9)*(typeof covered==='function'&&covered()?.3:1)*(blind?.6:1);
     if(al>.55&&d<R){gain+=2.6*((al-.55)/.45)*(1.15-d/R);a.scent=1}}
   if(gain>0)a.alert+=gain*dt;else{a.alert=Math.max(0,a.alert-(pl.still>.8?.5:.25)*dt);if(a.alert<.3)a.scent=0}
   if(a.alert>=1){a.alert=.35;if(a.scent&&d<14&&!a.wound)toast(pick(['It winded you. Wind\'s at your back.','Nose up, then gone. It caught your scent.']));return true}

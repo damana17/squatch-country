@@ -33,6 +33,7 @@ function updAnimals(dt){
     let spd=0;
     if(a.flee>0){a.flee-=dt;const L=d||1;a.vx=(a.x-pl.x)/L;a.vy=(a.y-pl.y)/L;spd=(a.k==='elk'?5:5.6)*(a.wound?1.15:1)}
     else if(a.hold>0){spd=0}
+    else if(huntLure(a,dt)){spd=a._ls}
     else{a.t-=dt;if(a.t<0){a.t=2+rnd()*3;if(rnd()<.45){a.vx=a.vy=0}else{const an=rnd()*7;a.vx=Math.cos(an);a.vy=Math.sin(an)}}spd=(a.vx||a.vy)?1.1:0}
     if(spd){a.hx=a.vx;a.hy=a.vy;const[hx,hy]=tryMove(a,a.vx*spd*dt,a.vy*spd*dt,.35,t=>footOK(t)&&t!==RD&&t!==BR);if(hx)a.vx*=-1;if(hy)a.vy*=-1;if(Math.abs(a.vx)>.05)a.fx=a.vx}
     a.sp=spd;a.anim+=dt*spd*.5;
