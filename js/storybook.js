@@ -24,7 +24,7 @@ const sbTreeShadow=(i,v)=>{const id=TKINDS[i].id;return't_'+id+v+(SB_LEAF.has(id
 
 /* ---------- cast shadows: one layer, so overlapping shadows never go darker ---------- */
 const sbC=document.createElement('canvas'),sbG=sbC.getContext('2d'),SB_Q=3;
-function sbShadowAt(n,sx,sy,z=1){const m=SB_META.shadow[n];if(!m)return;const k=ts/108*z;sbG.drawImage(SB.im.shadow,m[0],m[1],m[2],m[3],sx/SB_Q-m[4]*k,sy/SB_Q-m[5]*k,m[2]*k,m[3]*k)}
+function sbShadowAt(n,sx,sy,z=1,g='shadow'){const m=SB_META[g]&&SB_META[g][n];if(!m||!SB.im[g])return;const k=ts/108*z;sbG.drawImage(SB.im[g],m[0],m[1],m[2],m[3],sx/SB_Q-m[4]*k,sy/SB_Q-m[5]*k,m[2]*k,m[3]*k)}
 const sbSun=()=>clamp(1-dark()*1.5,0,1)*(S&&(S.weather==='rain'||S.weather==='fog'||S.weather==='snow')?.55:1);
 function sbShadows(x0,y0,x1,y1,ox,oy){
   if(!SB.im.shadow)return;const a=sbSun();if(a<=.03)return;
@@ -34,6 +34,7 @@ function sbShadows(x0,y0,x1,y1,ox,oy){
   if(S){
     for(const o of OBJ)if(o.x>x0-12&&o.x<x1+8&&o.y>y0-3&&o.y<y1+9){const X_=o.x*ts+ox,Y_=o.y*ts+oy;
       if(o.t==='store')sbShadowAt('store',X_,Y_);else if(o.t==='board'||o.t==='pump')sbShadowAt('p_'+o.t,X_,Y_);
+      else if(o.t==='campb'){const n=o.cb.left<=0&&campSprite(o.cb);if(n)sbShadowAt(n,X_,Y_,1,'campshadow')}
       else if(o.t==='bldg'){// a wall's worth of shade off the right-hand side
         const r=X_+o.b.w*ts/2,e=ts*(o.b.kind==='house'?.95:1.25),u=ts*Math.min(3,o.b.h+.2),P=[[r-ts*.2,Y_],[r+ts*.1,Y_],[r+e,Y_-ts*.55],[r+e,Y_-u*.86],[r-ts*.2,Y_-u]];sbG.beginPath();P.forEach(([x,y],i)=>i?sbG.lineTo(x/SB_Q,y/SB_Q):sbG.moveTo(x/SB_Q,y/SB_Q));sbG.fill()}}
     for(const o of PROPS)if(o.x>x0-3&&o.x<x1+2&&o.y>y0-2&&o.y<y1+3)sbShadowAt('p_'+o.k,o.x*ts+ox,o.y*ts+oy)}
@@ -79,6 +80,14 @@ function sbPersonShadow(d,step,sx,sy){const a=S&&!S.scene?sbSun():0,m=SB_META.sh
 /* ---------- the Cougar Store and other baked things ---------- */
 function sbStore(sx,sy){if(!sbMap())return false;const q=sbPick('store','base');if(!q)return false;sbPut(q,sx,sy);
   if(dark()>.3){const k=ts/108;ctx.save();ctx.globalCompositeOperation='screen';for(const[x,y,w,h]of[[-75,-146,150,58],[176,-156,113,68],[-253,-157,56,56]]){const g=ctx.createRadialGradient(sx+(x+w/2)*k,sy+(y+h*.4)*k,4*k,sx+(x+w/2)*k,sy+(y+h/2)*k,w*.7*k);g.addColorStop(0,'rgba(255,226,150,.95)');g.addColorStop(1,'rgba(230,140,50,.75)');ctx.fillStyle=g;ctx.fillRect(sx+x*k,sy+y*k,w*k,h*k)}ctx.restore()}
+  return true}
+/* ---------- Camp Hollow: the lodge compound, baked by tools/storybook/models3.js ---------- */
+const CAMP_NAMES={cabin:'c_lodge',chest:'c_chest',smoke:'c_smoke',shop:'c_shop',garage:'c_garage',garden:'c_garden',guest:'c_guest'};
+sbLoad('camp');sbLoad('campsnow');sbLoad('campshadow');
+// which baked sprite stands for this camp building, or null to paint it (the lodge keeps its painted look with a cellar, hot tub or lookout)
+function campSprite(b){if(!SB_META.camp)return null;if(b.k==='cabin'){if(['hottub','cellar','tower'].some(cabinHas))return null;return cabinHas('bunk')?'c_lodge2':'c_lodge'}return CAMP_NAMES[b.k]||null}
+function sbCamp(b,sx,sy){const n=campSprite(b);if(!n||!sbMap())return false;const sn=snowOn(),g=sn?'campsnow':'camp';if(!SB.im[g]){sbLoad(g);return false}const q=sbPic(g,n);if(!q)return false;sbPut([q,sn?1:0],sx,sy);
+  const gl=dark()>.3&&SB_META.campglow&&SB_META.campglow[n];if(gl&&gl.length){const k=ts/108;ctx.save();ctx.globalCompositeOperation='screen';for(const[x,y,w,h]of gl){const g2=ctx.createRadialGradient(sx+(x+w/2)*k,sy+(y+h*.4)*k,3*k,sx+(x+w/2)*k,sy+(y+h/2)*k,w*.7*k);g2.addColorStop(0,'rgba(255,226,150,.95)');g2.addColorStop(1,'rgba(230,140,50,.75)');ctx.fillStyle=g2;ctx.fillRect(sx+x*k,sy+y*k,w*k,h*k)}ctx.restore()}
   return true}
 function sbProp(n,sx,sy){if(!sbMap())return false;const q=sbPick('p_'+n,'base');if(!q)return false;sbPut(q,sx,sy);return true}
 
