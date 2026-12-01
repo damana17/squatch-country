@@ -106,9 +106,9 @@ function huntGrade(a,part){
 function drawScopeHUD(vw,vh){
   const L=lv('Hunting'),R=Math.min(vw,vh)*.44,cx=vw/2,cy=vh/2,k=vw/RW,u=dpr;ctx.save();
   // holdover marks: where to put the target at each range
-  if(L>=3){ctx.fillStyle='#111';ctx.font=`${Math.round(10*u)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='left';[150,200,250,300].forEach((yd,i)=>{const d=yd/YD,off=bulletDrop(d)*cam.f/d*k;if(off>R*.9)return;const w=i%2?R*.1:R*.05;ctx.fillRect(cx-w,cy+off-1*u,w*2,2*u);if(i%2){ctx.textAlign='left';ctx.fillText(yd,cx+w+4*u,cy+off+4*u)}else{ctx.textAlign='right';ctx.fillText(yd,cx-w-4*u,cy+off+4*u)}})}
+  if(L>=3&&gunNow().scope){ctx.fillStyle='#111';ctx.font=`${Math.round(10*u)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='left';[150,200,250,300].forEach((yd,i)=>{const d=yd/YD,off=bulletDrop(d)*cam.f/d*k;if(off>R*.9)return;const w=i%2?R*.1:R*.05;ctx.fillRect(cx-w,cy+off-1*u,w*2,2*u);if(i%2){ctx.textAlign='left';ctx.fillText(yd,cx+w+4*u,cy+off+4*u)}else{ctx.textAlign='right';ctx.fillText(yd,cx-w-4*u,cy+off+4*u)}})}
   // rangefinder on whatever's under the crosshair line
-  if(L>=5){let best=null,bd=1e9;for(const a of animals){if(a.dead)continue;const q=fpScreen(a.x,a.y);if(!q)continue;const dx=Math.abs(q.x-RW/2);if(dx<RW*.08&&q.d<bd){bd=q.d;best=a}}
+  if(L>=5&&gunNow().scope){let best=null,bd=1e9;for(const a of animals){if(a.dead)continue;const q=fpScreen(a.x,a.y);if(!q)continue;const dx=Math.abs(q.x-RW/2);if(dx<RW*.08&&q.d<bd){bd=q.d;best=a}}
     ctx.fillStyle='#f3dc8f';ctx.font=`${Math.round(14*u)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='right';ctx.fillText(best?`${Math.round(bd*YD)} yd`:'--- yd',vw-16*u,vh-(isTouch?262:52)*u);
     if(best&&L>=6){const f=huntFacing(best);const call=Math.abs(f)>.85?(f>0?'Goin\' straight away. Wait for a better angle.':'Starin\' right at you. Wait.'):f>.45?'Quartering away: aim a hair back.':f<-.45?'Quartering toward: aim at the near shoulder.':best.sp>.1?'Walkin\'. Lead it.':'Broadside. Right behind the shoulder.';ctx.fillText(call,vw-16*u,vh-(isTouch?282:72)*u)}}
   // breath and pulse

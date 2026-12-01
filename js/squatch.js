@@ -29,6 +29,7 @@ function updAnimals(dt){
     const d=dist(a.x,a.y,pl.x,pl.y);let det=mode==='truck'?11:pl.still>.8?2.5:pl.sneak?3.5:7;if(a.k==='elk')det*=1.1;if(a.k==='cougar')det*=1.4;if(SMALLK[a.k])det*=SMALLK[a.k].det;det*=(1-.04*(lv('Hunting')-1))*rifleSpook();if(a.hold>0){a.hold-=dt;det*=.6}
     if(a.tame){a.sp=0;continue}
     if(a.k==='bear'&&!a.charged&&mode==='foot'&&d<3.6&&!S.scene){a.charging=(a.charging||0)+dt;const L=d||1;a.vx=(pl.x-a.x)/L;a.vy=(pl.y-a.y)/L;tryMove(a,a.vx*6*dt,a.vy*6*dt,.4,t=>footOK(t));a.fx=a.vx;a.sp=6;a.anim+=dt*3;if(a.charging<dt*1.5)toast('A black bear huffs and charges!');if(d<.9){a.charged=1;a.flee=6;S.energy=Math.max(0,S.energy-25);sfx.thud();cam.kick=.1;toast('The bear bowls you over and crashes off into the brush. -25 energy.')}continue}
+    if(a.k==='squirrel'&&a.alert>.3&&a.flee<=0&&!a.lure)a.hold=Math.max(a.hold||0,.5);
     if(huntDetect(a,d,det,dt)){a.flee=Math.max(a.flee,3+rnd()*2);if(a.k==='duck')a.fly=1}
     let spd=0;
     if(a.flee>0){a.flee-=dt;const L=d||1;a.vx=(a.x-pl.x)/L;a.vy=(a.y-pl.y)/L;spd=(SMALLK[a.k]?SMALLK[a.k].run:a.k==='elk'?5:5.6)*(a.wound?1.15:1)}
