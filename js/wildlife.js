@@ -19,7 +19,6 @@ function sniff(){
   const d=dist(pl.x,pl.y,t[0],t[1]);dogP.tx=pl.x+(t[0]-pl.x)/d*Math.min(d,5);dogP.ty=pl.y+(t[1]-pl.y)/d*Math.min(d,5);dogP.t=2.5;
   tone(330,.25,'sawtooth',.06,250);tone(330,.3,'sawtooth',.06,240,.35);toast(`${S.dog.name} bays toward the ${dirTo(t[0],t[1])}, about ${Math.round(d*1.37)} yards. Smells like ${t[2]}.`);dogXp(4);xp('Tracking',2);
 }
-function drawDog(sx,sy){bx=sx-7*p;by=sy-9*p;fl=(dogP.fx||1)<0;fw=14;const st=Math.sin(dogP.anim*6)*.8,tw=Math.sin(T*12)*1.2;SHD(7,8.6,5,1);LN('#3a2a1e',.7,[[3.6,5],[3.4+st,8.6]]);LN('#3a2a1e',.7,[[9.6,5],[9.8-st,8.6]]);E('#5a6a78',6.6,4.6,4.4,2);E('#2a2a2a',5,3.8,2,1.2,0,0);LN('#5a6a78',.6,[[2.2,4],[.6,2.4+tw*.3]]);E('#5a6a78',11.2,2.6,1.8,1.4);E('#8a5a3a',12.6,3.2,1,.7);E('#2a2a2a',10.4,3.4,.7,1.6);E('#111',11.7,2.2,.25,.25,0,0);fl=false}
 /* ---------- bears, cougars, sign chains ---------- */
 let chains=[];
 const CHAIN_KINDS=[['deer',1],['elk',2],['bear',4],['cougar',6]];
@@ -32,26 +31,6 @@ const CH_TXT={deer:'Deer tracks, headin\' on.',elk:'A rubbed sapling and an elk 
 function drawChainMark(k,sx,sy){bx=sx-6*p;by=sy-5*p;fl=false;fw=12;const a=pc.globalAlpha;pc.globalAlpha=a*.85;
   if(k==='deer'){E('#3a2a1a',4,3,.9,1.5,.3,0);E('#3a2a1a',8,2,.9,1.5,.3,0)}else if(k==='elk'){E('#c8a878',6,2,1.4,3,0,0);LN('#5a3a22',.4,[[6,-1],[6,5]])}else if(k==='bear'){for(let i=0;i<3;i++)LN('#e8d8b8',.35,[[3+i*2,0],[4+i*2,5]]);E('#3a2a1a',6,6,2,1.4,0,0)}else{E('#5a4a3a',6,3.4,1.6,1.4,0,0);for(let i=0;i<4;i++)E('#5a4a3a',3.6+i*1.6,.8,.5,.5,0,0)}
   pc.globalAlpha=a}
-function drawBear(a,sx,sy){const sc=1.25,op=p;p=op*sc;bx=sx-9*p;by=sy-13*p;fl=a.fx<0;fw=18;const fur='#1f1a17',hi='#3a302a',muz='#a07850',mv=a.sp>.3,ph=a.anim*7,s1=mv?Math.sin(ph)*1:0,s2=-s1;SHD(9,12.6,7.4,1.4);
-  if(a.dead){PG(fur,[[2,9.4],[5,7.6],[12,7.8],[15,9],[14.4,11.6],[4,11.8]]);PG(fur,[[14.4,9],[17.4,9.4],[17.6,10.6],[14.8,11]]);E(muz,17.2,10.2,.8,.5,0,0);E(fur,15,8.6,.7,.6);p=op;fl=false;return}
-  const lg=(x,s,c)=>{PG(c,[[x-1.2,7.6],[x+1.2,7.6],[x+1+s*.5,12],[x-1+s*.5,12]]);for(let i=0;i<3;i++)LN('#c8c0b0',.15,[[x-.6+i*.6+s*.5,12],[x-.4+i*.6+s*.5,12.5]],.8)};
-  lg(4.4,s2,sh(fur,-.1));lg(12.6,s1,sh(fur,-.1));
-  PG(fur,[[1.6,6.6],[3,4.4],[6,4],[9,4.4],[11.4,3.2],[13.4,4],[14.6,6.4],[14,9.2],[11,9.6],[6,9.6],[2.6,9.2],[1.4,8]]);
-  PG(hi,[[3,4.4],[6,4],[9,4.4],[11.4,3.2],[12.6,3.6],[9,5.2],[5,5.2]],0);for(let i=0;i<7;i++)LN(sh(fur,.12),.15,[[3+i*1.5,5.6+(i%2)*.6],[3.4+i*1.5,6.8+(i%2)*.6]],.6);
-  lg(3.4,s1,fur);lg(11.6,s2,fur);
-  PG(fur,[[13,4.2],[15.4,3.8],[17.6,5.4],[17.8,6.6],[15.4,7.2],[13.8,7]]);E(muz,17.2,6.1,1.1,.8,0,0);E('#111',18,5.9,.4,.35,0,0);E(fur,14.6,3.6,.75,.75);E('#3a302a',14.6,3.6,.35,.35,0,0);E('#0a0808',16,5.1,.25,.25,0,0);
-  p=op;fl=false}
-function drawCougar(a,sx,sy){const op=p;bx=sx-9*p;by=sy-10*p;fl=a.fx<0;fw=18;const fur='#b88e5c',dk=sh(fur,-.25),wh='#ece0c8',mv=a.sp>.3,ph=a.anim*8,s1=mv?Math.sin(ph)*1.1:0,s2=-s1;SHD(9,9.6,7.4,1);
-  if(a.dead){PG(fur,[[3,7.4],[6,6.2],[12,6.4],[14,7.4],[12,8.8],[4,8.8]]);LN(fur,.7,[[3,8],[0,8.6],[-1.4,7.6]]);E('#2a2018',-1.4,7.6,.5,.4,0,0);E(fur,14.6,7.6,1.4,1.1);p=op;fl=false;return}
-  const lg=(x,s,c,f)=>{LN(c,f?.6:.9,[[x,5.8],[x+(f?.2:-.6)+s*.3,7.6]]);LN(c,.55,[[x+(f?.2:-.6)+s*.3,7.6],[x+s*.8,9.4]]);E(sh(c,.1),x+s*.8+.2,9.45,.55,.25,0,0)};
-  lg(5,s2,dk,0);lg(12.4,s1,dk,1);
-  // tail
-  LN(fur,.75,[[3,5.2],[.6,6.4],[-1.2,8.2],[-.6,9.2]]);E('#2a2018',-.6,9.2,.55,.45,0,0);
-  PG(fur,[[2.6,5.4],[4,4.2],[8,4.4],[11.2,4],[13.2,4.8],[13.6,6.4],[11.6,7.2],[7.6,7.2],[4,7],[2.6,6.4]]);E(wh,8.2,6.9,3,.4,0,0);LN(sh(fur,-.12),.3,[[4,4.5],[11,4.3]],.6);
-  lg(4.2,s1,fur,0);lg(11.6,s2,fur,1);
-  E(fur,14.6,3.8,1.6,1.4);E(wh,15.8,4.5,.9,.6,0,0);E('#2a1a14',16.5,4.2,.25,.2,0,0);PG(fur,[[13.6,2.8],[13.9,1.6],[14.6,2.5]]);E('#2a2018',13.9,2,.25,.35,0,0);E('#d8c040',15.2,3.4,.28,.22,0,0);E('#000',15.25,3.4,.1,.15,0,0);LN('#2a2018',.15,[[15.8,4.2],[15.9,5]],.6);
-  fl=false}
-function drawAnimal(a,sx,sy){if(a.k==='bear')drawBear(a,sx,sy);else if(a.k==='cougar')drawCougar(a,sx,sy);else drawDeer(a,sx,sy)}
 const HB={deer:[6,10.5,3.4,1],elk:[6,10.5,3.4,1.3],bear:[8,12,2,1.25],cougar:[8,8,2,1]};
 /* ---------- rival ---------- */
 function rivalOn(){return S&&!FL&&act()!==1&&act()!==2&&(ST()?act()>=3:S.ev>=3)}

@@ -12,8 +12,8 @@ function pixelHit(drawFn,cx,cy){
 }
 // Draw an animal the way renderFP does and return the sprite's frame so we can work out which part was hit
 function animalFrame(a,q){
-  p=q.s/16;const o={k:a.k,dead:a.dead,sp:a.sp,anim:a.anim,fx:a.fxs||1,buck:a.buck,pts:a.pts};
-  drawAnimal(o,q.x,q.bot);
+  p=q.s/16;const o={k:a.k,dead:a.dead,sp:a.sp,anim:a.anim,fx:a.fxs||1,buck:a.buck,pts:a.pts,src:a};
+  drawAnimal(o,q.x,q.bot);a.hz=o.hz;a.chest=o.chest;a.pose=o.pose;
   // drawAnimal leaves bx/by where it put the sprite; p is back to the base scale
   const sc=a.k==='elk'?1.3:a.k==='bear'?1.25:1;return{bx,by,u:p*sc,flip:o.fx<0,fw:a.k==='bear'||a.k==='cougar'?18:16}
 }
@@ -23,6 +23,8 @@ function shotPart(a,x,y,g){
   if(a.k==='bear'){if(x>=13&&y<=7.4)return'head';if(inR(8,13,4,9))return'heart';if(y>9.4)return'leg';if(x<5)return'hind';return'gut'}
   if(a.k==='cougar'){if(x>=13.4&&y<=5.8)return'head';if(inR(8,13.4,3.8,7.3))return'heart';if(y>7.4)return'leg';if(x<5)return'hind';return'gut'}
   if(y<.9&&x>9)return'antler';
+  // head down (grazing, bedded): use where the head was actually drawn
+  if(a.hz&&(a.pose==='graze'||a.pose==='bed')){if(Math.hypot(x-a.hz[0],y-a.hz[1])<a.hz[2]+(g-1)*.8)return'head';if(x>a.chest)return'neck'}
   if(x>=12&&y<=3.6)return'head';
   if(x>=9.8&&y<5)return'neck';
   if(inR(6.4,12,4.6,9.3))return'heart';
