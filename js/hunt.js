@@ -10,8 +10,9 @@
    Tracking level: more blood to follow, and reading it tells you how long to wait (4). */
 const HUNT={wa:rnd()*6.283,ws:.5,hr:0,air:4,sx:0,sy:0,hold:false,blown:0};
 const YD=12;   // yards per tile, for the scope readouts
-const bulletDrop=d=>d<=8?0:.0007*(d*d-64);        // world units the bullet falls by d tiles out
-const windDrift=d=>HUNT.ws*.00035*d*d;            // world units a full crosswind pushes it
+const bowDrop=(d,pw)=>.014*d*d*(1.5-.8*pw);
+const bulletDrop=d=>gunNow().bow?bowDrop(d,HUNT.pw||0):d<=8?0:.0007*(d*d-64);        // world units the bullet falls by d tiles out
+const windDrift=d=>HUNT.ws*.00035*d*d*(gunNow().bow?4:1);            // world units a full crosswind pushes it
 const airMax=()=>3+.35*(lv('Hunting')-1);
 function crossWind(){return Math.cos(HUNT.wa)*-Math.sin(cam.h)+Math.sin(HUNT.wa)*Math.cos(cam.h)}
 
@@ -34,6 +35,7 @@ function huntTick(dt){
   if(pov==='fp'&&fpKind==='aim'){
     const holding=!!(keys.ShiftLeft||keys.ShiftRight||HUNT.hold);
     let amp=((.004+.03*HUNT.hr)*Math.max(.3,1-.06*(L-1))+(buzz>=2?.005*buzz:0))*(inBlind()?.6:1);
+    if(HUNT.draw)amp*=1+Math.max(0,HUNT.draw.t-1.5)*.8;
     if(holding&&!HUNT.blown){HUNT.air-=dt;amp*=.12;if(HUNT.air<=0){HUNT.blown=1.6;sfx.miss()}}
     else{if(HUNT.blown>0){HUNT.blown-=dt;amp*=2.2;if(HUNT.blown<=0)HUNT.blown=0}HUNT.air=Math.min(airMax(),HUNT.air+dt*.7)}
     const nx=amp*(Math.sin(T*1.3)+.5*Math.sin(T*3.7)),ny=amp*.7*(Math.cos(T*1.1)+.4*Math.sin(T*2.9));
@@ -57,7 +59,7 @@ function drawAlert(a,sx,sy){if(!a.dead&&a.lure&&!a.lure.arrived&&a.flee<=0){pc.f
 /* --- the shot --- */
 // where the bullet actually goes for a target d tiles out, and where a moving animal will be when it gets there
 function huntAimPoint(a,q){
-  const tof=q.d*.012,mv=!a.dead&&a.sp>.1,px=mv?a.x+a.vx*a.sp*tof:a.x,py=mv?a.y+a.vy*a.sp*tof:a.y,q2=fpScreen(px,py)||q;
+  const tof=q.d*(gunNow().bow?.05:.012),mv=!a.dead&&a.sp>.1,px=mv?a.x+a.vx*a.sp*tof:a.x,py=mv?a.y+a.vy*a.sp*tof:a.y,q2=fpScreen(px,py)||q;
   return{q2,x:RW/2+crossWind()*windDrift(q.d)*q2.s,y:RH/2+bulletDrop(q.d)*q2.s}}
 // facing: 1 = straight away from you, -1 = straight at you
 function huntFacing(a){const hx=a.hx||a.vx||0,hy=a.hy||a.vy||0,L=Math.hypot(hx,hy);if(L<.01)return 0;return(hx*Math.cos(cam.h)+hy*Math.sin(cam.h))/L}

@@ -20,6 +20,7 @@ function woodKnock(){
   else{sqCheck=0;if(sq)sq.tx=pl.x+rr(-3,3),sq.ty=pl.y+rr(-3,3)}
 }
 function getAction(){
+  if(pov==='fp'&&fpKind==='aim'&&gunNow().bow)return{label:!activeAmmo()?'Out of arrows':HUNT.draw?(HUNT.pw>=1?'Release to loose':'Drawing... release to loose'):`Hold to draw (${inv(activeAmmo())} ${ammoWord(activeAmmo())})`,fn:bowDraw};
   if(pov==='fp'&&fpKind==='aim')return{label:activeAmmo()?`Fire (${inv(activeAmmo())} ${ammoWord(activeAmmo())})`:'Fire (no ammo)',fn:fpFire};
   if(pov==='fp'&&fpKind==='cam')return{label:'Snap a picture',fn:fpSnap};
   if(pov==='fp'&&fpKind==='fish')return fxAction();

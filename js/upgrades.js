@@ -58,7 +58,7 @@ function bestBait(){return best(BAITS)}
 function baitSpeed(b){return b==='Salmon Roe'?1.4:b==='Nightcrawlers'?1.2:1}
 function baitRare(b,diff){return b==='Salmon Roe'&&diff>=.6?1.6:1}
 function bestAmmo(){return best(AMMOS)}
-function gunHB(a){if(a==='Shotgun Shells')return 1.1;if(a==='.22 Rounds')return 1.05;return([1,1.15,1.3,1.5][tierOf('rifle')])*(a==='Match Ammo'?1.25:a==='Premium Ammo'?1.12:1)}
+function gunHB(a){if(a==='Shotgun Shells')return 1.1;if(a==='.22 Rounds')return 1.05;if(a==='Broadhead Arrows')return 1.3;if(a==='Arrows')return 1.12;return([1,1.15,1.3,1.5][tierOf('rifle')])*(a==='Match Ammo'?1.25:a==='Premium Ammo'?1.12:1)}
 function bestDonut(){return best(DONUTS)}
 function baitPull(k){return k==='Huckleberry Fritters'?.3:k==='Maple Bars'?.15:0}
 
