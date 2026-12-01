@@ -69,7 +69,7 @@ function renderFP(){
   const add=(wx,wy,fn)=>{const ox=wx-cx,oy=wy-cy,d=ox*dx+oy*dy;if(d<.3||d>R+6)return;const lat=ox*rx+oy*ry;if(Math.abs(lat)>d*ht+8)return;items.push({d,lat,fn,wx,wy})};
   for(const o of storyObjs())add(o.x,o.y,(sxp,bot,s)=>{p=s/16;drawStoryObj(o,sxp,bot)});
   for(const o of OBJ)if(!(o.t==='dale'&&ST())&&o.t!=='bldg'&&o.t!=='store'&&!(o.t==='campb'&&o.cb.left<=0))add(o.x,o.y,(sxp,bot,s)=>{p=s/16*(o.t==='tent'?1.3:o.t==='cave'?1.5:1);drawObj(o,sxp,bot)});
-  for(const a of animals)add(a.x,a.y,(sxp,bot,s)=>{p=s/16;const vl=a.vx*rx+a.vy*ry;if(Math.abs(vl)>.05)a.fxs=vl;drawAnimal({k:a.k,dead:a.dead,sp:a.sp,anim:a.anim,fx:a.fxs||1,buck:a.buck,pts:a.pts,src:a},sxp,bot);p=s/16;drawAlert(a,sxp,bot)});
+  for(const a of animals)add(a.x,a.y,(sxp,bot0,s)=>{const bot=bot0-(a.alt||0)*s;p=s/16;const vl=a.vx*rx+a.vy*ry;if(Math.abs(vl)>.05)a.fxs=vl;drawAnimal({k:a.k,dead:a.dead,sp:a.sp,anim:a.anim,fx:a.fxs||1,buck:a.buck,pts:a.pts,src:a},sxp,bot);p=s/16;drawAlert(a,sxp,bot)});
   if(questsOn())for(const n of npcs)add(n.x,n.y,(sxp,bot,s)=>{p=s/16;drawNPC(n,sxp,bot)});
   if(dogActive())add(dogP.x,dogP.y,(sxp,bot,s)=>{p=s/16;drawDog(sxp,bot)});
   if(rivalOn()&&S.rival&&S.rival.away<=0){const R_=S.rival;add(R_.x,R_.y,(sxp,bot,s)=>{p=s/16;drawRival(sxp,bot);if(R_.down<=0)drawDrone(sxp,bot)})}

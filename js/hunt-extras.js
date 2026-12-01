@@ -76,13 +76,13 @@ function dogFlush(){
   for(const a of list)if(dist(a.x,a.y,t.x,t.y)<6){
     if(a.k==='squirrel'){a.treed=1;a.hold=22;a.alert=0;a.vx=a.vy=0;if(!m.includes('s'))m.push('s')}
     else if(a.k==='turkey'){lureTo(a,pl.x+rr(-2,2),pl.y+rr(-2,2),6,true);a.alert=0;if(!m.includes('t'))m.push('t')}
-    else{a.fly=1;a.flee=3.5;if(!m.includes('d'))m.push('d')}}
-  toast(m.map(k=>k==='s'?`${S.dog.name} treed a squirrel. It's froze on a trunk, bayin' below. Easy shot.`:k==='t'?`${S.dog.name} busts the flock. They run your way.`:`${S.dog.name} jumps the ducks. They flush. Shoot quick.`).join(' '))}
+    else{a.fly=1;a.flee=9;a.altT=rr(1.4,2.2);if(!m.includes('d'))m.push('d')}}
+  toast(m.map(k=>k==='s'?`${S.dog.name} treed a squirrel. It's froze on a trunk, bayin' below. Easy shot.`:k==='t'?`${S.dog.name} busts the flock. They run your way.`:`${S.dog.name} jumps the ducks. They flush low and slow. Take your shot.`).join(' '))}
 function dogFetch(){
   const a=animals.filter(a=>a.dead&&dist(a.x,a.y,pl.x,pl.y)<32).sort((a,b)=>dist(a.x,a.y,pl.x,pl.y)-dist(b.x,b.y,pl.x,pl.y))[0];
   if(!a)return toast(`Nothin' down for ${S.dog.name} to fetch.`);
   if(!isSmall(a.k))return toast(`That ${a.k}'s too big for ${S.dog.name} to drag. Go dress it.`);
-  dogP.tx=a.x;dogP.ty=a.y;dogP.t=3;dogXp(2);setTimeout(()=>{if(!animals.includes(a))return;a.x=pl.x+rr(-.5,.5);a.y=pl.y+.5;dogP.tx=pl.x;dogP.ty=pl.y+.4;dogP.t=1;toast(`${S.dog.name} trots back with the ${a.k}, soft-mouthed.`)},1800)}
+  dogP.tx=a.x;dogP.ty=a.y;dogP.t=3;dogXp(2);setTimeout(()=>{if(!animals.includes(a))return;a.floating=0;a.x=pl.x+rr(-.5,.5);a.y=pl.y+.5;dogP.tx=pl.x;dogP.ty=pl.y+.4;dogP.t=1;toast(`${S.dog.name} trots back with the ${a.k}, soft-mouthed.`)},1800)}
 function dogTrack(){
   if(T<dogCd)return toast(`${S.dog.name} is still catchin' breath.`);
   const a=animals.filter(a=>a.wound&&!a.dead&&dist(a.x,a.y,pl.x,pl.y)<90).sort((a,b)=>dist(a.x,a.y,pl.x,pl.y)-dist(b.x,b.y,pl.x,pl.y))[0];
@@ -91,7 +91,10 @@ function dogTrack(){
   for(let s=1.2;s<n;s+=1){blood.push({x:pl.x+ux*s+rr(-.25,.25),y:pl.y+uy*s+rr(-.25,.25),r:rnd()*6,w:a.wound,t:S.day*1440+S.time})}
   dogP.tx=pl.x+ux*Math.min(d,6);dogP.ty=pl.y+uy*Math.min(d,6);dogP.t=3;tone(330,.3,'sawtooth',.06,240);dogXp(4);xp('Tracking',4);
   toast(`${S.dog.name} gets on the blood and bays toward the ${dirTo(a.x,a.y)}, about ${Math.round(d*YD)} yards. Follow the drops.`)}
-addEventListener('keydown',e=>{if(e.code!=='KeyF'||e.repeat||e.ctrlKey||e.metaKey||!started||paused||!S||S.scene||pov==='fp'||mode!=='foot'||(e.target&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)))return;
+// with the gun up: F sends the dog in to flush game without lowering it
+function dogFlushAimed(){if(!S||!S.dog)return toast('You don\'t have a dog. Darlene knows about a litter.');if(!dogActive())return;dogFlush()}
+addEventListener('keydown',e=>{if(e.code==='KeyF'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&started&&!paused&&pov==='fp'&&fpKind==='aim'&&!(e.target&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)))return dogFlushAimed();
+  if(e.code!=='KeyF'||e.repeat||e.ctrlKey||e.metaKey||!started||paused||!S||S.scene||pov==='fp'||mode!=='foot'||(e.target&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)))return;
   if(!(toolIs('Hunting Kit')||toolIs('Rifle')||WEAPON_TOOLS.includes(curTool())))return;dogMenu()});
 // treed squirrels and spotlit animals stay put
 

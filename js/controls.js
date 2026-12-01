@@ -66,9 +66,9 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false;inp.held=false;in
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 {const joy=$('#joy'),knob=$('#knob');let id=null;
   const mv=e=>{const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}inp.jx=dx;inp.jy=dy;knob.style.transform=`translate(${dx*40}px,${dy*40}px)`};
-  joy.addEventListener('pointerdown',e=>{au();id=e.pointerId;joy.setPointerCapture(id);mv(e)});
+  joy.addEventListener('pointerdown',e=>{au();inp.jt=true;id=e.pointerId;joy.setPointerCapture(id);mv(e)});
   joy.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});
-  const up=e=>{if(e.pointerId!==id)return;id=null;inp.jx=inp.jy=0;knob.style.transform=''};
+  const up=e=>{if(e.pointerId!==id)return;id=null;inp.jt=false;inp.jx=inp.jy=0;knob.style.transform=''};
   joy.addEventListener('pointerup',up);joy.addEventListener('pointercancel',up);
   const bA=$('#bA');bA.addEventListener('pointerdown',e=>{e.preventDefault();bA.setPointerCapture(e.pointerId);bA.classList.add('dn');actionDown()});
   const aU=()=>{bA.classList.remove('dn');actionUp()};bA.addEventListener('pointerup',aU);bA.addEventListener('pointercancel',aU);
@@ -97,7 +97,7 @@ function foodCount(){let n=0;for(const k in S.inv)if(ITEMS[k]&&ITEMS[k].en)n+=S.
 const toastQ=[];let toastT=0;
 function toast(m){if(toastQ[toastQ.length-1]===m)return;toastQ.push(m);if(toastQ.length>4)toastQ.shift()}
 let modalH={};
-function openModal(html,h={}){const pn=$('#panel');pn.innerHTML=html;modalH=h;const xq=h._lock?h.quit:null;$('#xBtn').hidden=!!(h._lock&&!xq);$('#modal').hidden=false;paused=true;inp.held=false;for(const k in keys)keys[k]=false;inp.jx=inp.jy=0;$('#knob').style.transform='';const f=pn.querySelector('.btn.hot')||pn.querySelector('.btn');if(f&&!isTouch)f.focus({preventScroll:true})}
+function openModal(html,h={}){const pn=$('#panel');pn.innerHTML=html;modalH=h;const xq=h._lock?h.quit:null;$('#xBtn').hidden=!!(h._lock&&!xq);$('#modal').hidden=false;paused=true;inp.held=false;for(const k in keys)keys[k]=false;inp.jx=inp.jy=0;inp.jt=false;$('#knob').style.transform='';const f=pn.querySelector('.btn.hot')||pn.querySelector('.btn');if(f&&!isTouch)f.focus({preventScroll:true})}
 let stickyQ={};
 // Pick a line once and keep it while you're in the same menu (so re-drawing after a purchase doesn't change it)
 function keepPick(k,arr){if(!(k in stickyQ))stickyQ[k]=pick(arr);return stickyQ[k]}
@@ -117,7 +117,12 @@ function updHud(){
   $('#hEv').textContent='Squatch sign: '+S.ev;$('#hZone').textContent=lastZone;updHotbar();miniTop=$('#rcStack').getBoundingClientRect().bottom;document.documentElement.style.setProperty('--hudB',Math.round(Math.max($('#hudL').getBoundingClientRect().bottom,miniTop))+'px');
 }
 let hintCache='';
-function updHint(){const a=(!paused&&started)?getAction():null;const l=a&&a.label?a.label:'';if(l===hintCache)return;hintCache=l;const h=$('#hint');h.innerHTML=l?`<em>${isTouch?'A':'Space'}</em> ${esc(l)}`:'';h.classList.toggle('on',!!l)}
+// touch, gun/camera/rod up: the A button itself says what it does, so skip the hint box
+function aWord(l){return pov==='fp'&&fpKind==='aim'?(/^Out of|no ammo/.test(l)?'Empty':/^Hold to draw/.test(l)?'Draw':/release/i.test(l)?'Loose':'Fire'):fpKind==='cam'?'Snap':/cast/i.test(l)?'Cast':/reel/i.test(l)?'Reel':/Hold still/.test(l)?'Wait':/hook/i.test(l)?'Hook':l.replace(/[.!]+$/,'')}
+function updHint(){const a=(!paused&&started)?getAction():null;const l=a&&a.label?a.label:'';
+  if(isTouch){const bA=$('#bA'),fpA=pov==='fp'&&(fpKind==='aim'||fpKind==='cam'||fpKind==='fish')&&!!l,w=fpA?aWord(l):'A';if(bA.textContent!==w){bA.textContent=w;bA.style.fontSize=w.length>5?'15px':w.length>3?'19px':''}
+    if(fpA){if(hintCache!==''){hintCache='';$('#hint').classList.remove('on')}return}}
+  if(l===hintCache)return;hintCache=l;const h=$('#hint');h.innerHTML=l?`<em>${isTouch?'A':'Space'}</em> ${esc(l)}`:'';h.classList.toggle('on',!!l)}
 
 /* ---------- no accidental zoom on phones ---------- */
 // Mashing a button (chopping, reeling) reads as "double-tap to zoom" on phones. Game buttons all

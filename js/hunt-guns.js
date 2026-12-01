@@ -19,7 +19,7 @@ Object.assign(ITEMS,{
 const SMALLK={
   squirrel:{walk:1.5,run:7,det:.85,sc:1.5,fw:10,name:'squirrel',meat:['Squirrel Meat',1]},
   turkey:{walk:1.2,run:5.4,det:1.3,sc:1.15,fw:18,name:'turkey',meat:['Turkey Meat',3]},
-  duck:{walk:.7,run:7.5,det:1.15,sc:1.15,fw:16,name:'duck',meat:['Duck Meat',2]}
+  duck:{walk:.7,run:3.6,det:1.15,sc:1.15,fw:16,name:'duck',meat:['Duck Meat',2]}
 };
 const isSmall=k=>!!SMALLK[k];
 function smallStats(k){const m=rnd()<.5;return k==='squirrel'?{buck:m,pts:0,lb:Math.round(rr(10,16))/10,small:1}:k==='turkey'?{buck:m,pts:m?Math.round(rr(6,11)):0,lb:Math.round(m?rr(16,24):rr(8,12)),small:1}:{buck:m,pts:0,lb:Math.round(rr(18,32))/10,small:1}}
@@ -46,6 +46,9 @@ addEventListener('keydown',e=>{if(e.code==='KeyG'&&!e.repeat&&!e.ctrlKey&&!e.met
 // touch: a little gun button while you're in the scope
 (function(){const b=document.createElement('button');b.id='gunBtn';b.className='sign';b.hidden=true;b.style.cssText='position:fixed;right:20px;bottom:300px;z-index:30;padding:8px 12px;font-size:14px';
   b.addEventListener('pointerdown',e=>{e.preventDefault();cycleGun();b.textContent=gunName()});document.body.appendChild(b)})();
+// touch: send the dog in to flush game with the gun still up
+(function(){const b=document.createElement('button');b.id='dogBtn';b.className='sign';b.hidden=true;b.textContent='Dog: flush';b.style.cssText='position:fixed;right:20px;bottom:350px;z-index:30;padding:8px 12px;font-size:14px';
+  b.addEventListener('pointerdown',e=>{e.preventDefault();dogFlushAimed()});document.body.appendChild(b)})();
 
 /* --- shot rules: which gun works on what --- */
 // returns null if the shot works, or {msg, kill?} if the gun can't do the job
@@ -94,7 +97,7 @@ function drawTurkey(a,sx,sy){const sc=SMALLK.turkey.sc,op=p;p=op*sc;bx=sx-9*p;by
   p=op}
 function drawDuck(a,sx,sy){const sc=SMALLK.duck.sc,op=p,fly=!!a.fly&&!a.dead,lift=fly?7:0;p=op*sc;bx=sx-8*p;by=sy-10.4*p;fl=a.fx<0;fw=16;
   const drake=!!a.buck,hen='#9a7a54',gray='#8a8a80',head=drake?'#1e6a3a':'#8a6a46',breast=drake?'#7a3a26':hen,beak=drake?'#e8c030':'#d89030';
-  if(fly)SHD(8,10,3.4,.6);else{const o=pc.globalAlpha;pc.globalAlpha=o*.55;LN('#e4f4fa',.5,[[1.6,9.8],[14.6,9.8]]);LN('#e4f4fa',.4,[[3,10.6],[12,10.6]]);pc.globalAlpha=o}
+  if(fly){if(!((a.src||a).alt>.3))SHD(8,10,3.4,.6)}else{const o=pc.globalAlpha;pc.globalAlpha=o*.55;LN('#e4f4fa',.5,[[1.6,9.8],[14.6,9.8]]);LN('#e4f4fa',.4,[[3,10.6],[12,10.6]]);pc.globalAlpha=o}
   if(a.dead){E(drake?gray:hen,8,9.2,4.8,1.7,0,1);E('#e8e0cc',8,9.9,3.6,.6,0,0);E(head,12.6,9,1.3,1,0,1);PG(beak,[[13.6,9],[15,9.4],[13.6,9.8]],1);LN('#c88030',.5,[[5,9.8],[4,11]]);p=op;return}
   const y0=-lift,fa=Math.sin(T*18+a.x)*(fly?1:0);
   if(fly){const wy=fa*3.2;PG(drake?'#6a6a62':'#7a6040',[[7,6.6+y0],[3.8,3+wy+y0*.2],[5.4,2+wy+y0*.2],[9.4,6]],1);PG(drake?'#5a5a54':'#6a5034',[[8,6.8+y0],[5,10+wy*-1+y0*.2],[7,10.6-wy+y0*.2],[10,7.2+y0]],1)}
@@ -111,6 +114,7 @@ function newSmall(k,x,y,fly){const a={...smallStats(k),k,x,y,vx:0,vy:0,fx:rnd()<
 let smallT=0;
 function huntSmallTick(dt){
   const gb=$('#gunBtn');if(gb){const on=pov==='fp'&&fpKind==='aim'&&isTouch&&Object.keys(GUNS).filter(ownsGun).length>1;if(gb.hidden===on)gb.hidden=!on;if(on&&gb.textContent!==gunName())gb.textContent=gunName()}
+  const db=$('#dogBtn');if(db){const on=pov==='fp'&&fpKind==='aim'&&isTouch&&!!S&&!!S.dog;if(db.hidden===on)db.hidden=!on}
   if(!started||paused||!S||S.scene||act()===1)return;smallT-=dt;if(smallT>0)return;smallT=5;
   // squirrels: always plenty close enough to find
   const near=animals.filter(a=>!a.dead&&a.k==='squirrel'&&dist(a.x,a.y,pl.x,pl.y)<34);
@@ -203,39 +207,6 @@ function drawBowSights(vw,vh,cx,cy){
   for(const s of[-1,1]){const t0=.1,t1=.25,a=AP(t0),b=AP(t1),h=15*u;ctx.fillStyle=s<0?'#e8402a':'#c4301c';ctx.beginPath();ctx.moveTo(a[0]+nxp*s*wd(t0),a[1]+nyp*s*wd(t0));ctx.lineTo(a[0]+nxp*s*(wd(t0)+h*1.1),a[1]+nyp*s*(wd(t0)+h*1.1));ctx.lineTo(b[0]+nxp*s*(wd(t1)+h*.55),b[1]+nyp*s*(wd(t1)+h*.55));ctx.lineTo(b[0]+nxp*s*wd(t1),b[1]+nyp*s*wd(t1));ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=u;ctx.stroke()}
   // broadhead
   ctx.fillStyle='#c9ced6';ctx.beginPath();ctx.moveTo(tx+aux*16*u,ty2+auy*16*u);ctx.lineTo(tx-nxp*5*u,ty2-nyp*5*u);ctx.lineTo(tx-aux*5*u,ty2-auy*5*u);ctx.lineTo(tx+nxp*5*u,ty2+nyp*5*u);ctx.closePath();ctx.fill();ctx.strokeStyle='#4a4d54';ctx.lineWidth=Math.max(1,u);ctx.stroke();
-  // bow arm: plaid sleeve tapering to a cuff, forearm, then the hand wrapped round the grip
-  const lim=(p0,p1,w0,w1,col)=>{const dx=p1[0]-p0[0],dy=p1[1]-p0[1],l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(p0[0]+nx*w0,p0[1]+ny*w0);ctx.lineTo(p1[0]+nx*w1,p1[1]+ny*w1);ctx.lineTo(p1[0]-nx*w1,p1[1]-ny*w1);ctx.lineTo(p0[0]-nx*w0,p0[1]-ny*w0);ctx.closePath();ctx.fill()};
-  const S0=[-vw*.03,vh*1.05],S1=[vw*.15,vh*.84],W=[hx-vw*.065,hy+vh*.1];
-  const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
-  const C0=mix(S0,W,.46),C1=mix(S0,W,.54);
-  lim(C1,W,vh*.062,vh*.05,'#c58a64');lim(C1,W,vh*.062,vh*.05,'rgba(255,225,190,.0)');                     // forearm
-  {const a=mix(C1,W,.0),b=W,dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l;P([a[0]+nx*vh*.03,a[1]+ny*vh*.03,b[0]+nx*vh*.022,b[1]+ny*vh*.022],'rgba(255,225,190,.35)',vh*.012);P([a[0]-nx*vh*.04,a[1]-ny*vh*.04,b[0]-nx*vh*.03,b[1]-ny*vh*.03],'rgba(110,60,34,.35)',vh*.014)}
-  lim(S0,C0,vh*.25,vh*.105,'#a82a22');                                                                      // red flannel sleeve
-  {const dx=C0[0]-S0[0],dy=C0[1]-S0[1],l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l;ctx.save();ctx.beginPath();ctx.rect(0,0,vw,vh);ctx.clip();for(let i=-5;i<=5;i++){const o=i*vh*.034;P([S0[0]+nx*o,S0[1]+ny*o,C0[0]+nx*o*.42,C0[1]+ny*o*.42],i%2?'rgba(20,10,10,.45)':'rgba(240,230,210,.22)',Math.max(2,3*u))}ctx.restore()}
-  lim(C0,C1,vh*.108,vh*.088,'#7a1c16');                                                                     // cuff
-  // hand: back of the hand tapering to the wrist, four capsule fingers curling round the grip, thumb up the near side
-  const SK='#c58a64',SKH='#dba583',SKD='#9a6444',OUT='#5a3018',kx=hx-vw*.02,wx=W[0],wy=W[1];
-  const cap=(pts,w,col)=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)ctx.lineTo(pts[i],pts[i+1]);ctx.stroke()};
-  // back of the hand: wide at the knuckles, narrowing into the wrist
-  ctx.fillStyle=SK;ctx.strokeStyle=OUT;ctx.lineWidth=Math.max(1.5,2*u);ctx.beginPath();
-  ctx.moveTo(wx-vw*.012,wy-vh*.03);ctx.quadraticCurveTo(wx+vw*.005,hy-vh*.01,kx-vw*.012,hy-vh*.072);ctx.lineTo(kx+vw*.012,hy-vh*.072);ctx.lineTo(kx+vw*.016,hy+vh*.135);ctx.quadraticCurveTo(kx-vw*.015,hy+vh*.17,wx+vw*.022,wy+vh*.062);ctx.quadraticCurveTo(wx-vw*.002,wy+vh*.03,wx-vw*.012,wy-vh*.03);ctx.closePath();ctx.fill();ctx.stroke();
-  {const g=ctx.createLinearGradient(0,hy-vh*.07,0,hy+vh*.15);g.addColorStop(0,'rgba(255,225,190,.3)');g.addColorStop(.6,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(70,30,15,.38)');ctx.fillStyle=g;ctx.fill()}
-  // tendons running wrist to knuckles, and a wrist crease
-  for(let i=0;i<4;i++){const ky=hy-vh*.04+i*vh*.05;P([wx+vw*.004,wy+vh*.005+(ky-wy)*.12,kx-vw*.006,ky],'rgba(100,55,30,.4)',Math.max(1,1.4*u))}
-  P([wx-vw*.006,wy-vh*.035,wx+vw*.022,wy+vh*.056],'rgba(100,55,30,.35)',Math.max(1,1.4*u));
-  // fingers, little finger first so the index overlaps the rest; each is two bones curling over the riser's near edge
-  const fr=Math.max(11*u,vh*.026),fx0=kx+vw*.002;
-  for(let i=3;i>=0;i--){const ky=hy-vh*.04+i*vh*.05,reach=[1,1,.96,.82][i],j=fx0+vw*.026*reach,tipx=hx+vw*.022*reach,tipy=ky+vh*.03+(3-i)*vh*.002,path=[fx0,ky,j,ky+vh*.004,tipx,tipy];
-    cap(path,fr*2+Math.max(2,2.4*u),OUT);cap(path,fr*2,SK);
-    cap([fx0+fr*.3,ky-fr*.55,j,ky-fr*.5,tipx-fr*.2,tipy-fr*.55],Math.max(2,fr*.45),SKH);                              // top highlight
-    cap([fx0,ky+fr*.62,j,ky+fr*.66,tipx,tipy+fr*.55],Math.max(2,fr*.4),SKD);                                           // underside shadow
-    P([j,ky-fr*.85,j-vw*.002,ky+fr*.85],'rgba(90,48,26,.7)',Math.max(1,1.6*u));                                      // middle joint crease
-    ctx.fillStyle='rgba(255,225,195,.35)';ctx.beginPath();ctx.arc(fx0+fr*.15,ky-fr*.1,fr*.42,0,6.283);ctx.fill()}                  // knuckle
-  // thumb: base at the heel of the hand, pointing up along the left of the grip, nail at the tip
-  const tb=[hx-vw*.066,hy+vh*.06,hx-vw*.054,hy-vh*.01,hx-vw*.04,hy-vh*.062],tw=Math.max(12*u,vh*.024);
-  cap(tb,tw*2+Math.max(2,2.4*u),OUT);cap(tb,tw*2,SK);cap([tb[0]-tw*.35,tb[1],tb[2]-tw*.35,tb[3],tb[4]-tw*.25,tb[5]],Math.max(2,tw*.4),SKH);cap([tb[0]+tw*.5,tb[1],tb[2]+tw*.5,tb[3],tb[4]+tw*.45,tb[5]+tw*.1],Math.max(2,tw*.4),SKD);
-  cap([tb[4]-tw*.1,tb[5]-tw*.1,tb[4]-tw*.05,tb[5]-tw*.45],tw*.9,'#e8c8b0');cap([tb[4]-tw*.1,tb[5]-tw*.1,tb[4]-tw*.05,tb[5]-tw*.45],tw*.55,'#f3dccb');
-  P([tb[2]-tw*.8,tb[3]+tw*.3,tb[2]+tw*.8,tb[3]+tw*.4],'rgba(90,48,26,.6)',Math.max(1,1.6*u));  // thumb joint crease
   // draw meter
   const bw=170*u,bx0=cx-bw/2,by0=vh-(isTouch?290:84)*u;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(bx0,by0,bw,9*u);ctx.fillStyle=!dr?'#555':shake>.6?'#e05030':pw>=1?'#8bd84a':'#e8c040';ctx.fillRect(bx0,by0,bw*(dr?pw:0),9*u);
   ctx.fillStyle='#f3dc8f';ctx.font=`${Math.round(12*u)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='center';ctx.fillText(!dr?'Hold to draw':shake>.6?'Arm\'s shaking! Loose it!':pw>=1?'Full draw. Release to loose':'Drawing...',cx,by0-6*u);
