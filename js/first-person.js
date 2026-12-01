@@ -110,7 +110,7 @@ function drawScope(vw,vh){
   ctx.lineWidth=Math.max(2,5*dpr);ctx.beginPath();ctx.moveTo(cx-R,cy);ctx.lineTo(cx-R*.45,cy);ctx.moveTo(cx+R*.45,cy);ctx.lineTo(cx+R,cy);ctx.moveTo(cx,cy+R*.45);ctx.lineTo(cx,cy+R);ctx.stroke();
   ctx.fillStyle='#111';for(let i=1;i<5;i++){const o=R*.08*i;for(const[x,y]of[[cx-o,cy],[cx+o,cy],[cx,cy+o]])ctx.fillRect(x-1.5*dpr,y-1.5*dpr,3*dpr,3*dpr)}
   ctx.strokeStyle='#1c1c1c';ctx.lineWidth=R*.05;ctx.beginPath();ctx.arc(cx,cy,R+R*.025,0,6.283);ctx.stroke();
-  ctx.fillStyle='#f3dc8f';ctx.font=`${Math.round(15*dpr)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillText(`Rounds: ${AMMOS.reduce((a,n)=>a+inv(n),0)}${bestAmmo()&&bestAmmo()!=='Ammo'?' ('+bestAmmo()+')':''}`,16*dpr,vh-(isTouch?236:24)*dpr);
+  ctx.fillStyle='#f3dc8f';ctx.font=`${Math.round(15*dpr)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillText(`${gunName()}: ${ammoCount()} ${activeAmmo()?ammoWord(activeAmmo()):'rounds'}${activeAmmo()==='Premium Ammo'||activeAmmo()==='Match Ammo'?' ('+activeAmmo()+')':''}${Object.keys(GUNS).filter(ownsGun).length>1?(isTouch?'':'  [G] swap'):''}`,16*dpr,vh-(isTouch?236:24)*dpr);
   ctx.restore();
 }
 function drawViewfinder(vw,vh){

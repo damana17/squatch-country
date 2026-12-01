@@ -49,7 +49,7 @@ function lightStr(){return[.55,.62,.66,.7][tierOf('lantern')]}
 function truckTier(max,mud,rough){const t=tierOf('truck');if(t>=2&&(mud||rough))max*=1.15;if(t>=3)max*=1.12;return max}
 function canoeSpeed(){return[3.3,4.1,4.8][tierOf('canoe')]}
 function camChance(){return[0,.06,.12][tierOf('cam')]}
-function coolerMult(n){const t=tierOf('ice'),it=ITEMS[n]||{};if(t<2||!(it.fish||/^(Venison|Elk Meat|Bear Meat|Trophy |Record )/.test(n)))return 1;return t>=3?1.2:1.1}
+function coolerMult(n){const t=tierOf('ice'),it=ITEMS[n]||{};if(t<2||!(it.fish||/^(Venison|Elk Meat|Bear Meat|Squirrel Meat|Turkey Meat|Duck Meat|Trophy |Record )/.test(n)))return 1;return t>=3?1.2:1.1}
 
 /* ---------- bait, ammo and squatch bait: use the best you've got ---------- */
 const BAITS=['Salmon Roe','Nightcrawlers','Worms'],AMMOS=['Match Ammo','Premium Ammo','Ammo'],DONUTS=['Huckleberry Fritters','Maple Bars','Donuts'];
@@ -58,7 +58,7 @@ function bestBait(){return best(BAITS)}
 function baitSpeed(b){return b==='Salmon Roe'?1.4:b==='Nightcrawlers'?1.2:1}
 function baitRare(b,diff){return b==='Salmon Roe'&&diff>=.6?1.6:1}
 function bestAmmo(){return best(AMMOS)}
-function gunHB(a){return([1,1.15,1.3,1.5][tierOf('rifle')])*(a==='Match Ammo'?1.25:a==='Premium Ammo'?1.12:1)}
+function gunHB(a){if(a==='Shotgun Shells')return 1.1;if(a==='.22 Rounds')return 1.05;return([1,1.15,1.3,1.5][tierOf('rifle')])*(a==='Match Ammo'?1.25:a==='Premium Ammo'?1.12:1)}
 function bestDonut(){return best(DONUTS)}
 function baitPull(k){return k==='Huckleberry Fritters'?.3:k==='Maple Bars'?.15:0}
 

@@ -10,12 +10,23 @@ function tryMove(e,dx,dy,r,ok){if(!free(e.x,e.y,r,ok)){const nx=e.x+dx,ny=e.y+dy
 function randTile(pred,tries=800){for(let i=0;i<tries;i++){const x=3+Math.floor(rnd()*(W-6)),y=3+Math.floor(rnd()*(H-6));if(pred(at(x,y),x,y))return{x:x+.5,y:y+.7}}return null}
 function farFromCamp(x,y){return dist(x,y,60,67)>15&&TOWNS.every(([a,b])=>dist(x,y,a,b)>16)&&y<172}
 function trophyStats(k){return huntTrophy(k,trophyStats0(k))}
-function trophyStats0(k){const m=rnd()<(k==='elk'?.55:.45);return k==='elk'?{buck:m,pts:m?4+Math.floor(rnd()*4):0,lb:Math.round(m?rr(620,950):rr(460,600))}:{buck:m,pts:m?1+Math.floor(rnd()*4):0,lb:Math.round(m?rr(120,215):rr(85,140))}}
+function trophyStats0(k){if(typeof SMALLK!=='undefined'&&SMALLK[k])return smallStats(k);const m=rnd()<(k==='elk'?.55:.45);return k==='elk'?{buck:m,pts:m?4+Math.floor(rnd()*4):0,lb:Math.round(m?rr(620,950):rr(460,600))}:{buck:m,pts:m?1+Math.floor(rnd()*4):0,lb:Math.round(m?rr(120,215):rr(85,140))}}
 function spawnAnimals(){
   animals=[];blood=[];
   for(let i=0;i<10;i++){const t=randTile((t,x,y)=>(t===F||t===G)&&farFromCamp(x,y));if(t)animals.push({...trophyStats('deer'),k:'deer',x:t.x,y:t.y,vx:0,vy:0,fx:1,t:rnd()*3,flee:0,anim:0,sp:0,dead:false})}
   if(act()!==1){for(let i=0;i<(season()==='Winter'?0:2);i++){const t=randTile((t,x,y)=>t===F&&farFromCamp(x,y));if(t)animals.push({buck:false,pts:0,lb:Math.round(rr(180,450)),k:'bear',x:t.x,y:t.y,vx:0,vy:0,fx:1,t:rnd()*3,flee:0,anim:0,sp:0,dead:false})}{const t=randTile((t,x,y)=>(t===F||t===RK)&&farFromCamp(x,y)&&x>100);if(t)animals.push({buck:false,pts:0,lb:Math.round(rr(90,160)),k:'cougar',x:t.x,y:t.y,vx:0,vy:0,fx:1,t:rnd()*3,flee:0,anim:0,sp:0,dead:false})}}
   for(let i=0;i<(act()!==1&&season()==='Fall'?6:4);i++){const t=randTile((t,x,y)=>t===G&&farFromCamp(x,y))||randTile((t,x,y)=>t===F&&farFromCamp(x,y));if(t)animals.push({...trophyStats('elk'),k:'elk',x:t.x,y:t.y,vx:0,vy:0,fx:1,t:rnd()*3,flee:0,anim:0,sp:0,dead:false})}
+  spawnSmallGame();
+}
+function spawnSmallGame(){
+  const mk=(k,x,y,fly)=>animals.push({...smallStats(k),k,x,y,vx:0,vy:0,fx:rnd()<.5?1:-1,t:rnd()*3,flee:0,anim:rnd()*6,sp:0,dead:false,...(fly?{fly:1}:{})});
+  // squirrels: all over the timber
+  for(let i=0;i<30;i++){const t=randTile((t,x,y)=>t===F&&farFromCamp(x,y))||randTile((t,x,y)=>t===G&&farFromCamp(x,y));if(t)mk('squirrel',t.x,t.y)}
+  // turkeys: flocks, but only in the fall
+  if(act()!==1&&season()==='Fall')for(let f=0;f<5;f++){const c=randTile((t,x,y)=>(t===G||t===F)&&farFromCamp(x,y));if(c)for(let i=0,n=3+Math.floor(rnd()*3);i<n;i++)mk('turkey',c.x+rr(-1.6,1.6),c.y+rr(-1.2,1.2))}
+  // ducks: only out on the lakes
+  if(act()!==1){const seen=[];for(let f=0;f<14&&seen.length<5;f++){const c=randTile((t,x,y)=>t===LK&&farFromCamp(x,y)&&!seen.some(s=>dist(s.x,s.y,x,y)<18)&&[[-3,0],[3,0],[0,-3],[0,3]].every(([dx,dy])=>at(x+dx,y+dy)===LK||at(x+dx,y+dy)===DP));if(!c)continue;seen.push(c);
+    for(let i=0,n=3+Math.floor(rnd()*4);i<n;i++){const x=c.x+rr(-3,3),y=c.y+rr(-3,3);if(at(Math.floor(x),Math.floor(y))===LK||at(Math.floor(x),Math.floor(y))===DP)mk('duck',x,y)}}}
 }
 function spawnEvidence(){
   evid=[];if(act()===1)return;const n=(S.ev>=3?5:4)+signExtra()+(snowOn()?2:0);

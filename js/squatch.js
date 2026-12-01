@@ -26,18 +26,20 @@ function updSquatch(dt){if(act()===1)return;
 }
 function updAnimals(dt){
   for(const a of animals){if(a.dead)continue;woundTick(a,dt);if(a.dead)continue;
-    const d=dist(a.x,a.y,pl.x,pl.y);let det=mode==='truck'?11:pl.still>.8?2.5:pl.sneak?3.5:7;if(a.k==='elk')det*=1.1;if(a.k==='cougar')det*=1.4;det*=(1-.04*(lv('Hunting')-1))*rifleSpook();if(a.hold>0){a.hold-=dt;det*=.6}
+    const d=dist(a.x,a.y,pl.x,pl.y);let det=mode==='truck'?11:pl.still>.8?2.5:pl.sneak?3.5:7;if(a.k==='elk')det*=1.1;if(a.k==='cougar')det*=1.4;if(SMALLK[a.k])det*=SMALLK[a.k].det;det*=(1-.04*(lv('Hunting')-1))*rifleSpook();if(a.hold>0){a.hold-=dt;det*=.6}
     if(a.tame){a.sp=0;continue}
     if(a.k==='bear'&&!a.charged&&mode==='foot'&&d<3.6&&!S.scene){a.charging=(a.charging||0)+dt;const L=d||1;a.vx=(pl.x-a.x)/L;a.vy=(pl.y-a.y)/L;tryMove(a,a.vx*6*dt,a.vy*6*dt,.4,t=>footOK(t));a.fx=a.vx;a.sp=6;a.anim+=dt*3;if(a.charging<dt*1.5)toast('A black bear huffs and charges!');if(d<.9){a.charged=1;a.flee=6;S.energy=Math.max(0,S.energy-25);sfx.thud();cam.kick=.1;toast('The bear bowls you over and crashes off into the brush. -25 energy.')}continue}
-    if(huntDetect(a,d,det,dt))a.flee=Math.max(a.flee,3+rnd()*2);
+    if(huntDetect(a,d,det,dt)){a.flee=Math.max(a.flee,3+rnd()*2);if(a.k==='duck')a.fly=1}
     let spd=0;
-    if(a.flee>0){a.flee-=dt;const L=d||1;a.vx=(a.x-pl.x)/L;a.vy=(a.y-pl.y)/L;spd=(a.k==='elk'?5:5.6)*(a.wound?1.15:1)}
+    if(a.flee>0){a.flee-=dt;const L=d||1;a.vx=(a.x-pl.x)/L;a.vy=(a.y-pl.y)/L;spd=(SMALLK[a.k]?SMALLK[a.k].run:a.k==='elk'?5:5.6)*(a.wound?1.15:1)}
     else if(a.hold>0){spd=0}
     else if(huntLure(a,dt)){spd=a._ls}
-    else{a.t-=dt;if(a.t<0){a.t=2+rnd()*3;if(rnd()<.45){a.vx=a.vy=0}else{const an=rnd()*7;a.vx=Math.cos(an);a.vy=Math.sin(an)}}spd=(a.vx||a.vy)?1.1:0}
-    if(spd){a.hx=a.vx;a.hy=a.vy;const[hx,hy]=tryMove(a,a.vx*spd*dt,a.vy*spd*dt,.35,t=>footOK(t)&&t!==RD&&t!==BR);if(hx)a.vx*=-1;if(hy)a.vy*=-1;if(Math.abs(a.vx)>.05)a.fx=a.vx}
+    else{a.t-=dt;if(a.t<0){a.t=a.k==='squirrel'?.6+rnd()*1.6:2+rnd()*3;if(rnd()<(a.k==='squirrel'?.55:.45)){a.vx=a.vy=0}else{const an=rnd()*7;a.vx=Math.cos(an);a.vy=Math.sin(an)}}spd=(a.vx||a.vy)?(SMALLK[a.k]?SMALLK[a.k].walk:1.1):0}
+    if(spd){a.hx=a.vx;a.hy=a.vy;const[hx,hy]=tryMove(a,a.vx*spd*dt,a.vy*spd*dt,.35,a.k==='duck'?(a.fly?()=>true:t=>t===LK||t===DP):t=>footOK(t)&&t!==RD&&t!==BR);if(hx)a.vx*=-1;if(hy)a.vy*=-1;if(Math.abs(a.vx)>.05)a.fx=a.vx}
     a.sp=spd;a.anim+=dt*spd*.5;
+    if(a.k==='duck'&&a.fly&&a.flee<=0&&!a.lure&&!a.hold)a.gone=1;
   }
+  if(animals.some(a=>a.gone))animals=animals.filter(a=>!a.gone);
 }
 function puff(x,y,c,n){for(let i=0;i<n;i++)parts.push({x,y,vx:rr(-2,2),vy:rr(-3,0),life:rr(.3,.7),c,s:rr(1,2.2)})}
 
