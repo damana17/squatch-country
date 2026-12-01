@@ -93,13 +93,71 @@ Reuse these classes. Don't build look-alikes.
 - Things that change (quotes, goals, HUD values) reserve their height so buttons below don't move.
 - Honor `prefers-reduced-motion`: drop transitions.
 
-## 6. Pixel art
-- Canvas renders with `image-rendering: pixelated`. No smoothing, no blur.
-- **16 units per map tile.** Painter coordinates use this scale (see `js/bldg-art.js`).
-- Buildings: door bottom-middle, footprint from about y=10, chimneys/signs up to y=-28. Must handle `night`, `snow` and window `glow`.
-- **Detail standard (`js/saloon.js`):** big pieces painted whole, not tile by tile. Every object is a real thing with a reason to be there. Add a soft ellipse shadow under objects, a highlight line on wood/glass, and outlines a shade darker than the fill (`sh(col,-.35)`).
-- Shade with `sh(col, amount)` instead of hand-picking new hexes.
-- Real Pacific Northwest look: firs, cedars, basalt, gravel roads, rusted trucks, Forest Service brown.
+## 6. Visual rules (all game art)
+
+### 6.1 Rules for all art
+- **Pixelated canvas.** `image-rendering: pixelated`. No image files, no smoothing, no blur filters. Everything is painted in code.
+- **16 units per map tile.** Every painter (buildings, rooms, furniture, props) uses this scale. y runs down.
+- **Paint with the shared helpers** in `js/graphics.js` and `js/bldg-art.js`: `RR` (rounded rect), `E` (ellipse), `LN` (line), `PG` (polygon), `SHD` (ground shadow), `sh(col,amt)` (shade a color). Don't call raw canvas APIs when a helper exists.
+- **Shade, don't invent.** Darker or lighter versions of a color come from `sh(col,-.2)` / `sh(col,.2)`, not new hexes.
+- **Every object gets 3 things:** a soft ground shadow (`SHD` or `rgba(0,0,0,.25–.3)` ellipse), outlines/trim a shade darker (`sh(col,-.35)`), and one thin highlight line on its lit edge (`rgba(255,255,255,.3–.45)`).
+- **Light from the upper left.** Highlights go on the top/left edges, shade on the bottom/right.
+- **Real things only.** Every object is a real item with a reason to be there (the `js/saloon.js` standard). No filler shapes, no fantasy props.
+- **Real Pacific Northwest look.** Douglas fir, cedar, bigleaf maple, alder, basalt, moss, gravel Forest Service roads, rusty trucks, Columbia River towns.
+- **Muted, earthy colors.** Fill colors stay mid-saturation. Bright saturated color is only for small accents: neon, signs, flowers, the blaze orange.
+- **Same seed, same look.** Random detail uses a seeded `mulberry(seed)` so a place looks the same every visit. Never `Math.random()` in a painter.
+
+### 6.2 Every visual must handle conditions
+Each painter checks these and changes its look. A building that ignores them looks broken.
+
+| Condition | Where it comes from | What changes |
+|---|---|---|
+| Night | `u.night` / `dark()>.3` | Windows glow `#ffd97a`, lamps get a soft halo `rgba(255,220,130,.28)`, neon turns on (`baNeon`) |
+| Day | not night | Windows are sky glass `#a8cad8` |
+| Snow | `u.snow` / `snowOn()` | Snow caps on roofs and sills (`baSnow`, `#f4f6fa`), bushes go `#e8eef0`, chimneys get a cap |
+| Weather / season | `c.wx`, `c.se` (photo painters) | Rain, fog, fall color, spring bloom |
+| Wind / time | `T` (game time) | Small motion only: chimney smoke, flags, water |
+
+### 6.3 New building (outside)
+1. **Place it** in `js/town-maps.js`: mark the footprint with `o` tiles in the town rows, add a building entry (`kind`, `scene` or `act` or `blurb`, `art:'town_id'`). Keep the tile below the bottom-middle walkable for the door.
+2. **Paint it** in that town's file (`js/stevenson.js`, `js/carson.js`, `js/river-towns.js`, `js/mountain-towns.js`) as `BLDG_ART.town_id=u=>{...}`. Prefix the id with the town (`stv_`, `crs_`...). One comment line above it saying what the building is.
+3. **Frame:** width `u.W`, ground at `u.B`. Footprint starts around `y=10`. Roofs, chimneys, steeples and signs can go up to about `y=-28`. Door at the bottom middle (`u.W/2`) with `baDoor`.
+4. **Build from the toolkit**, in this order: walls (`baClap`, `baBatten`, `baBrick`, `baStone`) → roof (`baShingle`) + `baSnow` → windows (`baWin`) → door (`baDoor`) → sign (`baSign`) → trim, awning (`baAwning`), lamps (`baLamp`), chimney (`baChimney`), flag, bushes (`baBush`), posts and rails.
+5. **Signs** use `baSign` with Alfa Slab One and cream `#f3dc8f` lettering unless the real business has its own colors.
+6. **3D shape:** add an `F3_SHAPES` entry in `js/fp3d.js` so it isn't a plain gable roof in first person.
+7. **Every building is its own.** No copy-paste of another building with a new color. Match the town's character:
+
+| Town | Look |
+|---|---|
+| Stevenson | Columbia River town: brick, painted clapboard, big storefront windows |
+| Carson / Stabler | Mill and hot-spring town: plain clapboard, metal roofs, working buildings |
+| Home Valley, Cook, Underwood | Small river settlements: farmhouses, orchards, docks, simple stores |
+| Cougar, Trout Lake | Mountain towns: log and board-and-batten, steep roofs for snow, wood smoke |
+| Forest / camps | Forest Service brown, routed-wood signs, rough timber, tarps, rust |
+
+### 6.4 New room (inside)
+- Rooms are `SCN` entries. Give one a finish: `fin:{floor, floorCol:[a,b], wall, wallCol, trim, decor:[...]}`. Pick from the existing floor, wall and `ROOM_DECOR` types listed at the top of `js/bldg-art.js` before making new ones.
+- **Saloon standard** (`js/saloon.js`, `js/rooms.js`): big pieces (bars, counters, shelves, stages) are painted whole across their run of tiles, not tile by tile. Small things (bottles, cans, mugs, stools) get their own painter with shadow, body, highlight and label.
+- Back wall is the tile above the room (y -16..0). Decor with `y=0` hangs there.
+- Fill shelves and walls with things that business would really have. A bait shop has tackle and coolers, not books.
+- Interiors use warm wood (`salWood` set) unless the place is clearly something else (chrome diner, tile hatchery, concrete garage).
+
+### 6.5 New location (outside of towns)
+- **Terrain** comes from the map tiles (legend at the top of `js/town-maps.js`). Use existing tile types: grass, meadow, conifer, creek, gravel road, trail, boulder, cliff, huckleberry. Add a new tile type only if nothing fits, and add it to the legend.
+- **Trees** come from `TKINDS` in `js/trees.js` and pick species by habitat (elevation, water, dry east side, Gorge, lava and blast zone, old growth). A new place uses the habitat that's true for the real spot.
+- **Landmarks and viewpoints** are photo spots in `js/photo-spots.js`: a `SPOTS` entry (name, where, map position, tip, blurb) and a painter. The painter paints the real place, uses `D` for sharpness (0.1 blurry to 1 sharp), `c.lt`/`c.wx`/`c.se` for light, weather and season, and `r()` for seeded detail.
+- **People and signs** for a place go in `OBJ` (`js/core.js`) and `NPCDEF`/`AMB` (`js/npcs.js`). People are drawn by `js/people.js`; don't draw people by hand.
+- **Real geography.** It goes where it really is in Skamania County and the Gifford Pinchot, and looks like it: basalt for the Gorge, lava rock near Mt. St. Helens, meadows and huckleberries up high.
+
+### 6.6 Before you call art done
+- [ ] Looks right at night, in snow and in daylight
+- [ ] Shadow, darker trim and a highlight on every object
+- [ ] Only theme colors or `sh()` shades of them
+- [ ] Seeded random, same look every visit
+- [ ] Door is walkable and lines up with the bottom middle
+- [ ] Has an `F3_SHAPES` entry (buildings) and works in first person
+- [ ] Every object is a real thing that belongs there
+- [ ] Doesn't look like another building with the colors swapped
 
 ## 7. Writing
 - Plain, short sentences. Second person ("You").
@@ -127,4 +185,4 @@ Reuse these classes. Don't build look-alikes.
 3. The other developer reviews both. Merged = everyone's Claude picks it up on next pull.
 
 ---
-*Prototype v0.1. Extracted from `style.css`, `index.html`, `js/bldg-art.js` and `js/saloon.js` as of 2026-12-01.*
+*Prototype v0.2. Extracted from `style.css`, `index.html`, `js/bldg-art.js`, `js/saloon.js`, `js/rooms.js`, `js/town-maps.js`, `js/trees.js`, `js/fp3d.js` and `js/photo-spots.js` as of 2026-12-01.*
