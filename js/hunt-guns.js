@@ -169,12 +169,12 @@ function drawBowSights(vw,vh,cx,cy){
   [[0,'0'],[3,3],[4.5,4.5],[6,6]].forEach(([d,lab],i)=>{const off=d?bowDrop(d,1)*cam.f/d*k:0,y=cy+off;ctx.fillStyle=['#e8402a','#8bd84a','#f3dc8f','#6ac8f0'][i];ctx.beginPath();ctx.arc(cx,y,3.2*u,0,6.283);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=u;ctx.stroke();if(d)ctx.fillText(`${Math.round(d*YD)} yd`,cx+9*u,y+4*u)});
   ctx.strokeStyle='rgba(20,20,20,.75)';ctx.lineWidth=Math.max(1.5,2*u);ctx.beginPath();ctx.arc(cx,cy+bowDrop(3,1)*cam.f/3*k*.5,Math.max(22*u,bowDrop(6,1)*cam.f/6*k*.6),0,6.283);ctx.stroke();
   // compound bow held out front in the left hand: riser, split limbs with cam wheels, cables, string drawn back toward you
-  const bx=cx-vw*.11,pull=pw*vw*.09+(Math.random()-.5)*shake*3*u,ny=cy+vh*.2,ty=vh*.14,by=vh*.86,tipx=cx-3*u,tipy=cy+14*u;
+  const bx=cx-vw*.07,pull=pw*vw*.06+(Math.random()-.5)*shake*3*u,ny=cy+vh*.2,ty=vh*.14,by=vh*.86,tipx=cx-3*u,tipy=cy+14*u;
   const lw=(a,c,w)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(a[0],a[1]);for(let i=2;i<a.length;i+=2)ctx.lineTo(a[i],a[i+1]);ctx.stroke()};
-  const cT=[bx+vw*.045,ty+vh*.03],cB=[bx+vw*.045,by-vh*.03],cr=Math.max(9*u,vw*.014),nxx=bx+vw*.05+pull,ny2=ny;ctx.lineCap='round';
+  const cT=[bx+vw*.16,ty+vh*.03],cB=[bx+vw*.16,by-vh*.03],cr=Math.max(9*u,vw*.014),nxx=bx+vw*.17+pull,ny2=ny;ctx.lineCap='round';
   // limbs: short and stiff, flaring out and back toward the cams
-  lw([bx,cy-vh*.1,bx+vw*.02,ty+vh*.08,cT[0]-cr*.4,cT[1]],'#17110c',9*u);lw([bx,cy+vh*.18,bx+vw*.02,by-vh*.08,cB[0]-cr*.4,cB[1]],'#17110c',9*u);
-  lw([bx,cy-vh*.1,bx+vw*.02,ty+vh*.08,cT[0]-cr*.4,cT[1]],'#3a4a38',3*u);lw([bx,cy+vh*.18,bx+vw*.02,by-vh*.08,cB[0]-cr*.4,cB[1]],'#3a4a38',3*u);
+  lw([bx,cy-vh*.1,bx+vw*.1,ty+vh*.08,cT[0]-cr*.4,cT[1]],'#17110c',9*u);lw([bx,cy+vh*.18,bx+vw*.1,by-vh*.08,cB[0]-cr*.4,cB[1]],'#17110c',9*u);
+  lw([bx,cy-vh*.1,bx+vw*.1,ty+vh*.08,cT[0]-cr*.4,cT[1]],'#3a4a38',3*u);lw([bx,cy+vh*.18,bx+vw*.1,by-vh*.08,cB[0]-cr*.4,cB[1]],'#3a4a38',3*u);
   // riser: thick cut-out handle
   lw([bx+vw*.002,cy-vh*.14,bx-vw*.006,cy+vh*.02,bx+vw*.002,cy+vh*.22],'#1c1c20',15*u);lw([bx+vw*.002,cy-vh*.14,bx-vw*.006,cy+vh*.02,bx+vw*.002,cy+vh*.22],'#5a6a52',5*u);
   ctx.fillStyle='#5a3a22';ctx.fillRect(bx-vw*.014,cy+vh*.0,vw*.016,vh*.08);  // grip
@@ -182,7 +182,7 @@ function drawBowSights(vw,vh,cx,cy){
   // cam wheels
   [cT,cB].forEach(c=>{ctx.fillStyle='#2a2a2e';ctx.beginPath();ctx.arc(c[0],c[1],cr,0,6.283);ctx.fill();ctx.strokeStyle='#8a8f98';ctx.lineWidth=Math.max(1.5,2*u);ctx.stroke();ctx.fillStyle='#8a8f98';ctx.beginPath();ctx.arc(c[0],c[1],cr*.3,0,6.283);ctx.fill()});
   // cables from cams to the opposite limb, and the string through the nock
-  lw([cT[0]+cr*.5,cT[1]+cr*.4,bx+vw*.03,cy+vh*.2],'rgba(235,230,215,.5)',Math.max(1,1.1*u));lw([cB[0]+cr*.5,cB[1]-cr*.4,bx+vw*.03,cy-vh*.12],'rgba(235,230,215,.5)',Math.max(1,1.1*u));
+  lw([cT[0]+cr*.5,cT[1]+cr*.4,bx+vw*.012,cy+vh*.2],'rgba(235,230,215,.5)',Math.max(1,1.1*u));lw([cB[0]+cr*.5,cB[1]-cr*.4,bx+vw*.012,cy-vh*.12],'rgba(235,230,215,.5)',Math.max(1,1.1*u));
   lw([cT[0]+cr,cT[1],nxx,ny2,cB[0]+cr,cB[1]],'rgba(235,230,215,.9)',Math.max(1,1.5*u));
   // arrow: rests on the riser, tip at the pin, nock on the string
   const nx=nxx,dx=tipx-nx,dy=tipy-ny2,dl=Math.hypot(dx,dy)||1,ux=dx/dl,uy=dy/dl;
