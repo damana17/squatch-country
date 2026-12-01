@@ -114,7 +114,7 @@ function crewDay(){
   return`\n\nCrew report: earned $${earn}, payroll $${pay}.\n`+lines.slice(0,6).join('\n');
 }
 /* ---------- cabin, smokehouse, trail cams ---------- */
-const SMOKE={'Chinook Salmon':'Smoked Salmon',Steelhead:'Smoked Salmon',Venison:'Venison Jerky','Elk Meat':'Elk Jerky','Bear Meat':'Bear Jerky'};
+const SMOKE={'Chinook Salmon':'Smoked Salmon',Steelhead:'Smoked Salmon',Venison:'Venison Jerky','Elk Meat':'Elk Jerky','Bear Meat':'Bear Jerky','Turkey Meat':'Turkey Jerky','Duck Meat':'Duck Jerky'};
 function smokeOut(n){return SMOKE[n]||(ITEMS[n]&&ITEMS[n].fish?'Smoked Fish':null)}
 function cabinMenu(){
   S.base=S.base||{};const b=S.base;

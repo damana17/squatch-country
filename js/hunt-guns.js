@@ -1,0 +1,129 @@
+/* ---------- Guns and small game ----------
+   Three guns, each for different game:
+     Rifle      (your .30-30 and its upgrades): deer, elk, bear, cougar. Ruins the meat on small game.
+     12-Gauge Shotgun: birds and squirrels at close range. Pellets spread, so you don't have to be dead on. No good on big game.
+     .22 Rifle: squirrels. Quiet, cheap rounds, but too light for anything bigger.
+   G swaps guns (on foot or in the scope). Small game: squirrels everywhere, turkeys in the fall, ducks only on the lakes. */
+Object.assign(ITEMS,{
+  'Shotgun':{buy:[140,1],desc:'12-gauge pump. Birds and squirrels inside 50 yards. Pellets spread, so aim is forgiving. Useless on big game.'},
+  'Shotgun Shells':{buy:[14,10],sell:1,desc:'Birdshot, box of 10.'},
+  '.22 Rifle':{buy:[65,1],desc:'Little bolt-action. Quiet. Squirrels only: too light for anything else.'},
+  '.22 Rounds':{buy:[6,25],sell:.2,desc:'Box of 25. Cheap and quiet.'},
+  'Squirrel Meat':{sell:10,raw:'Fried Squirrel',desc:'One small packet of meat.'},'Fried Squirrel':{en:22},'Squirrel Tail':{sell:3},
+  'Turkey Meat':{sell:34,raw:'Roast Turkey'},'Roast Turkey':{en:55},'Turkey Feathers':{sell:6},'Turkey Beard':{sell:25},
+  'Turkey Jerky':{sell:60,en:28},'Duck Jerky':{sell:50,en:26},'Duck Meat':{sell:26,raw:'Roast Duck'},'Roast Duck':{en:48},'Duck Feathers':{sell:5}
+});
+const SMALLK={
+  squirrel:{walk:1.5,run:7,det:.85,sc:1.5,fw:10,name:'squirrel',meat:['Squirrel Meat',1]},
+  turkey:{walk:1.2,run:5.4,det:1.3,sc:1.15,fw:18,name:'turkey',meat:['Turkey Meat',3]},
+  duck:{walk:.7,run:7.5,det:1.15,sc:1.15,fw:16,name:'duck',meat:['Duck Meat',2]}
+};
+const isSmall=k=>!!SMALLK[k];
+function smallStats(k){const m=rnd()<.5;return k==='squirrel'?{buck:m,pts:0,lb:Math.round(rr(10,16))/10,small:1}:k==='turkey'?{buck:m,pts:m?Math.round(rr(6,11)):0,lb:Math.round(m?rr(16,24):rr(8,12)),small:1}:{buck:m,pts:0,lb:Math.round(rr(18,32))/10,small:1}}
+
+/* --- the guns --- */
+const GUNS={
+  'Rifle':{item:null,ammo:()=>AMMOS,cd:.85,noise:22,kinds:['deer','elk','bear','cougar','squirrel','turkey','duck'],ruins:['squirrel','turkey','duck'],hint:'Big game. Ruins the meat on small game.'},
+  'Shotgun':{item:'Shotgun',ammo:()=>['Shotgun Shells'],cd:.6,noise:24,spread:1,range:4.4,kinds:['squirrel','turkey','duck'],hint:'Birds and squirrels, inside about 50 yards.'},
+  '.22 Rifle':{item:'.22 Rifle',ammo:()=>['.22 Rounds'],cd:.3,noise:8,kinds:['squirrel'],hint:'Squirrels. Quiet.'}
+};
+const ownsGun=n=>n==='Rifle'||!!inv(GUNS[n].item);
+const gunName=()=>{const g=S&&S.gun;return g&&GUNS[g]&&ownsGun(g)?g:'Rifle'};
+const gunNow=()=>GUNS[gunName()];
+const activeAmmo=()=>best(gunNow().ammo());
+const ammoCount=()=>gunNow().ammo().reduce((a,n)=>a+inv(n),0);
+function ammoWord(k){return k==='Ammo'?'rounds':k==='Shotgun Shells'?'shells':k==='.22 Rounds'?'.22s':k.toLowerCase()}
+function cycleGun(){
+  if(!S||!started||paused||(pov==='fp'&&fpKind!=='aim'))return;
+  const own=Object.keys(GUNS).filter(ownsGun);if(own.length<2)return toast(own.length?'Only the one gun. Gorge Hardware and the Carson Store sell a shotgun and a .22.':'');
+  S.gun=own[(own.indexOf(gunName())+1)%own.length];sfx.pick();hintCache='';
+  toast(`${S.gun}: ${gunNow().hint} ${ammoCount()?`${ammoCount()} loaded.`:'No ammo for it.'}`)}
+addEventListener('keydown',e=>{if(e.code==='KeyG'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!(e.target&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)))cycleGun()});
+// touch: a little gun button while you're in the scope
+(function(){const b=document.createElement('button');b.id='gunBtn';b.className='sign';b.hidden=true;b.style.cssText='position:fixed;right:20px;bottom:300px;z-index:30;padding:8px 12px;font-size:14px';
+  b.addEventListener('pointerdown',e=>{e.preventDefault();cycleGun();b.textContent=gunName()});document.body.appendChild(b)})();
+
+/* --- shot rules: which gun works on what --- */
+// returns null if the shot works, or {msg, kill?} if the gun can't do the job
+function gunRules(hit,G,dTiles){
+  const a=hit.a,k=a.k;
+  if(!G.kinds.includes(k)){
+    const gn=gunName();
+    return{msg:gn==='Shotgun'?'Birdshot stings it. All you did was make it mad and fast. Use the rifle on that.':'A .22 won\'t bring that down. It\'s gone.'}}
+  if(G.range&&dTiles>G.range)return{msg:'Pellets scattered and fell short. Too far for the shotgun. Get closer.'};
+  return null}
+
+/* --- sprites: squirrel, turkey, duck --- */
+const _dA=drawAnimal;
+drawAnimal=function(a,sx,sy){if(a.k==='squirrel')drawSquirrel(a,sx,sy);else if(a.k==='turkey')drawTurkey(a,sx,sy);else if(a.k==='duck')drawDuck(a,sx,sy);else _dA(a,sx,sy)};
+function drawSquirrel(a,sx,sy){const sc=SMALLK.squirrel.sc,op=p;p=op*sc;bx=sx-5*p;by=sy-8.6*p;fl=a.fx<0;fw=10;
+  const fur='#8a8478',belly='#d8d0bc',tail='#b0a894',dk='#4a4438',bob=a.sp>.3?Math.abs(Math.sin(a.anim*4))*-.9:0;
+  SHD(5,8,3.6,.7);
+  if(a.dead){E(fur,5,6.6,3,1.2,0,1);E(belly,5,7.1,2.2,.6,0,0);E(fur,7.8,6.9,1.1,.8,0,1);PG(tail,[[2.2,6.6],[.4,6],[.8,4.8],[2.8,5.4]]);LN(dk,.3,[[7.7,6.5],[8.1,6.5]]);p=op;return}
+  const up=a.sp<=.3&&Math.sin(T*.35+(a.x||0)*3)>-.2;                      // sits up on its haunches when still
+  const tw=Math.sin(T*3+a.x)*.5;
+  PG(tail,[[2.6,6],[.6,5.4+tw],[.2,2.6+tw],[1.4,.4+tw],[3.2,.8],[3.4,3.4],[3.6,5.6]],1);
+  LN('#c8c0a8',.3,[[1.4,.8+tw],[.8,3]]);
+  if(up){E(fur,4.6,5.8,2.2,2.3,.3,1);E(belly,5.4,6,1.2,1.7,.3,0);E(fur,6.6,3.6,1.4,1.2,0,1);PG(fur,[[6.2,2.7],[6.5,1.5],[7.2,2.4]],1);E('#d8a8a0',6.7,3.6,.3,.5,0,0);
+    E('#1a120c',7.4,3.2,.32,.34,0,0);E('#fff',7.3,3.1,.1,.1,0,0);E('#d89a8a',8,3.8,.3,.22,0,0);LN(dk,.45,[[6.2,6.8],[6.8,8]]);LN(dk,.45,[[4,7.4],[3.2,8.1]]);E(belly,7,5.1,.5,.5,0,0)}
+  else{E(fur,4.6,6.2+bob*.5,2.9,1.6,.08,1);E(belly,5,7,2.2,.6,0,0);E(fur,7.4,5.1+bob,1.3,1.2,0,1);PG(fur,[[7,4.2],[7.3,3.1],[8,4.1]],1);
+    E('#1a120c',8.1,4.9+bob,.3,.32,0,0);E('#fff',8,4.8+bob,.1,.1,0,0);E('#d89a8a',8.7,5.4+bob,.3,.22,0,0);
+    const s=Math.sin(a.anim*5)*(a.sp>.3?1:0);LN(dk,.45,[[3,7.2],[3+s,8.2]]);LN(dk,.45,[[6.4,7.4],[6.4-s,8.2]])}
+  p=op}
+function drawTurkey(a,sx,sy){const sc=SMALLK.turkey.sc,op=p;p=op*sc;bx=sx-9*p;by=sy-14.4*p;fl=a.fx<0;fw=18;
+  const tom=!!a.buck,body='#4a3020',bronze='#7a5230',tipc='#c8a86a',legs='#c8886a',st=Math.sin(a.anim*4)*(a.sp>.3?1:0);
+  SHD(9,14,6.6,1.1);
+  if(a.dead){E(body,9,12,5.4,2.4,0,1);E(bronze,9.4,11,3.6,1.2,0,0);PG(bronze,[[3.8,12],[.6,10],[1.4,8],[4.4,10.4]],1);LN('#6a4a30',.5,[[11,13.4],[13,15.2]]);LN('#6a4a30',.5,[[8,13.6],[9.6,15.4]]);E('#5a8ac0',14.2,12.6,.9,.8,0,1);LN('#7a5a3a',.4,[[12.8,12.2],[14,12.6]]);p=op;return}
+  // tail fan
+  const fan=tom&&a.sp<=.3&&Math.sin(T*.25+(a.x||0)*2)>.55;
+  if(fan){for(let i=0;i<7;i++){const an=-2.4+i*.45;PG(i%2?'#6a4a28':'#7a5a34',[[3.2,9],[3.2+Math.cos(an)*6.8,9+Math.sin(an)*6.8],[3.2+Math.cos(an+.4)*6.8,9+Math.sin(an+.4)*6.8]],1);LN(tipc,.5,[[3.2+Math.cos(an+.07)*6.4,9+Math.sin(an+.07)*6.4],[3.2+Math.cos(an+.37)*6.4,9+Math.sin(an+.37)*6.4]])}}
+  else{for(let i=0;i<4;i++)PG(i%2?'#5a3e22':'#6a4a28',[[4.6,9],[.6+i*.2,6.4+i*1.5],[1.2+i*.2,8.6+i*1.1],[5,10.4]],1);LN(tipc,.5,[[.8,7.6],[1.6,9.4]])}
+  E(body,8.4,9.2,4.6,3.1,-.1,1);E(bronze,8,8.2,3.6,1.7,-.15,0);for(let i=0;i<4;i++)LN('#2a1a0e',.35,[[5.8+i*1.3,8.2+i*.2],[6.2+i*1.3,10.8]],.6);
+  E(bronze,7,9.6,2.4,1.3,.4,0);LN('#2a1a0e',.4,[[5,10.2],[8.4,9.2]],.5);
+  // neck + head
+  LN('#a85a4a',1.6,[[11.4,8],[12.6,5.2],[13.2,3.4]]);LN('#7a8ab0',1.1,[[12,6.6],[13,4]],.7);E('#6a8ab8',13.6,2.8,1.05,.95,0,1);E('#c8302a',14.2,4.1,.5,.9,0,0);PG('#d8e0e8',[[12.9,2],[13.4,1.3],[14,2]],0);
+  E('#1a120c',14,2.6,.32,.3,0,0);E('#fff',13.9,2.5,.1,.1,0,0);PG('#d8b868',[[14.5,2.7],[15.6,3.3],[14.5,3.6]],1);
+  if(tom)LN('#1a120c',.7,[[11.6,9.2],[11.9,11.2],[11.7,12.2]]);   // beard
+  // legs
+  LN(legs,.7,[[8.4,12],[8.2+st,14]]);LN(legs,.7,[[9.8,12],[10.2-st,14]]);LN(legs,.4,[[8.2+st,14],[9+st,14.2]]);LN(legs,.4,[[10.2-st,14],[11,14.2]]);
+  p=op}
+function drawDuck(a,sx,sy){const sc=SMALLK.duck.sc,op=p,fly=!!a.fly&&!a.dead,lift=fly?7:0;p=op*sc;bx=sx-8*p;by=sy-10.4*p;fl=a.fx<0;fw=16;
+  const drake=!!a.buck,hen='#9a7a54',gray='#8a8a80',head=drake?'#1e6a3a':'#8a6a46',breast=drake?'#7a3a26':hen,beak=drake?'#e8c030':'#d89030';
+  if(fly)SHD(8,10,3.4,.6);else{const o=pc.globalAlpha;pc.globalAlpha=o*.55;LN('#e4f4fa',.5,[[1.6,9.8],[14.6,9.8]]);LN('#e4f4fa',.4,[[3,10.6],[12,10.6]]);pc.globalAlpha=o}
+  if(a.dead){E(drake?gray:hen,8,9.2,4.8,1.7,0,1);E('#e8e0cc',8,9.9,3.6,.6,0,0);E(head,12.6,9,1.3,1,0,1);PG(beak,[[13.6,9],[15,9.4],[13.6,9.8]],1);LN('#c88030',.5,[[5,9.8],[4,11]]);p=op;return}
+  const y0=-lift,fa=Math.sin(T*18+a.x)*(fly?1:0);
+  if(fly){const wy=fa*3.2;PG(drake?'#6a6a62':'#7a6040',[[7,6.6+y0],[3.8,3+wy+y0*.2],[5.4,2+wy+y0*.2],[9.4,6]],1);PG(drake?'#5a5a54':'#6a5034',[[8,6.8+y0],[5,10+wy*-1+y0*.2],[7,10.6-wy+y0*.2],[10,7.2+y0]],1)}
+  PG(gray,[[2.6,6.6+y0],[1,4.8+y0],[3.4,6+y0]],1);
+  E(drake?gray:hen,7.4,7.4+y0,4.8,2.3,-.05,1);E(breast,10.4,6.9+y0,2.1,1.7,0,0);if(drake)E('#2a4a8a',6.6,7+y0,1.8,.7,-.1,0);LN('#e8e0cc',.3,[[5,8.4+y0],[9.6,8.4+y0]],.7);
+  LN(head,1.5,[[11.6,6+y0],[12.1,4.4+y0]]);E(head,12.5,4+y0,1.4,1.25,0,1);if(drake)LN('#f4f4ee',.5,[[11.6,5.8+y0],[12.6,5.7+y0]]);
+  PG(beak,[[13.6,4.1+y0],[15.2,4.7+y0],[13.8,5.2+y0]],1);E('#1a120c',13,3.7+y0,.3,.28,0,0);E('#fff',12.9,3.6+y0,.1,.1,0,0);
+  if(fly){LN('#c88030',.5,[[7,9.4+y0],[8.6,10.4+y0]])}
+  p=op}
+
+/* --- small game keeps coming back: squirrels are everywhere, turkeys flock in the fall, ducks drop in on the lakes --- */
+function lakeNear(x,y,r){let b=null,bd=1e9;for(let yy=Math.floor(y-r);yy<=y+r;yy++)for(let xx=Math.floor(x-r);xx<=x+r;xx++){const t=at(xx,yy);if(t!==LK&&t!==DP)continue;const d=dist(xx+.5,yy+.5,x,y);if(d<bd&&d<=r){bd=d;b={x:xx+.5,y:yy+.5,d}}}return b}
+function newSmall(k,x,y,fly){const a={...smallStats(k),k,x,y,vx:0,vy:0,fx:rnd()<.5?1:-1,t:rnd()*3,flee:0,anim:rnd()*6,sp:0,dead:false};if(fly)a.fly=1;animals.push(a);return a}
+let smallT=0;
+function huntSmallTick(dt){
+  const gb=$('#gunBtn');if(gb){const on=pov==='fp'&&fpKind==='aim'&&isTouch&&Object.keys(GUNS).filter(ownsGun).length>1;if(gb.hidden===on)gb.hidden=!on;if(on&&gb.textContent!==gunName())gb.textContent=gunName()}
+  if(!started||paused||!S||S.scene||act()===1)return;smallT-=dt;if(smallT>0)return;smallT=5;
+  // squirrels: always plenty close enough to find
+  const near=animals.filter(a=>!a.dead&&a.k==='squirrel'&&dist(a.x,a.y,pl.x,pl.y)<34);
+  if(near.length<9&&animals.filter(a=>!a.dead&&a.k==='squirrel').length<40){const an=rnd()*6.283,r=rr(17,30),x=pl.x+Math.cos(an)*r,y=pl.y+Math.sin(an)*r,t=at(Math.floor(x),Math.floor(y));if(t===F&&farFromCamp(x,y))newSmall('squirrel',Math.floor(x)+.5,Math.floor(y)+.5)}
+  // turkeys: a flock wanders in during fall
+  if(season()==='Fall'&&animals.filter(a=>!a.dead&&a.k==='turkey'&&dist(a.x,a.y,pl.x,pl.y)<40).length<4&&rnd()<.25){const an=rnd()*6.283,r=rr(20,32),x=pl.x+Math.cos(an)*r,y=pl.y+Math.sin(an)*r,t=at(Math.floor(x),Math.floor(y));
+    if((t===G||t===F)&&farFromCamp(x,y)){const n=2+Math.floor(rnd()*3);for(let i=0;i<n;i++)newSmall('turkey',Math.floor(x)+.5+rr(-1.5,1.5),Math.floor(y)+.5+rr(-1.5,1.5))}}
+  // ducks: a pair drops in on a lake you're near
+  const lk=lakeNear(pl.x,pl.y,26);
+  if(lk&&animals.filter(a=>!a.dead&&a.k==='duck'&&dist(a.x,a.y,pl.x,pl.y)<30).length<3&&rnd()<.3){const w=lakeNear(lk.x+rr(-4,4),lk.y+rr(-4,4),5);if(w&&farFromCamp(w.x,w.y)){const d=newSmall('duck',w.x+rr(-14,-8),w.y+rr(-10,10),true);lureTo(d,w.x,w.y,.4,true);const d2=newSmall('duck',d.x+1,d.y+1,true);lureTo(d2,w.x+rr(-1,1),w.y+rr(-1,1),.4,true)}}
+}
+const _huntTick=huntTick;huntTick=function(dt){_huntTick(dt);huntSmallTick(dt)};
+
+/* --- field dressing small game --- */
+function dressSmall(a){
+  const K=SMALLK[a.k];if(!useEnergy(2))return;animals.splice(animals.indexOf(a),1);if(!a.grade)huntGrade(a,'heart');xp('Hunting',3);
+  const ruined=!!a.ruined;let msg='';
+  if(a.k==='squirrel'){if(!ruined){give('Squirrel Meat',1);msg='A packet of squirrel meat. Fried up right, it\'s mighty fine.'}else msg='The rifle left nothing worth keepin\' but the tail.';give('Squirrel Tail');S.time+=5}
+  else if(a.k==='turkey'){if(!ruined){const n=K.meat[1]+(a.meatAdj>0?1:0);give('Turkey Meat',n);msg=`${n} packs of turkey. Thanksgiving came early.`}else msg='A rifle round through a turkey doesn\'t leave much. Just feathers.';give('Turkey Feathers',2);if(a.buck&&a.pts>=6){give('Turkey Beard');msg+=' You cut off the beard.'}S.time+=10}
+  else{if(!ruined){const n=K.meat[1]+(a.meatAdj>0?1:0);give('Duck Meat',n);msg=`${n} packs of duck. Wet but worth it.`}else msg='Nothin\' left but feathers.';give('Duck Feathers',2);S.time+=8}
+  toast(msg);dayLog.meat++}

@@ -20,7 +20,7 @@ function woodKnock(){
   else{sqCheck=0;if(sq)sq.tx=pl.x+rr(-3,3),sq.ty=pl.y+rr(-3,3)}
 }
 function getAction(){
-  if(pov==='fp'&&fpKind==='aim')return{label:bestAmmo()?`Fire (${inv(bestAmmo())} ${bestAmmo()==='Ammo'?'rounds':bestAmmo().toLowerCase()})`:'Fire (no ammo)',fn:fpFire};
+  if(pov==='fp'&&fpKind==='aim')return{label:activeAmmo()?`Fire (${inv(activeAmmo())} ${ammoWord(activeAmmo())})`:'Fire (no ammo)',fn:fpFire};
   if(pov==='fp'&&fpKind==='cam')return{label:'Snap a picture',fn:fpSnap};
   if(pov==='fp'&&fpKind==='fish')return fxAction();
   if(S.scene)return sceneAction();
@@ -56,7 +56,7 @@ function toolAction(){
   const ex=extraToolAction(curTool());if(ex)return ex;
   switch(curTool()){
     case'Rod':return mode==='foot'||mode==='canoe'?{label:'Raise the rod',fn:fxRaise}:null;
-    case'Rifle':return mode==='foot'?{label:'Raise the rifle',fn:()=>enterFP('aim')}:null;
+    case'Rifle':return mode==='foot'?{label:`Raise the ${gunName().toLowerCase().replace('shotgun','shotgun')}`,fn:()=>enterFP('aim')}:null;
     case'Camera':{const lm=act()!==1&&nearLandmark();if(lm)return{label:`Frame a shot of ${LANDMARKS[lm].name}`,fn:()=>photoShoot(lm)};return{label:'Look through the camera',fn:()=>enterFP('cam')}}
     case'Eat':return{label:'Eat',fn:eat};
     case'Bait':return mode==='foot'?{label:'Set out donuts',fn:placeBait}:null;
@@ -98,7 +98,7 @@ function landSpot(){
 }
 function ashore(l){S.canoe.x=pl.x;S.canoe.y=pl.y;mode='foot';pl.x=l.x;pl.y=l.y;hudCache=''}
 function pickBush(x,y){if(act()!==1&&season()==='Winter')return toast('Bushes are bare. Berries come back in summer.');if(!useEnergy(1))return;const n=forageLuck(ripe()?2+Math.floor(rnd()*3)+Math.floor((lv('Foraging')-1)/3):1);xp('Foraging',3*n);addShady(.3);S.picked[x+','+y]=1;give('Huckleberries',n);S.st.berries+=n;sfx.pick();toast(`Picked ${n} huckleberries. Mmm, tart.`);if(S.st.berries>=20)award('berries')}
-function dress(a){if(!useEnergy(lv('Hunting')>=6?4:8))return;animals.splice(animals.indexOf(a),1);if(!a.grade)huntGrade(a,a.wound||'heart');const ex=huntMeatBonus()+(a.meatAdj||0);huntRecord(a);xp('Hunting',10);if(a.buck&&(a.k==='elk'||a.pts>=2)){give(a.k==='elk'?'Bull Elk Head':'Buck Head');setTimeout(()=>toast('You saved the head for a mount. Hang it in your cabin or sell it.'),1500)}if(a.k==='elk'){give('Elk Meat',4+ex);give('Elk Hide');toast(`${4+ex} packs of elk meat and a hide. Freezer\'s gonna be full.`);}else if(a.k==='bear'){give('Bear Meat',3+ex);give('Bear Hide');toast(`${3+ex} packs of bear meat and a bear hide. Smells like a wet couch.`)}else if(a.k==='cougar'){give('Cougar Pelt');toast('A cougar pelt. Carson pays best for hides.')}else{give('Venison',2+ex);give('Deer Hide');toast(`${2+ex} packs of venison and a hide. Good eatin\'.`)}dayLog.meat++;S.time+=lv('Hunting')>=6?10:20}
+function dress(a){if(isSmall(a.k))return dressSmall(a);if(!useEnergy(lv('Hunting')>=6?4:8))return;animals.splice(animals.indexOf(a),1);if(!a.grade)huntGrade(a,a.wound||'heart');const ex=huntMeatBonus()+(a.meatAdj||0);huntRecord(a);xp('Hunting',10);if(a.buck&&(a.k==='elk'||a.pts>=2)){give(a.k==='elk'?'Bull Elk Head':'Buck Head');setTimeout(()=>toast('You saved the head for a mount. Hang it in your cabin or sell it.'),1500)}if(a.k==='elk'){give('Elk Meat',4+ex);give('Elk Hide');toast(`${4+ex} packs of elk meat and a hide. Freezer\'s gonna be full.`);}else if(a.k==='bear'){give('Bear Meat',3+ex);give('Bear Hide');toast(`${3+ex} packs of bear meat and a bear hide. Smells like a wet couch.`)}else if(a.k==='cougar'){give('Cougar Pelt');toast('A cougar pelt. Carson pays best for hides.')}else{give('Venison',2+ex);give('Deer Hide');toast(`${2+ex} packs of venison and a hide. Good eatin\'.`)}dayLog.meat++;S.time+=lv('Hunting')>=6?10:20}
 function eat(){if(!Object.keys(S.inv).some(k=>ITEMS[k]&&ITEMS[k].en)&&inv('Beer'))return drinkBeer();const foods=Object.keys(S.inv).filter(k=>ITEMS[k]&&ITEMS[k].en).sort((a,b)=>ITEMS[b].en-ITEMS[a].en);if(!foods.length)return toast("Pack's empty. Darlene's got jerky.");if(S.energy>=99)return toast("You're stuffed.");const f=foods[0];give(f,-1);const en=Math.round(ITEMS[f].en*(1+.04*(lv('Cooking')-1))*(cabinHas('stove')?1.1:1));S.energy=Math.min(100,S.energy+en);sfx.pick();toast(`Ate ${f}. +${en} energy`)}
 function placeBait(){const dk=bestDonut();if(!dk)return toast('No donuts. Darlene sells \'em, squatch-grade.');give(dk,-1);bait={x:pl.x+pl.dx*.6,y:pl.y+pl.dy*.6,k:dk};toast(dark()>.3?'Box of donuts set out. Now hunker down and hush.':'Donuts are out. He only comes after dark.')}
 function sleepAsk(){if(act()===1)return say('Bud','Sleep? We came out here to hunt Bigfoot!');if(winterNoCamp())return;say('Hit the hay?','Sleep till 6 AM. The game saves when you sleep.',[['Sleep','sleep'],['Not yet','close']],{sleep:()=>{closeModal();endDay(false)}})}

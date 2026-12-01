@@ -15,7 +15,7 @@ function animalFrame(a,q){
   p=q.s/16;const o={k:a.k,dead:a.dead,sp:a.sp,anim:a.anim,fx:a.fxs||1,buck:a.buck,pts:a.pts,src:a};
   drawAnimal(o,q.x,q.bot);a.hz=o.hz;a.chest=o.chest;a.pose=o.pose;
   // drawAnimal leaves bx/by where it put the sprite; p is back to the base scale
-  const sc=a.k==='elk'?1.3:a.k==='bear'?1.25:1;return{bx,by,u:p*sc,flip:o.fx<0,fw:a.k==='bear'||a.k==='cougar'?18:16}
+  const sm=SMALLK[a.k],sc=sm?sm.sc:a.k==='elk'?1.3:a.k==='bear'?1.25:1;return{bx,by,u:p*sc,flip:o.fx<0,fw:sm?sm.fw:a.k==='bear'||a.k==='cougar'?18:16}
 }
 // Which part of the animal, in sprite units, and whether it's a kill shot. g widens the kill zone (better rifle/ammo).
 function shotPart(a,x,y,g){
@@ -37,14 +37,18 @@ const PART_TXT={head:'Head shot. Dropped right there.',neck:'Neck shot. Down whe
 const WOUND_TXT={lung:'Lung shot! It bolts, but it won\'t go far. Follow the pink, frothy blood.',liver:'Liver hit. It humps up and walks off. Give it time before you follow.',gut:'Gut shot! It hunches up and bolts. Give it time, then follow the blood.',hind:'Hit in the hindquarter. It\'s runnin\' hard. Follow the blood trail.',leg:'Leg hit. It\'s limpin\' off fast. Follow the blood and finish it.',antler:'You clipped the antler. Chips fly and it\'s gone, unhurt.'};
 
 // Find what the crosshair is on: nearest animal whose drawn pixels cover the center of the scope
-function scopeTarget(ammoK){
+const PELLETS=[[0,0],[.5,0],[-.5,0],[0,.5],[0,-.5],[.35,.35],[-.35,.35],[.35,-.35],[-.35,-.35],[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]];
+function scopeTarget(ammoK,spread){
   const cx=RW/2,cy=RH/2,list=[];
   for(const a of animals){if(a.dead)continue;const q=fpScreen(a.x,a.y);if(q)list.push({a,q})}
   list.sort((m,n)=>m.q.d-n.q.d);
   for(const{a,q}of list){
     // the bullet drops, drifts in the wind, and a moving animal keeps moving while it flies
-    const ap=huntAimPoint(a,q),fr=pixelHit(()=>animalFrame(a,ap.q2),ap.x,ap.y);if(!fr)continue;
-    let x=(ap.x-fr.bx)/fr.u;if(fr.flip)x=fr.fw-x;const y=(ap.y-fr.by)/fr.u;
+    const ap=huntAimPoint(a,q);let fr=null,ox=ap.x,oy=ap.y;
+    if(spread){const rad=(.22+.2*q.d)*ap.q2.s;for(const[px,py]of PELLETS){ox=ap.x+px*rad;oy=ap.y+py*rad;fr=pixelHit(()=>animalFrame(a,ap.q2),ox,oy);if(fr)break}}
+    else fr=pixelHit(()=>animalFrame(a,ap.q2),ap.x,ap.y);
+    if(!fr)continue;
+    let x=(ox-fr.bx)/fr.u;if(fr.flip)x=fr.fw-x;const y=(oy-fr.by)/fr.u;
     return{a,q,part:huntPart(a,x,y,gunHB(ammoK))};
   }
   return null;

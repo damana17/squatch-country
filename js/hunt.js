@@ -63,6 +63,7 @@ function huntAimPoint(a,q){
 function huntFacing(a){const hx=a.hx||a.vx||0,hy=a.hy||a.vy||0,L=Math.hypot(hx,hy);if(L<.01)return 0;return(hx*Math.cos(cam.h)+hy*Math.sin(cam.h))/L}
 // split the vitals and account for the angle
 function huntPart(a,x,y,g){
+  if(isSmall(a.k))return'heart';
   const f=huntFacing(a);if(Math.abs(f)>.85){const p0=shotPart(a,x,y,g);return['head','neck','antler'].includes(p0)?p0:'gut'}
   const shift=f>.45?1.4:f<-.45?-1.4:0,part=shotPart(a,x+shift,y,g),xs=x+shift;
   const mid=a.k==='bear'?6.5:a.k==='cougar'?5.5:6.9,back=a.k==='bear'?8:a.k==='cougar'?8:6.4;
