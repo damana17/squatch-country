@@ -23,9 +23,9 @@ function smallStats(k){const m=rnd()<.5;return k==='squirrel'?{buck:m,pts:0,lb:M
 
 /* --- the guns --- */
 const GUNS={
-  'Rifle':{item:null,ammo:()=>AMMOS,cd:.85,noise:22,kinds:['deer','elk','bear','cougar','squirrel','turkey','duck'],ruins:['squirrel','turkey','duck'],hint:'Big game. Ruins the meat on small game.'},
-  'Shotgun':{item:'Shotgun',ammo:()=>['Shotgun Shells'],cd:.6,noise:24,spread:1,range:4.4,kinds:['squirrel','turkey','duck'],hint:'Birds and squirrels, inside about 50 yards.'},
-  '.22 Rifle':{item:'.22 Rifle',ammo:()=>['.22 Rounds'],cd:.3,noise:8,kinds:['squirrel'],hint:'Squirrels. Quiet.'}
+  'Rifle':{zoom:3,scope:1,item:null,ammo:()=>AMMOS,cd:.85,noise:22,kinds:['deer','elk','bear','cougar','squirrel','turkey','duck'],ruins:['squirrel','turkey','duck'],hint:'Big game. Ruins the meat on small game.'},
+  'Shotgun':{zoom:1.35,scope:0,item:'Shotgun',ammo:()=>['Shotgun Shells'],cd:.6,noise:24,spread:1,range:4.4,kinds:['squirrel','turkey','duck'],hint:'Birds and squirrels, inside about 50 yards.'},
+  '.22 Rifle':{zoom:2,scope:1,item:'.22 Rifle',ammo:()=>['.22 Rounds'],cd:.3,noise:8,kinds:['squirrel'],hint:'Squirrels. Quiet.'}
 };
 const ownsGun=n=>n==='Rifle'||!!inv(GUNS[n].item);
 const gunName=()=>{const g=S&&S.gun;return g&&GUNS[g]&&ownsGun(g)?g:'Rifle'};
@@ -127,3 +127,22 @@ function dressSmall(a){
   else if(a.k==='turkey'){if(!ruined){const n=K.meat[1]+(a.meatAdj>0?1:0);give('Turkey Meat',n);msg=`${n} packs of turkey. Thanksgiving came early.`}else msg='A rifle round through a turkey doesn\'t leave much. Just feathers.';give('Turkey Feathers',2);if(a.buck&&a.pts>=6){give('Turkey Beard');msg+=' You cut off the beard.'}S.time+=10}
   else{if(!ruined){const n=K.meat[1]+(a.meatAdj>0?1:0);give('Duck Meat',n);msg=`${n} packs of duck. Wet but worth it.`}else msg='Nothin\' left but feathers.';give('Duck Feathers',2);S.time+=8}
   toast(msg);dayLog.meat++}
+
+/* --- open sights: no scope on a shotgun. A bead on the rib, and a ring showing where the pattern lands at the nearest bird or squirrel. --- */
+function drawSights(vw,vh,cx,cy){
+  const u=dpr,k=vw/RW,G=gunNow();ctx.save();
+  // pattern ring at the range of whatever's close to the line of fire
+  let best=null,bd=1e9;for(const a of animals){if(a.dead)continue;const q=fpScreen(a.x,a.y);if(!q||Math.abs(q.x-RW/2)>RW*.28||q.d>40)continue;if(q.d<bd){bd=q.d;best=q}}
+  if(best&&G.spread){const rad=(.22+.2*best.d)*best.s*k,ok=best.d<=G.range;ctx.strokeStyle=ok?'rgba(243,220,143,.55)':'rgba(224,80,48,.55)';ctx.lineWidth=Math.max(1.5,1.5*u);ctx.setLineDash([5*u,6*u]);ctx.beginPath();ctx.arc(cx,cy,Math.min(rad,vh*.4),0,6.283);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=ok?'#f3dc8f':'#e05030';ctx.font=`${Math.round(12*u)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='center';ctx.fillText(ok?`${Math.round(best.d*YD)} yd`:`${Math.round(best.d*YD)} yd: too far`,cx,cy-Math.min(rad,vh*.4)-8*u)}
+  // barrel and rib running up from the bottom to the bead
+  const by0=cy+9*u,bw0=vw*.04,bw1=5*u;
+  const g=ctx.createLinearGradient(cx-bw0,0,cx+bw0,0);g.addColorStop(0,'#1a1a1d');g.addColorStop(.35,'#4a4c52');g.addColorStop(.5,'#2e3036');g.addColorStop(1,'#141416');
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(cx-bw0,vh);ctx.lineTo(cx-bw1,by0+6*u);ctx.lineTo(cx+bw1,by0+6*u);ctx.lineTo(cx+bw0,vh);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#8a8d96';ctx.lineWidth=Math.max(1,1.4*u);ctx.beginPath();ctx.moveTo(cx,vh);ctx.lineTo(cx,by0+6*u);ctx.stroke();            // the rib
+  ctx.strokeStyle='#0c0c0e';ctx.lineWidth=Math.max(1,1.6*u);ctx.beginPath();ctx.moveTo(cx-bw0,vh);ctx.lineTo(cx-bw1,by0+6*u);ctx.moveTo(cx+bw0,vh);ctx.lineTo(cx+bw1,by0+6*u);ctx.stroke();
+  // wood foregrip at the bottom corners
+  ctx.fillStyle='#5a3a22';ctx.fillRect(cx-bw0*1.5,vh-14*u,bw0*3,14*u);ctx.fillStyle='#7a4e2c';ctx.fillRect(cx-bw0*1.5,vh-14*u,bw0*3,4*u);
+  // front bead
+  ctx.fillStyle='#0c0c0e';ctx.beginPath();ctx.arc(cx,by0,5.5*u,0,6.283);ctx.fill();ctx.fillStyle='#f6d36a';ctx.beginPath();ctx.arc(cx,by0,3.6*u,0,6.283);ctx.fill();ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.arc(cx-1*u,by0-1*u,1.1*u,0,6.283);ctx.fill();
+  ctx.restore()}

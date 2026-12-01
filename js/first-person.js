@@ -20,7 +20,7 @@ function drawPeak(g,cx,base,w,hgt,k,env){
 }
 function litAt(x,y,d,lat){const dk_=dark();if(dk_<.02)return 1;const amb=1-dk_;let L=0;if(fpKind==='drive'){if(d<18&&Math.abs(lat)<d*.32+.6)L=(1-d/18)*.95}else{const LR=lightR(1);if(d<LR)L=(1-d/LR)*lightStr()}const fd=dist(x,y,fireAt()[0],fireAt()[1]);if(fd<5)L=Math.max(L,(1-fd/5)*.9);return amb+(1-amb)*Math.min(1,L)}
 function updCam(){const baseF=Math.max(RW*.72,RH*.5);cam.x=pl.x;cam.y=pl.y;
-  if(fpKind==='aim'){cam.f=baseF*3;cam.eye=1.15;cam.hz=RH*(.5+cam.pitch)+cam.kick*RH*3}
+  if(fpKind==='aim'){cam.f=baseF*gunNow().zoom;cam.eye=1.15;cam.hz=RH*(.5+cam.pitch)+cam.kick*RH*3}
   else if(fpKind==='cam'){cam.f=baseF*1.3;cam.eye=1.3;cam.hz=RH*(.5+cam.pitch)}
   else if(fpKind==='fish'){cam.f=baseF*1.05;cam.eye=1.45;cam.hz=RH*(.5+cam.pitch)}
   else{cam.f=baseF*.95;cam.eye=1.7;cam.h=S.truck.h;const t=tAt(pl.x,pl.y),sp=Math.abs(tv);cam.kick*=.9;cam.hz=RH*.47+cam.kick*RH*4+(t===MD?Math.sin(T*23)*Math.min(1,sp/5)*RH*.008:Math.sin(T*31)*Math.min(1,sp/10)*RH*.002)}}
@@ -104,12 +104,14 @@ function drawRadar(vw,vh){
 }
 function drawScope(vw,vh){
   const R=Math.min(vw,vh)*.44,cx=vw/2,cy=vh/2;ctx.save();
+  if(!gunNow().scope)drawSights(vw,vh,cx,cy);else{
   const gr=ctx.createRadialGradient(cx,cy,R*.72,cx,cy,R);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.75)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.fill();
   ctx.fillStyle='#070707';ctx.beginPath();ctx.rect(0,0,vw,vh);ctx.arc(cx,cy,R,0,6.283);ctx.fill('evenodd');
   ctx.strokeStyle='#111';ctx.lineWidth=Math.max(1,1.3*dpr);ctx.beginPath();ctx.moveTo(cx-R,cy);ctx.lineTo(cx-R*.05,cy);ctx.moveTo(cx+R*.05,cy);ctx.lineTo(cx+R,cy);ctx.moveTo(cx,cy-R);ctx.lineTo(cx,cy-R*.05);ctx.moveTo(cx,cy+R*.05);ctx.lineTo(cx,cy+R);ctx.stroke();
   ctx.lineWidth=Math.max(2,5*dpr);ctx.beginPath();ctx.moveTo(cx-R,cy);ctx.lineTo(cx-R*.45,cy);ctx.moveTo(cx+R*.45,cy);ctx.lineTo(cx+R,cy);ctx.moveTo(cx,cy+R*.45);ctx.lineTo(cx,cy+R);ctx.stroke();
   ctx.fillStyle='#111';for(let i=1;i<5;i++){const o=R*.08*i;for(const[x,y]of[[cx-o,cy],[cx+o,cy],[cx,cy+o]])ctx.fillRect(x-1.5*dpr,y-1.5*dpr,3*dpr,3*dpr)}
   ctx.strokeStyle='#1c1c1c';ctx.lineWidth=R*.05;ctx.beginPath();ctx.arc(cx,cy,R+R*.025,0,6.283);ctx.stroke();
+  }
   ctx.fillStyle='#f3dc8f';ctx.font=`${Math.round(15*dpr)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillText(`${gunName()}: ${ammoCount()} ${activeAmmo()?ammoWord(activeAmmo()):'rounds'}${activeAmmo()==='Premium Ammo'||activeAmmo()==='Match Ammo'?' ('+activeAmmo()+')':''}${Object.keys(GUNS).filter(ownsGun).length>1?(isTouch?'':'  [G] swap'):''}`,16*dpr,vh-(isTouch?236:24)*dpr);
   ctx.restore();
 }
