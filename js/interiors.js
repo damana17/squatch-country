@@ -142,7 +142,6 @@ const INTERIOR_ACTS={
 };
 // Hooked into sceneAction and drawFurn in js/towns.js
 function interiorCands(sc,c,d,cand){const s=sc.spots&&sc.spots[c];if(s)cand(d+.05,s[0],()=>INTERIOR_ACTS[s[1]](c))}
-function drawCat(sx,sy){bx=sx-8*p;by=sy-11*p;fl=Math.sin(T*.4)>0;fw=16;SHD(8,10.6,5,1.2);E('#e08a3a',8,8,4.4,2.6);E('#e08a3a',11.6,5.4,2.6,2.4);PG('#e08a3a',[[10,4],[10.6,1.6],[11.8,3.6]]);PG('#e08a3a',[[12.4,3.6],[13.2,1.6],[13.6,4.2]]);LN('#e08a3a',1.1,[[4,8],[2,5+Math.sin(T*2)],[2.6,3]]);E('#2a2a2a',11,5.2,.4,.6,0,0);E('#2a2a2a',12.8,5.2,.4,.6,0,0);LN('#b8682a',.5,[[6,7],[6,10]],.6);LN('#b8682a',.5,[[8,6.6],[8,10.4]],.6)}
 function drawFurnX(sc,c,x,y,r){
   switch(c){
     case'H':RR('#6a4a30',.5,1,15,14,1);for(let row=0;row<3;row++)for(let i=0;i<4;i++)RR(['#c8402a','#e8c030','#2a6ad8','#5a9a3a','#d8d0b8','#8a5a3a'][Math.floor(r()*6)],1.8+i*3.4,2.4+row*4,2.6,3,.5,0);break;

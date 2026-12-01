@@ -150,7 +150,7 @@ Each painter checks these and changes its look. A building that ignores them loo
 - **Real geography.** It goes where it really is in Skamania County and the Gifford Pinchot, and looks like it: basalt for the Gorge, lava rock near Mt. St. Helens, meadows and huckleberries up high.
 
 ### 6.6 Wildlife
-**Storybook style:** real anatomy, cartoon finish. Shapes, proportions and colors come from the real animal; the finish (ink line, simple tones, lively eyes) makes it feel hand-drawn. Not stiff geometry, not flat color, not a mascot. Mockup: `mockups/wildlife.html`.
+**Storybook style:** real anatomy, cartoon finish. Shapes, proportions and colors come from the real animal; the finish (ink line, simple tones, lively eyes) makes it feel hand-drawn. Not stiff geometry, not flat color, not a mascot. Game code: `js/animals.js` (use its `anGroup`, `anLimb` and `anPose` for any new animal). Mockup: `mockups/wildlife.html`.
 
 **The cartoon finish (every animal):**
 - **One bold ink outline** (`#24160c`) around the whole silhouette, never between its parts. Draw the ink silhouette of all parts first, then the fills on top.

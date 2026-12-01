@@ -88,7 +88,8 @@ Keep the right version (or combine both), delete the marker lines, then `git add
 | `js/towns.js` | Building interiors (grocery, diner, saloon, jail) and how buildings are drawn |
 | `js/story.js` | Story mode, story panels, goals, acts 1-4 |
 | `js/character.js` | Character & outfits, skills, calendar, economy, crew, cabin |
-| `js/wildlife.js` | Hound, bears, cougars, rival, Cletus & the creek |
+| `js/wildlife.js` | Hound, bears, cougars, rival, Cletus & the creek (behavior; drawing is in `js/animals.js`) |
+| `js/animals.js` | How every animal is drawn (deer, elk, bear, cougar, hound, cat) in the storybook style from THEME.md. Keeps each sprite's old frame so hunting hit zones still line up |
 | `js/events.js` | 1980 flashback, festivals |
 | `js/extras.js` | Extra items and glue code |
 | `js/bar-games.js` | Bar games |
