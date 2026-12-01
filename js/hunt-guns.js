@@ -168,15 +168,74 @@ function drawBowSights(vw,vh,cx,cy){
   ctx.font=`${Math.round(11*u)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='left';
   [[0,'0'],[3,3],[4.5,4.5],[6,6]].forEach(([d,lab],i)=>{const off=d?bowDrop(d,1)*cam.f/d*k:0,y=cy+off;ctx.fillStyle=['#e8402a','#8bd84a','#f3dc8f','#6ac8f0'][i];ctx.beginPath();ctx.arc(cx,y,3.2*u,0,6.283);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=u;ctx.stroke();if(d)ctx.fillText(`${Math.round(d*YD)} yd`,cx+9*u,y+4*u)});
   ctx.strokeStyle='rgba(20,20,20,.75)';ctx.lineWidth=Math.max(1.5,2*u);ctx.beginPath();ctx.arc(cx,cy+bowDrop(3,1)*cam.f/3*k*.5,Math.max(22*u,bowDrop(6,1)*cam.f/6*k*.6),0,6.283);ctx.stroke();
-  // riser and limbs on the left, string pulled back as you draw
-  const sx=vw*.17,pull=pw*vw*.2+(Math.random()-.5)*shake*3*u,ny=vh*.66;
-  ctx.strokeStyle='#17110c';ctx.lineWidth=11*u;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(sx+vw*.02,vh*.04);ctx.quadraticCurveTo(sx-vw*.07-pw*vw*.02,vh*.5,sx+vw*.02,vh*1.02);ctx.stroke();
-  ctx.strokeStyle='#4a3a2a';ctx.lineWidth=4*u;ctx.stroke();
-  ctx.strokeStyle='rgba(235,230,215,.85)';ctx.lineWidth=Math.max(1,1.4*u);ctx.beginPath();ctx.moveTo(sx+vw*.02,vh*.04);ctx.lineTo(sx+pull*.6+vw*.02,ny);ctx.lineTo(sx+vw*.02,vh*1.02);ctx.stroke();
-  // arrow from the string to the pin
-  const nx=sx+pull*.6+vw*.02,tipx=cx-10*u,tipy=cy+16*u;ctx.strokeStyle='#d8c8a0';ctx.lineWidth=Math.max(2,3*u);ctx.beginPath();ctx.moveTo(nx,ny);ctx.lineTo(tipx,tipy);ctx.stroke();
-  ctx.fillStyle='#e8402a';ctx.beginPath();ctx.arc(nx+(tipx-nx)*.08,ny+(tipy-ny)*.08,3*u,0,6.283);ctx.fill();
-  ctx.fillStyle='#8a8f98';ctx.beginPath();ctx.moveTo(tipx,tipy);ctx.lineTo(tipx-14*u*(tipx-nx)/Math.hypot(tipx-nx,tipy-ny),tipy-14*u*(tipy-ny)/Math.hypot(tipx-nx,tipy-ny)-4*u);ctx.lineTo(tipx-14*u*(tipx-nx)/Math.hypot(tipx-nx,tipy-ny),tipy-14*u*(tipy-ny)/Math.hypot(tipx-nx,tipy-ny)+4*u);ctx.closePath();ctx.fill();
+  // first-person compound bow, like looking down your own arm: near-vertical riser, sight ring beside it, string running down toward your face, arrow cutting in from the lower right
+  const rx=cx+vw*.07,top=vh*-.02,bot=vh*1.02,rt=cy-vh*.3,rb=cy+vh*.26,hx=rx,hy=cy+vh*.2;ctx.lineCap='round';ctx.lineJoin='round';
+  const P=(pts,c,w)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)ctx.lineTo(pts[i],pts[i+1]);ctx.stroke()};
+  const shk=(Math.random()-.5)*shake*2*u,stx=rx+vw*.03+pw*vw*.035+shk,sty=cy+vh*.1;
+  // sight bracket and ring (the pins sit inside it)
+  const sr=Math.max(22*u,bowDrop(6,1)*cam.f/6*k*.6),sy=cy+bowDrop(3,1)*cam.f/3*k*.5;
+  P([rx-vw*.02,sy,cx+sr+3*u,sy],'#17171a',5*u);P([rx-vw*.012,sy-vh*.05,rx-vw*.012,sy+vh*.05],'#2a2a30',6*u);
+  ctx.strokeStyle='#0c0c0e';ctx.lineWidth=Math.max(3,4*u);ctx.beginPath();ctx.arc(cx,sy,sr+2*u,0,6.283);ctx.stroke();ctx.strokeStyle='#3a3a42';ctx.lineWidth=Math.max(1.5,2*u);ctx.stroke();
+  // limbs: up and down from the riser, tips with cams
+  const lw=vw*.016,cam1=[rx+vw*.045,top+vh*.05],cam2=[rx+vw*.045,bot-vh*.05],cr=Math.max(11*u,vw*.016);
+  P([rx,rt,rx+vw*.02,top+vh*.14,cam1[0]-cr*.3,cam1[1]],'#141417',lw);P([rx,rb,rx+vw*.02,bot-vh*.14,cam2[0]-cr*.3,cam2[1]],'#141417',lw);
+  P([rx+lw*.2,rt-vh*.02,rx+vw*.021,top+vh*.14],'#e6d23a',2.2*u);
+  // riser: thick black machined handle with a cut-out window
+  ctx.fillStyle='#141417';ctx.beginPath();ctx.moveTo(rx-vw*.012,rt);ctx.lineTo(rx+vw*.016,rt-vh*.02);ctx.lineTo(rx+vw*.02,rb);ctx.lineTo(rx-vw*.004,rb+vh*.03);ctx.lineTo(rx-vw*.02,cy+vh*.05);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#4a4c52';ctx.beginPath();ctx.ellipse(rx+vw*.002,cy-vh*.2,vw*.005,vh*.06,0,0,6.283);ctx.fill();ctx.fillStyle='#141417';ctx.beginPath();ctx.ellipse(rx+vw*.003,cy-vh*.2,vw*.0028,vh*.05,0,0,6.283);ctx.fill();
+  // cams
+  [cam1,cam2].forEach(c=>{ctx.fillStyle='#1c1c20';ctx.beginPath();ctx.arc(c[0],c[1],cr,0,6.283);ctx.fill();ctx.strokeStyle='#8a8f98';ctx.lineWidth=Math.max(1.5,2*u);ctx.stroke();ctx.fillStyle='#d0d3da';ctx.beginPath();ctx.arc(c[0],c[1],cr*.3,0,6.283);ctx.fill()});
+  // string: two strands with a slight belly toward you, dark serving at the nock point and cam ends, and a nock bead
+  const bel=(vw*.004+pw*vw*.01);
+  P([cam1[0]+cr*.3,cam1[1],stx+bel,sty,cam2[0]+cr*.3,cam2[1]],'rgba(20,16,12,.45)',Math.max(2.4,3*u));
+  P([cam1[0]+cr*.3,cam1[1],stx+bel,sty,cam2[0]+cr*.3,cam2[1]],'rgba(236,230,208,.95)',Math.max(1.4,1.8*u));
+  P([cam1[0]+cr*.3+3*u,cam1[1],stx+bel+3*u,sty,cam2[0]+cr*.3+3*u,cam2[1]],'rgba(236,230,208,.5)',Math.max(1,1.2*u));
+  P([stx+bel,sty-vh*.035,stx+bel,sty+vh*.035],'#7a1c14',Math.max(3,4*u));ctx.fillStyle='#e8c040';ctx.beginPath();ctx.arc(stx+bel,sty-vh*.045,2.2*u,0,6.283);ctx.arc(stx+bel,sty+vh*.045,2.2*u,0,6.283);ctx.fill();
+  // arrow: tapered carbon shaft from the string at far lower right to the rest on the riser, with wraps, vanes and a nock
+  const ax=stx+bel+vw*.32,ay=vh*1.06,tx=rx-vw*.004,ty2=cy+vh*.06,al=Math.hypot(ax-tx,ay-ty2),aux=(tx-ax)/al,auy=(ty2-ay)/al,nxp=-auy,nyp=aux;
+  const AP=t=>[ax+(tx-ax)*t,ay+(ty2-ay)*t],wd=t=>(3.2+(1-t)*3.2)*u;
+  const quad=(t0,t1,col)=>{const a=AP(t0),b=AP(t1),w0=wd(t0),w1=wd(t1);ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(a[0]+nxp*w0,a[1]+nyp*w0);ctx.lineTo(b[0]+nxp*w1,b[1]+nyp*w1);ctx.lineTo(b[0]-nxp*w1,b[1]-nyp*w1);ctx.lineTo(a[0]-nxp*w0,a[1]-nyp*w0);ctx.closePath();ctx.fill()};
+  quad(0,1,'#2a2c30');quad(0,1,'#5d636c');quad(0,.995,'#6e747e');
+  // highlight along the shaft
+  {const a=AP(0),b=AP(1);P([a[0]+nxp*wd(0)*.35,a[1]+nyp*wd(0)*.35,b[0]+nxp*wd(1)*.35,b[1]+nyp*wd(1)*.35],'rgba(235,240,250,.55)',Math.max(1,1.2*u))}
+  quad(.30,.335,'#e6d23a');quad(.355,.39,'#e8402a');                  // identification wraps
+  // three vanes: two seen edge-on at either side, one flat toward you
+  for(const s of[-1,1]){const t0=.1,t1=.25,a=AP(t0),b=AP(t1),h=15*u;ctx.fillStyle=s<0?'#e8402a':'#c4301c';ctx.beginPath();ctx.moveTo(a[0]+nxp*s*wd(t0),a[1]+nyp*s*wd(t0));ctx.lineTo(a[0]+nxp*s*(wd(t0)+h*1.1),a[1]+nyp*s*(wd(t0)+h*1.1));ctx.lineTo(b[0]+nxp*s*(wd(t1)+h*.55),b[1]+nyp*s*(wd(t1)+h*.55));ctx.lineTo(b[0]+nxp*s*wd(t1),b[1]+nyp*s*wd(t1));ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=u;ctx.stroke()}
+  // broadhead
+  ctx.fillStyle='#c9ced6';ctx.beginPath();ctx.moveTo(tx+aux*16*u,ty2+auy*16*u);ctx.lineTo(tx-nxp*5*u,ty2-nyp*5*u);ctx.lineTo(tx-aux*5*u,ty2-auy*5*u);ctx.lineTo(tx+nxp*5*u,ty2+nyp*5*u);ctx.closePath();ctx.fill();ctx.strokeStyle='#4a4d54';ctx.lineWidth=Math.max(1,u);ctx.stroke();
+  // bow arm: plaid sleeve tapering to a cuff, forearm, then the hand wrapped round the grip
+  const lim=(p0,p1,w0,w1,col)=>{const dx=p1[0]-p0[0],dy=p1[1]-p0[1],l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(p0[0]+nx*w0,p0[1]+ny*w0);ctx.lineTo(p1[0]+nx*w1,p1[1]+ny*w1);ctx.lineTo(p1[0]-nx*w1,p1[1]-ny*w1);ctx.lineTo(p0[0]-nx*w0,p0[1]-ny*w0);ctx.closePath();ctx.fill()};
+  const S0=[-vw*.03,vh*1.05],S1=[vw*.15,vh*.84],W=[hx-vw*.065,hy+vh*.1];
+  const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+  const C0=mix(S0,W,.46),C1=mix(S0,W,.54);
+  lim(C1,W,vh*.062,vh*.05,'#c58a64');lim(C1,W,vh*.062,vh*.05,'rgba(255,225,190,.0)');                     // forearm
+  {const a=mix(C1,W,.0),b=W,dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l;P([a[0]+nx*vh*.03,a[1]+ny*vh*.03,b[0]+nx*vh*.022,b[1]+ny*vh*.022],'rgba(255,225,190,.35)',vh*.012);P([a[0]-nx*vh*.04,a[1]-ny*vh*.04,b[0]-nx*vh*.03,b[1]-ny*vh*.03],'rgba(110,60,34,.35)',vh*.014)}
+  lim(S0,C0,vh*.25,vh*.105,'#a82a22');                                                                      // red flannel sleeve
+  {const dx=C0[0]-S0[0],dy=C0[1]-S0[1],l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l;ctx.save();ctx.beginPath();ctx.rect(0,0,vw,vh);ctx.clip();for(let i=-5;i<=5;i++){const o=i*vh*.034;P([S0[0]+nx*o,S0[1]+ny*o,C0[0]+nx*o*.42,C0[1]+ny*o*.42],i%2?'rgba(20,10,10,.45)':'rgba(240,230,210,.22)',Math.max(2,3*u))}ctx.restore()}
+  lim(C0,C1,vh*.108,vh*.088,'#7a1c16');                                                                     // cuff
+  // hand: back of the hand tapering to the wrist, four capsule fingers curling round the grip, thumb up the near side
+  const SK='#c58a64',SKH='#dba583',SKD='#9a6444',OUT='#5a3018',kx=hx-vw*.02,wx=W[0],wy=W[1];
+  const cap=(pts,w,col)=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)ctx.lineTo(pts[i],pts[i+1]);ctx.stroke()};
+  // back of the hand: wide at the knuckles, narrowing into the wrist
+  ctx.fillStyle=SK;ctx.strokeStyle=OUT;ctx.lineWidth=Math.max(1.5,2*u);ctx.beginPath();
+  ctx.moveTo(wx-vw*.012,wy-vh*.03);ctx.quadraticCurveTo(wx+vw*.005,hy-vh*.01,kx-vw*.012,hy-vh*.072);ctx.lineTo(kx+vw*.012,hy-vh*.072);ctx.lineTo(kx+vw*.016,hy+vh*.135);ctx.quadraticCurveTo(kx-vw*.015,hy+vh*.17,wx+vw*.022,wy+vh*.062);ctx.quadraticCurveTo(wx-vw*.002,wy+vh*.03,wx-vw*.012,wy-vh*.03);ctx.closePath();ctx.fill();ctx.stroke();
+  {const g=ctx.createLinearGradient(0,hy-vh*.07,0,hy+vh*.15);g.addColorStop(0,'rgba(255,225,190,.3)');g.addColorStop(.6,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(70,30,15,.38)');ctx.fillStyle=g;ctx.fill()}
+  // tendons running wrist to knuckles, and a wrist crease
+  for(let i=0;i<4;i++){const ky=hy-vh*.04+i*vh*.05;P([wx+vw*.004,wy+vh*.005+(ky-wy)*.12,kx-vw*.006,ky],'rgba(100,55,30,.4)',Math.max(1,1.4*u))}
+  P([wx-vw*.006,wy-vh*.035,wx+vw*.022,wy+vh*.056],'rgba(100,55,30,.35)',Math.max(1,1.4*u));
+  // fingers, little finger first so the index overlaps the rest; each is two bones curling over the riser's near edge
+  const fr=Math.max(11*u,vh*.026),fx0=kx+vw*.002;
+  for(let i=3;i>=0;i--){const ky=hy-vh*.04+i*vh*.05,reach=[1,1,.96,.82][i],j=fx0+vw*.026*reach,tipx=hx+vw*.022*reach,tipy=ky+vh*.03+(3-i)*vh*.002,path=[fx0,ky,j,ky+vh*.004,tipx,tipy];
+    cap(path,fr*2+Math.max(2,2.4*u),OUT);cap(path,fr*2,SK);
+    cap([fx0+fr*.3,ky-fr*.55,j,ky-fr*.5,tipx-fr*.2,tipy-fr*.55],Math.max(2,fr*.45),SKH);                              // top highlight
+    cap([fx0,ky+fr*.62,j,ky+fr*.66,tipx,tipy+fr*.55],Math.max(2,fr*.4),SKD);                                           // underside shadow
+    P([j,ky-fr*.85,j-vw*.002,ky+fr*.85],'rgba(90,48,26,.7)',Math.max(1,1.6*u));                                      // middle joint crease
+    ctx.fillStyle='rgba(255,225,195,.35)';ctx.beginPath();ctx.arc(fx0+fr*.15,ky-fr*.1,fr*.42,0,6.283);ctx.fill()}                  // knuckle
+  // thumb: base at the heel of the hand, pointing up along the left of the grip, nail at the tip
+  const tb=[hx-vw*.066,hy+vh*.06,hx-vw*.054,hy-vh*.01,hx-vw*.04,hy-vh*.062],tw=Math.max(12*u,vh*.024);
+  cap(tb,tw*2+Math.max(2,2.4*u),OUT);cap(tb,tw*2,SK);cap([tb[0]-tw*.35,tb[1],tb[2]-tw*.35,tb[3],tb[4]-tw*.25,tb[5]],Math.max(2,tw*.4),SKH);cap([tb[0]+tw*.5,tb[1],tb[2]+tw*.5,tb[3],tb[4]+tw*.45,tb[5]+tw*.1],Math.max(2,tw*.4),SKD);
+  cap([tb[4]-tw*.1,tb[5]-tw*.1,tb[4]-tw*.05,tb[5]-tw*.45],tw*.9,'#e8c8b0');cap([tb[4]-tw*.1,tb[5]-tw*.1,tb[4]-tw*.05,tb[5]-tw*.45],tw*.55,'#f3dccb');
+  P([tb[2]-tw*.8,tb[3]+tw*.3,tb[2]+tw*.8,tb[3]+tw*.4],'rgba(90,48,26,.6)',Math.max(1,1.6*u));  // thumb joint crease
   // draw meter
   const bw=170*u,bx0=cx-bw/2,by0=vh-(isTouch?290:84)*u;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(bx0,by0,bw,9*u);ctx.fillStyle=!dr?'#555':shake>.6?'#e05030':pw>=1?'#8bd84a':'#e8c040';ctx.fillRect(bx0,by0,bw*(dr?pw:0),9*u);
   ctx.fillStyle='#f3dc8f';ctx.font=`${Math.round(12*u)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='center';ctx.fillText(!dr?'Hold to draw':shake>.6?'Arm\'s shaking! Loose it!':pw>=1?'Full draw. Release to loose':'Drawing...',cx,by0-6*u);
@@ -195,7 +254,7 @@ extraToolAction=function(n){if(WEAPON_TOOLS.includes(n)&&(mode==='foot'||mode===
 function weaponIcon(g){const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),P=(col,a,b,w=1,h=1)=>{x.fillStyle=col;x.fillRect(a*2,b*2,w*2,h*2)};
   if(g==='Shotgun'){for(let i=0;i<7;i++)P('#5a3a22',1+i,12-i*.5,2,2);for(let i=0;i<8;i++)P('#3a3a3e',7+i,8.6-i*.4,1.4,1.4);P('#8a8d96',8,8,6,1);P('#222',7,9,2,2);P('#b88a4a',6,10,4,1)}
   else if(g==='.22 Rifle'){for(let i=0;i<5;i++)P('#6a4a2a',2+i,12-i*.5,2,2);for(let i=0;i<7;i++)P('#3a3a3e',7+i,9.4-i*.4,1.2,1.2);P('#222',7,10,2,2);P('#4a6a8a',8,7.4,4,1)}
-  else if(g==='Bow'){x.strokeStyle='#5a3a22';x.lineWidth=4;x.beginPath();x.moveTo(20,3);x.quadraticCurveTo(4,16,20,29);x.stroke();x.strokeStyle='#ddd';x.lineWidth=1;x.beginPath();x.moveTo(20,3);x.lineTo(20,29);x.stroke();P('#d8c8a0',5,8,10,1);P('#8a8f98',14,7.5,2,2)}
+  else if(g==='Bow'){x.strokeStyle='#2a2a2e';x.lineWidth=4;x.beginPath();x.moveTo(12,6);x.lineTo(10,16);x.lineTo(12,26);x.stroke();x.lineWidth=2;x.beginPath();x.moveTo(11,9);x.lineTo(20,4);x.moveTo(11,23);x.lineTo(20,28);x.stroke();x.fillStyle='#8a8f98';x.beginPath();x.arc(21,4,3,0,6.3);x.arc(21,28,3,0,6.3);x.fill();x.strokeStyle='#ddd';x.lineWidth=1;x.beginPath();x.moveTo(21,4);x.lineTo(24,16);x.lineTo(21,28);x.stroke();P('#d8c8a0',5,8,10,1);P('#8a8f98',14,7.5,2,2)}
   else return toolIcon('Rifle');return c}
 const _toolIcon3=toolIcon;toolIcon=function(n){return WEAPON_TOOLS.includes(n)?weaponIcon(n):_toolIcon3(n)};
 const _updHotbar=updHotbar;
