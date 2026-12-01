@@ -168,15 +168,27 @@ function drawBowSights(vw,vh,cx,cy){
   ctx.font=`${Math.round(11*u)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='left';
   [[0,'0'],[3,3],[4.5,4.5],[6,6]].forEach(([d,lab],i)=>{const off=d?bowDrop(d,1)*cam.f/d*k:0,y=cy+off;ctx.fillStyle=['#e8402a','#8bd84a','#f3dc8f','#6ac8f0'][i];ctx.beginPath();ctx.arc(cx,y,3.2*u,0,6.283);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=u;ctx.stroke();if(d)ctx.fillText(`${Math.round(d*YD)} yd`,cx+9*u,y+4*u)});
   ctx.strokeStyle='rgba(20,20,20,.75)';ctx.lineWidth=Math.max(1.5,2*u);ctx.beginPath();ctx.arc(cx,cy+bowDrop(3,1)*cam.f/3*k*.5,Math.max(22*u,bowDrop(6,1)*cam.f/6*k*.6),0,6.283);ctx.stroke();
-  // riser and limbs on the left, string pulled back as you draw
-  const sx=vw*.17,pull=pw*vw*.2+(Math.random()-.5)*shake*3*u,ny=vh*.66;
-  ctx.strokeStyle='#17110c';ctx.lineWidth=11*u;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(sx+vw*.02,vh*.04);ctx.quadraticCurveTo(sx-vw*.07-pw*vw*.02,vh*.5,sx+vw*.02,vh*1.02);ctx.stroke();
-  ctx.strokeStyle='#4a3a2a';ctx.lineWidth=4*u;ctx.stroke();
-  ctx.strokeStyle='rgba(235,230,215,.85)';ctx.lineWidth=Math.max(1,1.4*u);ctx.beginPath();ctx.moveTo(sx+vw*.02,vh*.04);ctx.lineTo(sx+pull*.6+vw*.02,ny);ctx.lineTo(sx+vw*.02,vh*1.02);ctx.stroke();
-  // arrow from the string to the pin
-  const nx=sx+pull*.6+vw*.02,tipx=cx-10*u,tipy=cy+16*u;ctx.strokeStyle='#d8c8a0';ctx.lineWidth=Math.max(2,3*u);ctx.beginPath();ctx.moveTo(nx,ny);ctx.lineTo(tipx,tipy);ctx.stroke();
-  ctx.fillStyle='#e8402a';ctx.beginPath();ctx.arc(nx+(tipx-nx)*.08,ny+(tipy-ny)*.08,3*u,0,6.283);ctx.fill();
-  ctx.fillStyle='#8a8f98';ctx.beginPath();ctx.moveTo(tipx,tipy);ctx.lineTo(tipx-14*u*(tipx-nx)/Math.hypot(tipx-nx,tipy-ny),tipy-14*u*(tipy-ny)/Math.hypot(tipx-nx,tipy-ny)-4*u);ctx.lineTo(tipx-14*u*(tipx-nx)/Math.hypot(tipx-nx,tipy-ny),tipy-14*u*(tipy-ny)/Math.hypot(tipx-nx,tipy-ny)+4*u);ctx.closePath();ctx.fill();
+  // compound bow held out front in the left hand: riser, split limbs with cam wheels, cables, string drawn back toward you
+  const bx=cx-vw*.11,pull=pw*vw*.09+(Math.random()-.5)*shake*3*u,ny=cy+vh*.2,ty=vh*.03,by=vh*1.02,tipx=cx-3*u,tipy=cy+14*u;
+  const lw=(a,c,w)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(a[0],a[1]);for(let i=2;i<a.length;i+=2)ctx.lineTo(a[i],a[i+1]);ctx.stroke()};
+  const cT=[bx+vw*.045,ty+vh*.03],cB=[bx+vw*.045,by-vh*.03],cr=Math.max(9*u,vw*.014),nxx=bx+vw*.05+pull,ny2=ny;ctx.lineCap='round';
+  // limbs: short and stiff, flaring out and back toward the cams
+  lw([bx,cy-vh*.12,bx+vw*.02,ty+vh*.1,cT[0]-cr*.4,cT[1]],'#17110c',9*u);lw([bx,cy+vh*.2,bx+vw*.02,by-vh*.1,cB[0]-cr*.4,cB[1]],'#17110c',9*u);
+  lw([bx,cy-vh*.12,bx+vw*.02,ty+vh*.1,cT[0]-cr*.4,cT[1]],'#3a4a38',3*u);lw([bx,cy+vh*.2,bx+vw*.02,by-vh*.1,cB[0]-cr*.4,cB[1]],'#3a4a38',3*u);
+  // riser: thick cut-out handle
+  lw([bx+vw*.002,cy-vh*.14,bx-vw*.006,cy+vh*.02,bx+vw*.002,cy+vh*.22],'#1c1c20',15*u);lw([bx+vw*.002,cy-vh*.14,bx-vw*.006,cy+vh*.02,bx+vw*.002,cy+vh*.22],'#5a6a52',5*u);
+  ctx.fillStyle='#5a3a22';ctx.fillRect(bx-vw*.014,cy+vh*.0,vw*.016,vh*.08);  // grip
+  lw([bx+vw*.012,cy-vh*.1,bx+vw*.012,cy+vh*.2],'#2a2a2e',4*u);  // sight/stabilizer bracket
+  // cam wheels
+  [cT,cB].forEach(c=>{ctx.fillStyle='#2a2a2e';ctx.beginPath();ctx.arc(c[0],c[1],cr,0,6.283);ctx.fill();ctx.strokeStyle='#8a8f98';ctx.lineWidth=Math.max(1.5,2*u);ctx.stroke();ctx.fillStyle='#8a8f98';ctx.beginPath();ctx.arc(c[0],c[1],cr*.3,0,6.283);ctx.fill()});
+  // cables from cams to the opposite limb, and the string through the nock
+  lw([cT[0]+cr*.5,cT[1]+cr*.4,bx+vw*.03,cy+vh*.2],'rgba(235,230,215,.5)',Math.max(1,1.1*u));lw([cB[0]+cr*.5,cB[1]-cr*.4,bx+vw*.03,cy-vh*.12],'rgba(235,230,215,.5)',Math.max(1,1.1*u));
+  lw([cT[0]+cr,cT[1],nxx,ny2,cB[0]+cr,cB[1]],'rgba(235,230,215,.9)',Math.max(1,1.5*u));
+  // arrow: rests on the riser, tip at the pin, nock on the string
+  const nx=nxx,dx=tipx-nx,dy=tipy-ny2,dl=Math.hypot(dx,dy)||1,ux=dx/dl,uy=dy/dl;
+  lw([nx,ny2,tipx,tipy],'#d8c8a0',Math.max(2,3*u));
+  ctx.fillStyle='#e8402a';ctx.beginPath();ctx.arc(nx+dx*.07,ny2+dy*.07,3*u,0,6.283);ctx.fill();
+  ctx.fillStyle='#8a8f98';ctx.beginPath();ctx.moveTo(tipx+ux*10*u,tipy+uy*10*u);ctx.lineTo(tipx-uy*4*u,tipy+ux*4*u);ctx.lineTo(tipx+uy*4*u,tipy-ux*4*u);ctx.closePath();ctx.fill();
   // draw meter
   const bw=170*u,bx0=cx-bw/2,by0=vh-(isTouch?290:84)*u;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(bx0,by0,bw,9*u);ctx.fillStyle=!dr?'#555':shake>.6?'#e05030':pw>=1?'#8bd84a':'#e8c040';ctx.fillRect(bx0,by0,bw*(dr?pw:0),9*u);
   ctx.fillStyle='#f3dc8f';ctx.font=`${Math.round(12*u)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='center';ctx.fillText(!dr?'Hold to draw':shake>.6?'Arm\'s shaking! Loose it!':pw>=1?'Full draw. Release to loose':'Drawing...',cx,by0-6*u);
@@ -195,7 +207,7 @@ extraToolAction=function(n){if(WEAPON_TOOLS.includes(n)&&(mode==='foot'||mode===
 function weaponIcon(g){const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),P=(col,a,b,w=1,h=1)=>{x.fillStyle=col;x.fillRect(a*2,b*2,w*2,h*2)};
   if(g==='Shotgun'){for(let i=0;i<7;i++)P('#5a3a22',1+i,12-i*.5,2,2);for(let i=0;i<8;i++)P('#3a3a3e',7+i,8.6-i*.4,1.4,1.4);P('#8a8d96',8,8,6,1);P('#222',7,9,2,2);P('#b88a4a',6,10,4,1)}
   else if(g==='.22 Rifle'){for(let i=0;i<5;i++)P('#6a4a2a',2+i,12-i*.5,2,2);for(let i=0;i<7;i++)P('#3a3a3e',7+i,9.4-i*.4,1.2,1.2);P('#222',7,10,2,2);P('#4a6a8a',8,7.4,4,1)}
-  else if(g==='Bow'){x.strokeStyle='#5a3a22';x.lineWidth=4;x.beginPath();x.moveTo(20,3);x.quadraticCurveTo(4,16,20,29);x.stroke();x.strokeStyle='#ddd';x.lineWidth=1;x.beginPath();x.moveTo(20,3);x.lineTo(20,29);x.stroke();P('#d8c8a0',5,8,10,1);P('#8a8f98',14,7.5,2,2)}
+  else if(g==='Bow'){x.strokeStyle='#2a2a2e';x.lineWidth=4;x.beginPath();x.moveTo(12,6);x.lineTo(10,16);x.lineTo(12,26);x.stroke();x.lineWidth=2;x.beginPath();x.moveTo(11,9);x.lineTo(20,4);x.moveTo(11,23);x.lineTo(20,28);x.stroke();x.fillStyle='#8a8f98';x.beginPath();x.arc(21,4,3,0,6.3);x.arc(21,28,3,0,6.3);x.fill();x.strokeStyle='#ddd';x.lineWidth=1;x.beginPath();x.moveTo(21,4);x.lineTo(24,16);x.lineTo(21,28);x.stroke();P('#d8c8a0',5,8,10,1);P('#8a8f98',14,7.5,2,2)}
   else return toolIcon('Rifle');return c}
 const _toolIcon3=toolIcon;toolIcon=function(n){return WEAPON_TOOLS.includes(n)?weaponIcon(n):_toolIcon3(n)};
 const _updHotbar=updHotbar;
