@@ -35,6 +35,7 @@ function huntTick(dt){
   if(pov==='fp'&&fpKind==='aim'){
     const holding=!!(keys.ShiftLeft||keys.ShiftRight||HUNT.hold);
     let amp=((.004+.03*HUNT.hr)*Math.max(.3,1-.06*(L-1))+(buzz>=2?.005*buzz:0))*(inBlind()?.6:1);
+    amp*=(mode==='truck'?.75:1)*(inStand()?.8:1);
     if(HUNT.draw)amp*=1+Math.max(0,HUNT.draw.t-1.5)*.8;
     if(holding&&!HUNT.blown){HUNT.air-=dt;amp*=.12;if(HUNT.air<=0){HUNT.blown=1.6;sfx.miss()}}
     else{if(HUNT.blown>0){HUNT.blown-=dt;amp*=2.2;if(HUNT.blown<=0)HUNT.blown=0}HUNT.air=Math.min(airMax(),HUNT.air+dt*.7)}
@@ -45,9 +46,12 @@ function huntTick(dt){
 
 // replaces "spook the instant you're in range": an alert meter that fills while you're close, moving, or upwind
 function huntDetect(a,d,det,dt){
-  a.alert=a.alert||0;if(a.flee>0)return false;let gain=0;const blind=typeof inBlind==='function'&&inBlind();if(blind)det*=.45;if(a.lure)det*=.75;
+  a.alert=a.alert||0;if(a.flee>0)return false;
+  if(a.treed&&a.hold>0)return false;a.treed=0;
+  if(typeof spotHolds==='function'&&spotHolds(a)){a.hold=Math.max(a.hold||0,1.2);a.alert=Math.max(0,a.alert-dt);return false}
+  let gain=0;const blind=typeof inBlind==='function'&&inBlind();if(blind)det*=.45;if(inStand())det*=.55;if(a.lure)det*=.75;
   if(d<det)gain+=1.6*(1-d/det)+.5;
-  if(mode==='foot'){const L=d||1,al=((a.x-pl.x)/L)*Math.cos(HUNT.wa)+((a.y-pl.y)/L)*Math.sin(HUNT.wa),R=(5+HUNT.ws*9)*(typeof covered==='function'&&covered()?.3:1)*(blind?.6:1);
+  if(mode==='foot'){const L=d||1,al=((a.x-pl.x)/L)*Math.cos(HUNT.wa)+((a.y-pl.y)/L)*Math.sin(HUNT.wa),R=(5+HUNT.ws*9)*(typeof covered==='function'&&covered()?.3:1)*(blind?.6:1)*(inStand()?.35:1);
     if(al>.55&&d<R){gain+=2.6*((al-.55)/.45)*(1.15-d/R);a.scent=1}}
   if(gain>0)a.alert+=gain*dt;else{a.alert=Math.max(0,a.alert-(pl.still>.8?.5:.25)*dt);if(a.alert<.3)a.scent=0}
   if(a.alert>=1){a.alert=.35;if(a.scent&&d<14&&!a.wound)toast(pick(['It winded you. Wind\'s at your back.','Nose up, then gone. It caught your scent.']));return true}

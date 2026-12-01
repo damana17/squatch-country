@@ -26,7 +26,7 @@ function getAction(){
   if(pov==='fp'&&fpKind==='fish')return fxAction();
   if(S.scene)return sceneAction();
   if(mode==='sit')return{label:`Throw a rock in the fire`,fn:throwRock};
-  if(mode==='truck')return{label:'Get out',fn:exitTruck};
+  if(mode==='truck'){const gt=curTool();if(gt==='Rifle'||(typeof WEAPON_TOOLS!=='undefined'&&WEAPON_TOOLS.includes(gt)&&inv(gt)))return{label:'Aim out the window (pick another tool to get out)',fn:raiseGun};return{label:'Get out',fn:exitTruck}}
   if(mode==='canoe'){const l=landSpot();if(l)return{label:'Go ashore',fn:()=>ashore(l)};return toolAction()}
   let best=null,bd=1.7;
   const cand=(d,label,fn)=>{if(d<bd){bd=d;best={label,fn}}};
@@ -39,7 +39,7 @@ function getAction(){
   if(S.canoeOnTruck){if(nearWater(S.truck.x,S.truck.y))cand(dist(pl.x,pl.y,S.truck.x,S.truck.y)-.45,'Unload the canoe',unloadCanoe)}
   else{const tn=dist(S.truck.x,S.truck.y,S.canoe.x,S.canoe.y)<7;cand(dist(pl.x,pl.y,S.canoe.x,S.canoe.y)-.3,tn?'Canoe: paddle or load it':'Paddle the canoe',tn?()=>say('Canoe','Truck\'s parked close. What\'ll it be?',[['Paddle','pad'],['Load it in the truck','load'],['Never mind','close']],{pad:()=>{closeModal();enterCanoe()},load:()=>{closeModal();loadCanoe()}}):enterCanoe)}
   }
-  for(const a of animals)if(a.dead)cand(dist(pl.x,pl.y,a.x,a.y)-.2,`Field dress the ${a.k}`,()=>dress(a));
+  for(const a of animals)if(a.dead)cand(dist(pl.x,pl.y,a.x,a.y)-.2,a.roadkill?`Salvage the roadkill ${a.k}`:`Field dress the ${a.k}`,()=>dress(a));
   huntActions(cand);
   const tx=Math.floor(pl.x),ty=Math.floor(pl.y);
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=tx+dx,y=ty+dy;if(at(x,y)===BU&&!S.picked[x+','+y])cand(dist(pl.x,pl.y,x+.5,y+.5),'Pick huckleberries',()=>pickBush(x,y))}
@@ -57,7 +57,7 @@ function toolAction(){
   const ex=extraToolAction(curTool());if(ex)return ex;
   switch(curTool()){
     case'Rod':return mode==='foot'||mode==='canoe'?{label:'Raise the rod',fn:fxRaise}:null;
-    case'Rifle':return mode==='foot'?{label:`Raise the ${gunName().toLowerCase().replace('shotgun','shotgun')}`,fn:()=>enterFP('aim')}:null;
+    case'Rifle':return mode==='foot'||mode==='truck'?{label:mode==='truck'?'Aim out the window':`Raise the ${gunName().toLowerCase()}`,fn:raiseGun}:null;
     case'Camera':{const lm=act()!==1&&nearLandmark();if(lm)return{label:`Frame a shot of ${LANDMARKS[lm].name}`,fn:()=>photoShoot(lm)};return{label:'Look through the camera',fn:()=>enterFP('cam')}}
     case'Eat':return{label:'Eat',fn:eat};
     case'Bait':return mode==='foot'?{label:'Set out donuts',fn:placeBait}:null;

@@ -191,7 +191,7 @@ Object.assign(TOOL_DEFS,{
   Bow:{own:()=>inv('Bow')>0,count:()=>inv('Arrows')+inv('Broadhead Arrows'),desc:'Hold to draw, release to loose. Quiet. Stalk close.'}
 });
 const _xta2=extraToolAction;
-extraToolAction=function(n){if(WEAPON_TOOLS.includes(n)&&mode==='foot'){if(!inv(n))return{label:`${n} (Gorge Hardware sells one)`,fn:()=>toast(`No ${n.toLowerCase()} yet. Gorge Hardware and the Carson Store carry them.`)};if(S.gun!==n)S.gun=n;return{label:`Raise the ${n.toLowerCase()}`,fn:()=>enterFP('aim')}}return _xta2(n)};
+extraToolAction=function(n){if(WEAPON_TOOLS.includes(n)&&(mode==='foot'||mode==='truck')){if(!inv(n))return{label:`${n} (Gorge Hardware sells one)`,fn:()=>toast(`No ${n.toLowerCase()} yet. Gorge Hardware and the Carson Store carry them.`)};if(S.gun!==n)S.gun=n;return{label:mode==='truck'?'Aim out the window':`Raise the ${n.toLowerCase()}`,fn:raiseGun}}return _xta2(n)};
 function weaponIcon(g){const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),P=(col,a,b,w=1,h=1)=>{x.fillStyle=col;x.fillRect(a*2,b*2,w*2,h*2)};
   if(g==='Shotgun'){for(let i=0;i<7;i++)P('#5a3a22',1+i,12-i*.5,2,2);for(let i=0;i<8;i++)P('#3a3a3e',7+i,8.6-i*.4,1.4,1.4);P('#8a8d96',8,8,6,1);P('#222',7,9,2,2);P('#b88a4a',6,10,4,1)}
   else if(g==='.22 Rifle'){for(let i=0;i<5;i++)P('#6a4a2a',2+i,12-i*.5,2,2);for(let i=0;i<7;i++)P('#3a3a3e',7+i,9.4-i*.4,1.2,1.2);P('#222',7,10,2,2);P('#4a6a8a',8,7.4,4,1)}

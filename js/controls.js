@@ -16,7 +16,7 @@ function spawnAnimals(){
   for(let i=0;i<10;i++){const t=randTile((t,x,y)=>(t===F||t===G)&&farFromCamp(x,y));if(t)animals.push({...trophyStats('deer'),k:'deer',x:t.x,y:t.y,vx:0,vy:0,fx:1,t:rnd()*3,flee:0,anim:0,sp:0,dead:false})}
   if(act()!==1){for(let i=0;i<(season()==='Winter'?0:2);i++){const t=randTile((t,x,y)=>t===F&&farFromCamp(x,y));if(t)animals.push({buck:false,pts:0,lb:Math.round(rr(180,450)),k:'bear',x:t.x,y:t.y,vx:0,vy:0,fx:1,t:rnd()*3,flee:0,anim:0,sp:0,dead:false})}{const t=randTile((t,x,y)=>(t===F||t===RK)&&farFromCamp(x,y)&&x>100);if(t)animals.push({buck:false,pts:0,lb:Math.round(rr(90,160)),k:'cougar',x:t.x,y:t.y,vx:0,vy:0,fx:1,t:rnd()*3,flee:0,anim:0,sp:0,dead:false})}}
   for(let i=0;i<(act()!==1&&season()==='Fall'?6:4);i++){const t=randTile((t,x,y)=>t===G&&farFromCamp(x,y))||randTile((t,x,y)=>t===F&&farFromCamp(x,y));if(t)animals.push({...trophyStats('elk'),k:'elk',x:t.x,y:t.y,vx:0,vy:0,fx:1,t:rnd()*3,flee:0,anim:0,sp:0,dead:false})}
-  spawnSmallGame();
+  spawnSmallGame();if(typeof spawnRoadkill==='function')spawnRoadkill();
 }
 function spawnSmallGame(){
   const mk=(k,x,y,fly)=>animals.push({...smallStats(k),k,x,y,vx:0,vy:0,fx:rnd()<.5?1:-1,t:rnd()*3,flee:0,anim:rnd()*6,sp:0,dead:false,...(fly?{fly:1}:{})});
