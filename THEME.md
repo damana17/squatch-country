@@ -150,30 +150,40 @@ Each painter checks these and changes its look. A building that ignores them loo
 - **Real geography.** It goes where it really is in Skamania County and the Gifford Pinchot, and looks like it: basalt for the Gorge, lava rock near Mt. St. Helens, meadows and huckleberries up high.
 
 ### 6.6 Wildlife
-Animals look **real in shape** but **painted like the forest**: same washed fills, dark edges, soft shadows and muted colors as the trees and ground. They should never look like cartoons. Mockup: `mockups/wildlife.html`.
+**Storybook style:** real anatomy, cartoon finish. Shapes, proportions and colors come from the real animal; the finish (ink line, simple tones, lively eyes) makes it feel hand-drawn. Not stiff geometry, not flat color, not a mascot. Mockup: `mockups/wildlife.html`.
 
-**Proportions (realistic, side view, 16 units per tile):**
+**The cartoon finish (every animal):**
+- **One bold ink outline** (`#24160c`) around the whole silhouette, never between its parts. Draw the ink silhouette of all parts first, then the fills on top.
+- **Three tones:** base coat, a warm light rim on the upper-left (`rgba(255,236,200,.24)`), a shadow rim on the lower-right (`rgba(40,20,8,.34)`), done as masks over the whole animal so the parts blend.
+- **Fur strokes:** short, sparse strokes a shade lighter and darker than the coat, following the body.
+- **Eyes:** a little bigger than life, dark with a white catchlight; deer get a pale eye ring.
+- **Soft ground shadow** (`SHD`) under every animal.
+
+**Real shapes:**
+- Deep chest, tucked-up flank, rounded rump, muscled ham and shoulder.
+- Hind leg bends **backward** at the hock; front leg is straight at the knee. Legs taper to thin lower legs and dark hooves.
+- Neck comes off the top of the chest. Long, tapered muzzle with a dark wet nose.
+- Smooth curves only (`mkPath`, `limbPts`, `group` in the mockup). No boxes or straight-edged bodies.
+- Only species that live here: black-tailed deer (not whitetail), Roosevelt elk, black bear, cougar, coyote.
+
+**Sizes (match the game's current sprites, 16 units per tile):**
 
 | Animal | Shoulder | Body (rump to chest) | Belly height | Notes |
 |---|---|---|---|---|
-| Black-tailed deer | 11 units (~1 m) | ~1.05x shoulder | ~0.58x shoulder | Thin legs, big mule-style ears, black tail, white throat. Bucks: forked antlers |
-| Roosevelt elk | 17 units (~1.5 m) | ~1.15x shoulder | ~0.53x shoulder | Heavier, thicker neck with dark mane, pale rump. Bulls: 6-point rack swept back over the neck |
-| Black bear | ~10 units | stocky | low | Already in `js/wildlife.js` |
+| Black-tailed deer | 8.2 units | ~1.05x shoulder | ~0.58x shoulder | Big mule-style ears, black tail, white throat and rump. Bucks: forked antlers |
+| Roosevelt elk | 10.7 units (1.3x deer) | ~1.2x shoulder | ~0.53x shoulder | Thick dark neck and mane, pale rump. Bulls: 6-point rack swept back, about 0.8x shoulder height |
+| Black bear | as `drawBear` (1.25 scale) | stocky | low | `js/wildlife.js` |
 | Young (fawn, calf) | ~0.6x adult | shorter | relatively longer legs | Bigger head and ears; fawns spotted |
 
-- **Use real species for this area only:** black-tailed deer (not whitetail), Roosevelt elk, black bear, cougar, coyote, etc.
-- **Keep real size ratios** between animals, and between animals and people. Never shrink or grow one so it reads better.
-- **Anatomy that matters:** hind leg bends backward at the hock, front leg is straight at the knee, legs taper to thin lower legs and dark hooves, neck comes off the top of the chest, not the middle.
-- **No hard corners.** Bodies use smooth shapes (`SPG`/`smPath` in the mockup) and tapering limbs (`limb`), not boxes and straight lines.
-- **Shading on every animal:** darker back, lighter belly, shoulder and ham shaped with a slightly lighter shade, one faint highlight along the back, `SHD` shadow underneath, edges a shade darker than the coat.
+Keep these ratios everywhere an animal appears.
 
 **Colors:**
 
 | | Summer | Fall | Winter | Details |
 |---|---|---|---|---|
-| Deer coat | `#9a6a3e` (red) | `#86603e` | `#7a6c5e` (grey) | Belly `#dcc8a4`, legs `#7a5636`, white `#efe6d2` throat/muzzle/rump, black `#1e1612` tail and nose |
-| Elk body | `#b08656` | `#a88050` | `#c4a678` (paler) | Neck/mane `#4a2e1c`, head `#5a3c24`, legs `#3e2818`, rump `#e8d4a6` |
-| Antlers | `#e6d8b4` | | | Far antler `sh(col,-.28)`, base darker. Bucks/bulls drop them in late winter |
+| Deer coat | `#a26a38` (red) | `#8a6240` | `#7c6e62` (grey) | Belly `#e6d6b6`, legs `#8a5e38`, face `#8e6440`, white `#f4ecdc` throat/muzzle/rump, dark `#3e2a1a` forehead, black `#22170f` tail |
+| Elk body | `#b88a56` | `#ad8452` | `#c8aa7c` (paler) | Neck/mane `#4a2c18`, head `#5e3e24`, legs `#3e2616`, rump `#eedbb0` |
+| Antlers | `#eadcb8` | | | Far antler `sh(col,-.3)`. Bucks and bulls drop them in late winter |
 
 **Poses every big animal needs:** stand, walk, alert (head high, ears up), graze (head down), bed (legs folded). Bulls also bugle in the fall rut (head up, breath vapor in cold).
 
@@ -188,7 +198,7 @@ Animals look **real in shape** but **painted like the forest**: same washed fill
 - [ ] Has an `F3_SHAPES` entry (buildings) and works in first person
 - [ ] Every object is a real thing that belongs there
 - [ ] Doesn't look like another building with the colors swapped
-- [ ] Animals: real proportions and size ratios, all poses and seasons
+- [ ] Animals: real shapes, one outer ink line, light and shadow rims, sizes from the table, all poses and seasons
 
 ## 7. Writing
 - Plain, short sentences. Second person ("You").
@@ -216,4 +226,4 @@ Animals look **real in shape** but **painted like the forest**: same washed fill
 3. The other developer reviews both. Merged = everyone's Claude picks it up on next pull.
 
 ---
-*Prototype v0.3. Extracted from `style.css`, `index.html`, `js/wildlife.js`, `js/graphics.js`, `js/bldg-art.js`, `js/saloon.js`, `js/rooms.js`, `js/town-maps.js`, `js/trees.js`, `js/fp3d.js` and `js/photo-spots.js` as of 2026-12-01.*
+*Prototype v0.4. Extracted from `style.css`, `index.html`, `js/wildlife.js`, `js/graphics.js`, `js/bldg-art.js`, `js/saloon.js`, `js/rooms.js`, `js/town-maps.js`, `js/trees.js`, `js/fp3d.js` and `js/photo-spots.js` as of 2026-12-01.*

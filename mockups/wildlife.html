@@ -29,26 +29,32 @@ b{color:var(--cream)}
 <main>
 <header class="sign">
 <h1>Wildlife: Deer and Elk</h1>
-<p>Mockup for the wildlife section of THEME.md. Columbian black-tailed deer and Roosevelt elk, the two that really live in the Gifford Pinchot. Painted with the game's own helpers (washed fills, dark edges, soft shadows, pixel pass).</p>
+<p>Mockup for the wildlife section of THEME.md. Columbian black-tailed deer and Roosevelt elk, the two that really live in the Gifford Pinchot. Storybook style: real anatomy and proportions, drawn with one bold ink line, three tones (light, base, shadow), fur strokes and big bright eyes. Sized to match today's sprites.</p>
 </header>
 
 <section class="sign">
+<h2>The style, up close</h2>
+<p>Real shapes: deep chest, tucked flank, muscled ham, hind leg bent back at the hock, long tapered muzzle. Cartoon finish: one bold ink outline around the whole animal, a warm light rim on top, a shadow rim underneath, fur strokes and a big eye with a catchlight.</p>
+<canvas id="hero1"></canvas><canvas id="hero2"></canvas>
+</section>
+
+<section class="sign">
 <h2>Black-tailed deer, close up</h2>
-<p>Shoulder 11 units (about 1 m). Long thin legs, belly a bit over half the shoulder height. Big mule-style ears, black tail, white throat. Bucks carry forked antlers.</p>
+<p>Shoulder 8 units, same as today's deer. Long thin legs, belly a bit over half the shoulder height, hind leg bends back at the hock. Big mule-style ears, black tail, white throat. Bucks carry forked antlers.</p>
 <canvas id="deer"></canvas>
 <div class="labels" style="grid-template-columns:repeat(6,1fr)"><span>Doe</span><span>Buck, walking</span><span>Buck, alert</span><span>Fawn</span><span>Doe, grazing</span><span>Doe, bedded</span></div>
 </section>
 
 <section class="sign">
 <h2>Roosevelt elk, close up</h2>
-<p>Shoulder 17 units (about 1.5 m, 1.5x a deer). Longer, heavier body. Tan sides, dark chocolate neck, mane, head and legs, pale rump patch. Bulls carry a swept-back 6-point rack.</p>
+<p>Shoulder 11 units (1.3x a deer, same as today's elk). Longer, heavier body. Tan sides, dark chocolate neck, mane, head and legs, pale rump patch. Bulls carry a swept-back 6-point rack.</p>
 <canvas id="elk"></canvas>
 <div class="labels" style="grid-template-columns:repeat(5,1fr)"><span>Cow</span><span>Bull</span><span>Bull, bugling</span><span>Calf</span><span>Cow, grazing</span></div>
 </section>
 
 <section class="sign">
 <h2>Size check</h2>
-<p>Same scale. Ticks every 4 units. Deer, elk and a bear stay in their real size ratio everywhere they show up.</p>
+<p>Same scale, at the game's sizes. Ticks every 4 units (a quarter tile).</p>
 <canvas id="size"></canvas>
 </section>
 
@@ -61,7 +67,7 @@ b{color:var(--cream)}
 
 <section class="sign">
 <h2>At map scale</h2>
-<p>How they read at the size you see them while walking around. Left: today's sprite. Right: the proposed animals at the same zoom. They come out bigger because today's deer is shorter than real life next to a person.</p>
+<p>How they read at the size you see them while walking around. Left: today's sprite. Right: the proposed animals at the same zoom.</p>
 <canvas id="map"></canvas>
 <div class="labels" style="grid-template-columns:1fr 3fr"><span>Today</span><span>Proposed</span></div>
 </section>
@@ -72,7 +78,7 @@ b{color:var(--cream)}
 let EYES=[],p=3,bx=0,by=0,fl=false,fw=16,pc,PXS=4,T=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const X=x=>bx+(fl?fw-x:x)*p,Y=y=>by+y*p;
-const rgbC={};function rgb(h){if(rgbC[h])return rgbC[h];const n=parseInt(h.slice(1),16);return rgbC[h]=[n>>16&255,n>>8&255,n&255]}
+const rgbC={};function rgb(h){if(rgbC[h])return rgbC[h];if(h[0]!=='#'){const m=h.match(/[\d.]+/g).map(Number);return rgbC[h]=m.slice(0,3)}const n=parseInt(h.slice(1),16);return rgbC[h]=[n>>16&255,n>>8&255,n&255]}
 const shC={};function sh(h,a){const k=h+a;if(shC[k])return shC[k];const c=rgb(h).map(v=>Math.round(clamp(a<0?v*(1+a):v+(255-v)*a,0,255)));return shC[k]=`rgb(${c[0]},${c[1]},${c[2]})`}
 const lnMin=()=>PXS*.8;
 function wash(col,edge=.4){pc.fillStyle=col;pc.fill();if(edge){const a=pc.globalAlpha;pc.globalAlpha=a*Math.min(1,edge*2.2);pc.strokeStyle=col[0]==='#'?sh(col,-.52):col;pc.lineWidth=Math.max(lnMin(),p*.38);pc.lineJoin='round';pc.stroke();pc.globalAlpha=a}}
@@ -83,107 +89,122 @@ function LN(col,w,pts,a=1){const o=pc.globalAlpha;pc.globalAlpha=o*a;pc.strokeSt
 function SHD(x,y,rx,ry){const a=pc.globalAlpha;pc.globalAlpha=a*.3;pc.fillStyle='#14202a';pc.beginPath();pc.ellipse(X(x),Y(y),rx*p,ry*p,0,0,Math.PI*2);pc.fill();pc.globalAlpha=a}
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
-/* New helper: a smooth closed shape through the points (for bodies; animals have no straight edges) */
-function smPath(pts){pc.beginPath();const n=pts.length,m=i=>{const a=pts[i%n],b=pts[(i+1)%n];return[(a[0]+b[0])/2,(a[1]+b[1])/2]};let s=m(n-1);pc.moveTo(X(s[0]),Y(s[1]));for(let i=0;i<n;i++){const q=m(i);pc.quadraticCurveTo(X(pts[i][0]),Y(pts[i][1]),X(q[0]),Y(q[1]))}pc.closePath()}
-function SPG(col,pts,edge){smPath(pts);wash(col,edge)}
-// A tapering limb: thick at a, thin at b
-function limb(col,a,b,wa,wb,edge=.35){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
-  SPG(col,[[a[0]+nx*wa/2,a[1]+ny*wa/2],[b[0]+nx*wb/2,b[1]+ny*wb/2],[b[0]+dx/L*wb*.4,b[1]+dy/L*wb*.4],[b[0]-nx*wb/2,b[1]-ny*wb/2],[a[0]-nx*wa/2,a[1]-ny*wa/2],[a[0]-dx/L*wa*.4,a[1]-dy/L*wa*.4]],edge)}
+/* ---------- storybook style: real anatomy, one bold ink line, three tones, fur strokes ---------- */
+const INK='#24160c';
+function mkPath(pts,dx=0,dy=0){const P=new Path2D(),n=pts.length,m=i=>{const a=pts[i%n],b=pts[(i+1)%n];return[(a[0]+b[0])/2+dx,(a[1]+b[1])/2+dy]};const s0=m(n-1);P.moveTo(X(s0[0]),Y(s0[1]));for(let i=0;i<n;i++){const q=m(i);P.quadraticCurveTo(X(pts[i][0]+dx),Y(pts[i][1]+dy),X(q[0]),Y(q[1]))}P.closePath();return P}
+// a tapering limb as a closed point list
+function limbPts(a,b,wa,wb){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,ux=dx/L,uy=dy/L;
+  return[[a[0]+nx*wa/2,a[1]+ny*wa/2],[(a[0]+b[0])/2+nx*(wa+wb)/4,(a[1]+b[1])/2+ny*(wa+wb)/4],[b[0]+nx*wb/2,b[1]+ny*wb/2],[b[0]+ux*wb*.5,b[1]+uy*wb*.5],[b[0]-nx*wb/2,b[1]-ny*wb/2],[(a[0]+b[0])/2-nx*(wa+wb)/4,(a[1]+b[1])/2-ny*(wa+wb)/4],[a[0]-nx*wa/2,a[1]-ny*wa/2],[a[0]-ux*wa*.5,a[1]-uy*wa*.5]]}
+const rot=(pts,c,a)=>pts.map(([x,y])=>{const dx=x-c[0],dy=y-c[1],C=Math.cos(a),S=Math.sin(a);return[c[0]+dx*C-dy*S,c[1]+dx*S+dy*C]});
+const inkW=()=>Math.max(PXS*1.15,p*.34);
+// Draw a group of parts as one cartoon shape: ink silhouette first, fills on top, so only the outer line shows
+function group(parts){
+  pc.lineJoin='round';pc.lineCap='round';
+  for(const q of parts){const P=mkPath(q.pts);pc.lineWidth=inkW()*2;pc.strokeStyle=INK;pc.stroke(P);pc.fillStyle=INK;pc.fill(P)}
+  const U=new Path2D();
+  for(const q of parts){const P=mkPath(q.pts);U.addPath(P);pc.fillStyle=q.col;pc.fill(P);
+    pc.save();pc.clip(P);if(q.pat)q.pat();if(q.fur)fur(q);pc.restore()}
+  // light on the upper-left rim, shadow on the lower-right, over the whole silhouette (masks, so joins between parts stay seamless)
+  rim(parts,.4,.55,'rgba(255,236,200,.24)');rim(parts,-.6,-.9,'rgba(40,20,8,.34)');
+  for(const q of parts)if(q.after){pc.save();pc.clip(mkPath(q.pts));q.after();pc.restore()}
+}
+const MC=document.createElement('canvas'),MG=MC.getContext('2d');
+// the silhouette minus itself shifted: a rim along one side, filled with col
+function rim(parts,dx,dy,col){const c=pc.canvas;if(MC.width!==c.width||MC.height!==c.height){MC.width=c.width;MC.height=c.height}
+  MG.globalCompositeOperation='source-over';MG.clearRect(0,0,MC.width,MC.height);MG.fillStyle='#000';for(const q of parts)MG.fill(mkPath(q.pts));
+  MG.globalCompositeOperation='destination-out';for(const q of parts)MG.fill(mkPath(q.pts,dx,dy));
+  MG.globalCompositeOperation='source-in';MG.fillStyle=col;MG.fillRect(0,0,MC.width,MC.height);pc.drawImage(MC,0,0)}
+// short hair strokes, following the body
+function fur(q){const r=mulberry(q.seed||5),xs=q.pts.map(v=>v[0]),ys=q.pts.map(v=>v[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),n=Math.round((x1-x0)*(y1-y0)*q.fur);
+  for(let i=0;i<n;i++){const x=x0+r()*(x1-x0),y=y0+r()*(y1-y0),a=(q.ang||.5)+(r()-.5)*.5,l=.7+r()*.6;LN(r()<.5?sh(q.col,-.2):sh(q.col,.14),.16,[[x,y],[x+Math.cos(a)*l,y+Math.sin(a)*l]],.55)}}
 
-/* ---------- species ---------- */
-// H: shoulder height in units. len/legs/neck/head/ear: proportions relative to a deer.
 const SPEC={
-  deer:{H:11,len:1,legs:1,neckW:1,neckL:1,head:1,ear:1,
-    coat:{summer:'#9a6a3e',fall:'#86603e',winter:'#7a6c5e'},belly:'#dcc8a4',leg:'#7a5636',face:'#8a6444',muzzle:'#efe6d2',nose:'#1e1612',rump:null,tail:'#1e1612',mane:null},
-  elk:{H:17,len:1.16,legs:.92,neckW:1.2,neckL:1.1,head:1.22,ear:.72,
-    coat:{summer:'#b08656',fall:'#a88050',winter:'#c4a678'},belly:'#4e3220',leg:'#3e2818',face:'#5a3c24',muzzle:'#4a3020',nose:'#1a120c',rump:'#e8d4a6',tail:'#d8bc8a',mane:'#4a2e1c'},
+  // H: shoulder height in units. Sized to match today's sprites (deer 8.2, elk 1.3x).
+  deer:{H:8.2,len:1,legs:1,depth:1,hump:1,neckW:1,neckL:1,head:1,ear:1,
+    coat:{summer:'#a26a38',fall:'#8a6240',winter:'#7c6e62'},belly:'#e6d6b6',leg:'#8a5e38',face:'#8e6440',nose:'#1a120c',tail:'#22170f',mane:null},
+  elk:{H:10.7,len:1.18,legs:.93,depth:1.1,hump:1.8,neckW:1.25,neckL:1.08,head:1.22,ear:.75,
+    coat:{summer:'#b88a56',fall:'#ad8452',winter:'#c8aa7c'},belly:'#4a2e1c',leg:'#3e2616',face:'#5e3e24',nose:'#1a120c',tail:'#d8bc8a',mane:'#4a2c18',rump:'#eedbb0'},
 };
-const ANT='#e6d8b4';
-/* Paint one deer or elk standing on (gx,gy) in scene units, facing right (dir=-1 faces left).
-   o: sp, sex 'm'|'f'|'y' (young), pose 'stand'|'walk'|'alert'|'graze'|'bed'|'bugle', season, gait (-1..1), snow, night, pts (deer antler points) */
+const ANT='#eadcb8';
 function animal(o,gx,gy){
-  const s=SPEC[o.sp],k=s.H/11*(o.sex==='y'?(o.sp==='deer'?.62:.6):1),op=p;
-  const young=o.sex==='y',coat=s.coat[o.season||'summer'];
+  const s=SPEC[o.sp],young=o.sex==='y',k=s.H/11*(young?.62:1),op=p,coat=s.coat[o.season||'summer'],elk=o.sp==='elk';
   p=op*k;fl=false;fw=16;
-  const L=11.6*s.len*(young?.9:1),D=4.6*(young?.85:1),bed=o.pose==='bed',LG=bed?1.6:6.4*s.legs*(young?1.12:1);
-  const top=-LG-D,cx=L/2;
-  bx=gx*op-cx*p;by=gy*op; // y=0 is the ground; the body is centred on gx
-  SHD(cx+.6,.1,L*.62,1.1);
-  const g=o.pose==='walk'?(o.gait??.8):0,lift=v=>Math.max(0,v)*.9;
-  const hip=[L*.17,top+D*.45],stl=[L*.3,-LG+.3],shd=[L*.82,top+D*.5],elb=[L*.83,-LG+.4];
-  const legC=s.leg,farC=sh(legC,-.22),hoof='#1a120c';
-  const hind=(gg,c,far)=>{const hk=[L*.1+gg*.6,-LG*.42-lift(gg)*.6],fe=[L*.13+gg*1.4,-.75-lift(gg)],ho=[L*.15+gg*1.6,-lift(gg)];
-    limb(far?sh(coat,-.25):coat,hip,stl,3.4,2.2,.2);limb(c,stl,hk,1.7,.95);limb(c,hk,fe,.85,.7);limb(c,fe,ho,.7,.6);E(hoof,ho[0]+.25,ho[1]-.15,.55,.38,0,0)};
-  const fore=(gg,c,far)=>{const kn=[L*.85+gg*.5,-LG*.45-lift(-gg)*.5],fe=[L*.86+gg*1.2,-.75-lift(-gg)],ho=[L*.88+gg*1.3,-lift(-gg)];
-    limb(far?sh(coat,-.25):coat,shd,elb,2.8,1.6,.2);limb(c,elb,kn,1.2,.85);limb(c,kn,fe,.8,.7);limb(c,fe,ho,.7,.6);E(hoof,ho[0]+.3,ho[1]-.15,.55,.38,0,0)};
-  if(!bed){hind(-g,farC,1);fore(g,farC,1)}
-  else{limb(farC,[L*.78,-1.4],[L+1.2,-.5],1.1,.7);E(hoof,L+1.4,-.5,.5,.35,0,0)}
-  // body
-  const body=[[.2,top+.6],[L*.3,top+.15],[L*.62,top+.25],[L*.86,top-.45*(o.sp==='elk'?1.6:1)],[L+.8,top+D*.42],[L+.3,-LG-.25],[L*.76,-LG+.2],[L*.5,-LG+.1],[L*.26,-LG-.35],[-.3,top+D*.6],[-.6,top+D*.25]];
-  smPath(body);pc.fillStyle=coat;pc.fill();
-  pc.save();smPath(body);pc.clip();
-  // underside and back shading, shoulder and ham muscle, belly color
-  pc.fillStyle=sh(coat,-.2);pc.fillRect(X(-2)-(fl?L*p+4*p:0),Y(top-2),(L+6)*p,(1.6)*p);
-  E(s.belly,L*.5,-LG+.6,L*.42,1.5,0,0);
-  E(sh(coat,.08),L*.8,top+D*.45,2.2,2.4,0,0);E(sh(coat,.06),L*.17,top+D*.45,2.6,2.6,0,0);
-  E(sh(coat,-.12),L*.22,top+D*.85,2.4,1,0,0);
-  if(o.sp==='elk'){E(s.rump,.2,top+D*.42,2.3,2.4,0,0);E(sh(s.rump,-.25),1.9,top+D*.45,.5,2.2,0,0)}
-  else{E('#efe6d2',-.2,top+D*.5,.9,1.6,0,0)}
-  if(young&&o.sp==='deer'){const r=mulberry(7);for(let i=0;i<22;i++){const t=r(),x=L*.12+t*L*.72,yy=top+.9+(i%3)*.95+r()*.4;E('#f4ecd8',x,yy,.36,.3,0,0)}}
-  if(young&&o.sp==='elk'){const r=mulberry(11);for(let i=0;i<14;i++){E(sh('#f4ecd8',-.1),L*.15+r()*L*.7,top+1+r()*2.4,.32,.28,0,0)}}
-  if(o.snow){pc.fillStyle='#f4f6fa';smPath([[0,top-1],[L,top-1.2],[L*.9,top+.75],[L*.6,top+.55],[L*.35,top+.8],[.4,top+.75]]);pc.fill()}
-  pc.restore();
-  smPath(body);pc.strokeStyle=sh(coat,-.52);pc.lineWidth=Math.max(lnMin(),p*.3);pc.globalAlpha=.8;pc.stroke();pc.globalAlpha=1;
-  LN('rgba(255,240,210,.28)',.35,[[L*.2,top+.45],[L*.55,top+.4],[L*.8,top-.1]]);
+  const bed=o.pose==='bed',L=11.6*s.len*(young?.9:1),D=4.7*s.depth*(young?.85:1),LG=bed?1.7:6.4*s.legs*(young?1.12:1),top=-LG-D,m=s.hump;
+  bx=gx*op-L/2*p;by=gy*op;
+  SHD(L/2+.5,.1,L*.62,1.15);
+  const walk=o.pose==='walk',g=walk?(o.gait??1):0;
+  // legs: upper (muscle) + lower (bone), rotated about hip/shoulder when walking
+  const hipP=[L*.13,top+1.6],shP=[L*.85,top+1.8];
+  const hindPts=(a,lift)=>{const up=[[L*.02-.4,top+1.1],[L*.24,top+1.0],[L*.31,-LG+.7],[L*.21,-LG*.66],[L*.165,-LG*.5],[L*.075,-LG*.48],[L*.045,-LG*.7],[-.8,top+D*.78]];
+    const hk=[L*.12,-LG*.49];let lo=limbPts(hk,[L*.145,-.8],.95,.62),pa=limbPts([L*.145,-.8],[L*.17,-.05],.62,.6);
+    if(lift){lo=rot(lo,hk,-lift);pa=rot(pa,hk,-lift)}
+    return{up:rot(up,hipP,a),lo:rot(lo,hipP,a),pa:rot(pa,hipP,a),hoof:rot([[L*.17,-.05]],hk,lift?-lift:0).map(q=>rot([q],hipP,a)[0])[0]}};
+  const forePts=(a,lift)=>{const up=[[L*.75,top+1.1],[L*.95,top+1.2],[L*.985,-LG+.3],[L*.935,-LG*.72],[L*.925,-LG*.46],[L*.865,-LG*.46],[L*.86,-LG*.72],[L*.79,-LG+.1]];
+    const kn=[L*.895,-LG*.47];let lo=limbPts(kn,[L*.9,-.8],.85,.62),pa=limbPts([L*.9,-.8],[L*.935,-.05],.62,.6);
+    if(lift){lo=rot(lo,kn,lift);pa=rot(pa,kn,lift)}
+    return{up:rot(up,shP,a),lo:rot(lo,shP,a),pa:rot(pa,shP,a),hoof:rot([rot([[L*.935,-.05]],kn,lift||0)[0]],shP,a)[0]}};
+  const legParts=(l,c,up)=>[{pts:l.up,col:up,fur:.5,ang:1.4,seed:3},{pts:l.lo,col:c,flat:0},{pts:l.pa,col:c},{pts:[[l.hoof[0]-.5,l.hoof[1]-.7],[l.hoof[0]+.6,l.hoof[1]-.6],[l.hoof[0]+.8,l.hoof[1]+.05],[l.hoof[0]-.6,l.hoof[1]+.05]],col:'#2a1c12',flat:1}];
+  const farC=sh(s.leg,-.25),farUp=sh(coat,-.28);
+  if(!bed){group([...legParts(hindPts(g*.22,g>0?.5:0),farC,farUp),...legParts(forePts(-g*.24,g<0?.6:0),farC,farUp)])}
+  else group([{pts:limbPts([L*.8,-1.3],[L+1.4,-.5],1.1,.7),col:farC}]);
+  // torso
+  const torso=[[L*.06,top+.15],[L*.3,top+.3],[L*.56,top+.45],[L*.8,top-.4*m],[L*.93,top+.5],[L+.9,top+D*.45],[L+.6,-LG-.4],[L*.84,-LG+.25],[L*.6,-LG+.45],[L*.36,-LG],[L*.25,-LG-.7],[L*.1,top+D*.85],[-.9,top+D*.55],[-.6,top+.8]];
+  const parts=[];
+  const torsoPart={pts:torso,col:coat,fur:.45,ang:.35,seed:9,pat:()=>{
+    E(s.belly,L*.55,-LG+.55,L*.38,1.3,0,0);
+    if(elk){E(s.belly,L*.62,-LG+.4,L*.3,1.2,0,0);E(s.rump,-.1,top+D*.45,2.4,2.7,0,0);E(s.mane,L*.9,top+D*.4,2.6,3.2,0,0)}
+    else E('#f4ecdc',-.5,top+D*.55,1,1.8,0,0);
+    if(young&&!elk){const r=mulberry(7);for(let i=0;i<24;i++)E('#f6efe0',L*.12+r()*L*.7,top+.9+(i%3)*.95+r()*.4,.34,.28,0,0)}
+    if(young&&elk){const r=mulberry(11);for(let i=0;i<14;i++)E('#eadcc0',L*.15+r()*L*.7,top+1+r()*2.4,.3,.26,0,0)}
+  },after:()=>{if(o.snow){const big=new Path2D();big.rect(-9999,-9999,99999,99999);big.addPath(mkPath(torso,0,1));pc.save();pc.clip(big,'evenodd');pc.fillStyle='#f6f8fb';pc.fill(mkPath(torso));pc.restore()}}};
   // tail
-  if(o.sp==='deer'){const ty=top+.7;SPG(s.tail,[[.1,ty],[-1,ty+.6],[-1.3,ty+2.4],[-.7,ty+2.8],[0,ty+1.4]],.3);LN('#efe6d2',.25,[[-.6,ty+2.6],[-.15,ty+1.4]],.8)}
-  else E(s.tail,-.3,top+1.2,.7,1,0,.3);
-  if(!bed){hind(g,legC,0);fore(-g,legC,0)}
-  else{E(sh(coat,-.06),L*.2,-1.6,2.8,1.6,0,.3);limb(legC,[L*.7,-.9],[L+1.6,-.4],1,.7);E(hoof,L+1.8,-.4,.5,.35,0,0)}
+  if(!elk)parts.push({pts:[[.2,top+.6],[-1.1,top+1.1],[-1.4,top+3],[-.7,top+3.4],[.1,top+1.9]],col:s.tail,flat:0});
+  else parts.push({pts:[[0,top+.8],[-.9,top+1.1],[-.8,top+2.2],[.1,top+1.8]],col:s.tail});
+  parts.push(torsoPart);
+  if(!bed){const H_=hindPts(-g*.22,g<0?.5:0),F_=forePts(g*.24,g>0?.6:0);parts.push(...legParts(H_,s.leg,coat),...legParts(F_,s.leg,coat))}
+  else{parts.push({pts:[[L*.02,top+1.6],[L*.36,top+1.8],[L*.4,-.4],[L*.05,-.3],[-.6,-1.6]],col:coat,fur:.5,seed:4},{pts:limbPts([L*.68,-.9],[L+1.8,-.4],1,.65),col:s.leg})}
   // neck and head
-  const P=o.sp==='elk'?{stand:[58,-34],walk:[48,-36],alert:[74,-14],graze:[-58,-80],bed:[60,-28],bugle:[50,28]}[o.pose||'stand']:{stand:[52,-28],walk:[42,-32],alert:[72,-12],graze:[-58,-80],bed:[55,-25],bugle:[48,28]}[o.pose||'stand'];
-  const th=P[0]*Math.PI/180,ph=P[1]*Math.PI/180,NL=5.2*s.neckL*(young?.92:1),nw=2.7*s.neckW*(young?.85:1);
-  const nb=[L*.84,top+D*.42],ne=[nb[0]+Math.cos(th)*NL,nb[1]-Math.sin(th)*NL];
-  const nu=[Math.cos(th),-Math.sin(th)],nv=[nu[1],-nu[0]];// nv: neck's upper side
-  const neckC=s.mane||coat,neckPts=[[nb[0]-nu[0]*1.4+nv[0]*nw*.7,nb[1]-nu[1]*1.4+nv[1]*nw*.7],[ne[0]+nv[0]*nw*.36,ne[1]+nv[1]*nw*.36],[ne[0]+nu[0]*.9,ne[1]+nu[1]*.9],[ne[0]-nv[0]*nw*.42,ne[1]-nv[1]*nw*.42],[nb[0]+nu[0]*.4-nv[0]*nw*.75,nb[1]+nu[1]*.4-nv[1]*nw*.75+.6],[nb[0]-nv[0]*nw*.2,nb[1]+1.6]];
-  SPG(neckC,neckPts,.3);
-  if(s.mane&&!young){for(let i=0;i<6;i++){const t=.15+i*.13,mx=nb[0]+(ne[0]-nb[0])*t-nv[0]*nw*.45,my=nb[1]+(ne[1]-nb[1])*t-nv[1]*nw*.45;LN(sh(s.mane,-.25),.32,[[mx,my],[mx-nv[0]*1.1+nu[0]*-.3,my-nv[1]*1.1+.5]],.85)}}
-  if(o.sp==='deer')E('#efe6d2',ne[0]-nv[0]*.6+nu[0]*-.4,ne[1]-nv[1]*.6+.2,.7,.5,0,0);
-  const HL=4.3*s.head*(young?.82:1),hu=[Math.cos(ph),-Math.sin(ph)],hv=[hu[1],-hu[0]],H=(a,b)=>[ne[0]+hu[0]*a+hv[0]*b,ne[1]+hu[1]*a+hv[1]*b];
-  const hw=young?1.15:1;
-  const head=[H(-.3,1.05*hw),H(HL*.42,.95*hw),H(HL*.82,.55),H(HL+.1,.25),H(HL+.15,-.35),H(HL*.7,-.72),H(HL*.3,-1.05*hw),H(-.6,-1.1*hw)];
-  if(o.pose==='bugle'){head[4]=H(HL+.1,-.15);head.splice(5,0,H(HL*.82,-.35),H(HL*.95,-.9))}
-  SPG(s.face,head,.35);
-  E(sh(s.face,.1),...H(HL*.35,.35),1.2,.5,-ph,0);
-  if(o.sp==='deer'){E(s.muzzle,...H(HL*.86,-.1),.75,.5,-ph,0);E(s.nose,...H(HL+.05,.05),.42,.36,0,0);E('#3a2c22',...H(HL*.55,.15),.9,.32,-ph,0)}
-  else{E(s.nose,...H(HL+.05,0),.45,.4,0,0)}
-  const eye=H(HL*.32,.38);E('#0e0a08',...eye,.36,.3,0,0);E('rgba(255,255,255,.8)',eye[0]-.08,eye[1]-.1,.09,.09,0,0);
-  if(o.pose==='bugle'){for(let i=0;i<3;i++){const m=H(HL+1+i*1.1,.4+i*.5);E(`rgba(235,240,245,${.32-i*.08})`,...m,.6+i*.5,.45+i*.4,0,0)}}
+  const PO=elk?{stand:[66,-18],walk:[56,-22],alert:[78,-8],graze:[-58,-80],bed:[64,-18],bugle:[52,28]}:{stand:[52,-28],walk:[42,-32],alert:[72,-12],graze:[-58,-80],bed:[55,-25],bugle:[48,28]};
+  const P=PO[o.pose||'stand'],th=P[0]*Math.PI/180,ph=P[1]*Math.PI/180,NL=5.3*s.neckL*(young?.92:1),nw=2.6*s.neckW*(young?.85:1);
+  const nb=[L*.86,top+D*.42],nu=[Math.cos(th),-Math.sin(th)],nv=[nu[1],-nu[0]],ne=[nb[0]+nu[0]*NL,nb[1]+nu[1]*NL];
+  const neck=[[L*.72,top+.5],[L*.82,top-.45*m],[ne[0]+nv[0]*nw*.42-nu[0]*.4,ne[1]+nv[1]*nw*.42-nu[1]*.4],[ne[0]+nu[0]*.7,ne[1]+nu[1]*.7],[ne[0]-nv[0]*nw*.48,ne[1]-nv[1]*nw*.48],[nb[0]-nv[0]*nw*.7+nu[0]*1.2,nb[1]-nv[1]*nw*.7+nu[1]*1.2],[L+.8,top+D*.6]];
+  if(elk&&!young){// shaggy mane fringe under the neck
+    for(let i=0;i<5;i++){const t=.25+i*.14,c=[nb[0]+(ne[0]-nb[0])*t-nv[0]*nw*.5,nb[1]+(ne[1]-nb[1])*t-nv[1]*nw*.5];neck.splice(5+i,0,[c[0]-nv[0]*.9+nu[0]*.3,c[1]-nv[1]*.9+.5])}}
+  parts.push({pts:neck,col:s.mane||coat,fur:.6,ang:elk?1.3:-1,seed:12,pat:()=>{if(!elk){E('#f4ecdc',ne[0]-nv[0]*.7-nu[0]*.2,ne[1]-nv[1]*.7+.4,.9,.65,0,0)}}});
+  const HL=4.3*s.head*(young?.82:1),hu=[Math.cos(ph),-Math.sin(ph)],hv=[hu[1],-hu[0]],H=(a,b)=>[ne[0]+hu[0]*a+hv[0]*b,ne[1]+hu[1]*a+hv[1]*b],hw=young?1.15:1;
+  let head=[H(-.3,1*hw),H(HL*.3,1.05*hw),H(HL*.45,.85),H(HL*.78,.52),H(HL+.05,.36),H(HL+.3,-.05),H(HL+.1,-.45),H(HL*.78,-.62),H(HL*.42,-.95),H(HL*.12,-1.2*hw),H(-.6,-1.05*hw)];
+  if(o.pose==='bugle')head=[H(-.3,1),H(HL*.3,1.05),H(HL*.45,.85),H(HL*.78,.52),H(HL+.05,.36),H(HL+.3,.1),H(HL*.7,-.05),H(HL+.1,-.7),H(HL*.7,-.85),H(HL*.42,-.95),H(HL*.12,-1.2),H(-.6,-1.05)];
   // ears
-  const ea=o.pose==='alert'?[.15,1]:o.pose==='graze'?[-.9,.3]:[-.75,.7],eL=(o.sp==='deer'?2.7:2.1)*s.ear/(.72*(o.sp==='elk'?1/1:1))*(young?1.15:1)*(o.sp==='elk'?.72:1);
-  const eb=H(.1,.95),en=Math.hypot(...ea),ed=[(hu[0]*ea[0]+hv[0]*ea[1])/en,(hu[1]*ea[0]+hv[1]*ea[1])/en],ep=[ed[1],-ed[0]];
-  const et=[eb[0]+ed[0]*eL,eb[1]+ed[1]*eL],ew=o.sp==='deer'?.75:.55;
-  const ear=[[eb[0]+ep[0]*ew,eb[1]+ep[1]*ew],[eb[0]+ed[0]*eL*.55+ep[0]*ew*1.15,eb[1]+ed[1]*eL*.55+ep[1]*ew*1.15],et,[eb[0]+ed[0]*eL*.5-ep[0]*ew*1.05,eb[1]+ed[1]*eL*.5-ep[1]*ew*1.05],[eb[0]-ep[0]*ew,eb[1]-ep[1]*ew]];
-  SPG(sh(s.face,-.08),ear,.35);E(o.sp==='deer'?'#d8c0a0':'#8a6a4a',eb[0]+ed[0]*eL*.48,eb[1]+ed[1]*eL*.48,ew*.55,eL*.3,Math.atan2(ed[1],ed[0])+Math.PI/2*(fl?-1:1)*0+Math.PI/2,0);
-  // antlers
-  if(o.sex==='m'){const pd=H(.3,1),aa=o.sp==='elk'?clamp(ph+30*Math.PI/180,0,30*Math.PI/180):ph,au=[Math.cos(aa),-Math.sin(aa)],av=[au[1],-au[0]],A=(f,v)=>[pd[0]+au[0]*f+av[0]*v,pd[1]+au[1]*f+av[1]*v];
-    const draw=(off,col)=>{const B=(f,v)=>{const q=A(f,v);return[q[0]+off,q[1]-off*.3]};
-      if(o.sp==='deer'){const n=o.pts||4;
-        LN(sh(col,-.35),.6,[B(0,0),B(-.4,1.4)]);
-        LN(col,.48,[B(-.4,1.4),B(-.3,2.8),B(.5,4),B(1.8,4.7)]);
-        LN(col,.3,[B(-.3,1.2),B(.4,1.9)]);// brow
-        LN(col,.4,[B(.5,4),B(.7,5.8),B(.4,7.2)]);// rear fork
-        if(n>=3)LN(col,.36,[B(1.8,4.7),B(2.9,5.8)]);
-        if(n>=4)LN(col,.33,[B(.7,5.8),B(1.6,7)])
-      }else{
-        LN(sh(col,-.35),.8,[B(0,0),B(-.4,1.2)]);
-        LN(col,.72,[B(-.4,1.2),B(-1.3,2.8),B(-3,4.6),B(-5,6.1),B(-6.6,7.4)]);
-        LN(col,.55,[B(-6.6,7.4),B(-7.8,8.4),B(-8.4,9.8)]);
-        for(const[a,b,c,d,w]of[[-.5,1.4,2.3,1.9,.42],[-.9,2.1,1.6,3.1,.38],[-2.4,3.9,-1,5.8,.38],[-4.3,5.5,-3.2,8.2,.4],[-6.4,7.2,-5.8,9.3,.34],[-7.8,8.4,-7.1,10.1,.3]])LN(col,w,[B(a,b),B(c,d)])
-      }};
-    draw(o.sp==='elk'?-.6:-.4,sh(ANT,-.28));draw(0,ANT)}
-  // night: eyes shine
+  const ea=o.pose==='alert'?[.1,1]:o.pose==='graze'?[-.9,.35]:[-.8,.7],eL=(elk?2.1:2.9)*(young?1.15:1),en=Math.hypot(...ea),ed=[(hu[0]*ea[0]+hv[0]*ea[1])/en,(hu[1]*ea[0]+hv[1]*ea[1])/en],ep=[ed[1],-ed[0]],ew=elk?.6:.85,eb=H(.15,.9);
+  const E_=(f,w)=>[eb[0]+ed[0]*eL*f+ep[0]*w,eb[1]+ed[1]*eL*f+ep[1]*w];
+  const ear=[E_(0,ew),E_(.55,ew*1.15),E_(1,0),E_(.5,-ew*1.05),E_(0,-ew)];
+  const earFar=rot(ear,eb,-.35).map(([x,y])=>[x-.3,y+.2]);
+  parts.unshift({pts:earFar,col:sh(s.face,-.25)});
+  const eye=H(HL*.34,.32);
+  parts.push({pts:head,col:s.face,fur:.3,ang:-ph,seed:21,pat:()=>{
+    if(!elk){E('#3e2a1a',...H(HL*.5,.75),1.3,.4,-ph,0);E('#f2ead8',...H(HL*.9,-.25),.8,.6,-ph,0);E('#f2ead8',...H(HL*.7,-.75),.9,.35,-ph,0)}
+    else E(sh(s.face,.12),...H(HL*.6,.35),1.6,.4,-ph,0);
+    // big soft eye with a light ring and a catchlight: the cartoon part
+    if(!elk)E('#e8dcc4',...eye,.62,.52,-ph,0);
+    E(INK,...eye,.46,.4,-ph,0);E('#3a2414',eye[0]+.05,eye[1]+.05,.28,.25,0,0);E('#ffffff',eye[0]-.13,eye[1]-.12,.12,.12,0,0);
+    LN(INK,.14,[H(HL*.2,.62),H(HL*.42,.58)],.7);
+    E(s.nose,...H(HL+.1,.02),.55,.45,-ph,0);E('rgba(255,255,255,.55)',...H(HL+.0,.2),.15,.1,0,0);
+    if(o.pose==='bugle')E('#6a2a24',...H(HL*.82,-.45),.6,.25,-ph,0);
+  }});
+  parts.push({pts:ear,col:sh(s.face,-.05),pat:()=>{const c=E_(.48,0);E(elk?'#8a6a4a':'#e2cfae',c[0],c[1],ew*.55,eL*.32,Math.atan2(ed[1],ed[0])+Math.PI/2,0)}});
+  // antlers: drawn after the head, far one behind via its own group first
+  let antPart=[];
+  if(o.sex==='m'){const pd=H(.35,1),aa=elk?clamp(ph+20*Math.PI/180,-.05,30*Math.PI/180):ph+.15,au=[Math.cos(aa),-Math.sin(aa)],av=[au[1],-au[0]];
+    const tine=(pts,w0,w1,off)=>{const out=[];for(let i=0;i<pts.length-1;i++){const t0=i/(pts.length-1),t1=(i+1)/(pts.length-1);out.push(limbPts(pts[i],pts[i+1],w0+(w1-w0)*t0,w0+(w1-w0)*t1))}return out};
+    const ak=elk?.78:1,A=(f,v,off)=>[pd[0]+(au[0]*f+av[0]*v)*ak+off,pd[1]+(au[1]*f+av[1]*v)*ak-off*.3];
+    const rack=(off,col)=>{const segs=[];const T_=(arr,w0,w1)=>segs.push(...tine(arr.map(q=>A(q[0],q[1],off)),w0,w1));
+      if(!elk){const n=o.pts||4;T_([[0,0],[-.4,1.4],[-.3,2.8],[.5,4],[1.8,4.7]],.7,.35);T_([[-.3,1.2],[.4,1.9]],.38,.2);T_([[.5,4],[.7,5.8],[.4,7.2]],.5,.25);if(n>=3)T_([[1.8,4.7],[2.9,5.8]],.4,.2);if(n>=4)T_([[.7,5.8],[1.6,7]],.36,.18)}
+      else{T_([[0,0],[-.4,1.2],[-1.3,2.8],[-3,4.6],[-5,6.1],[-6.6,7.4],[-7.8,8.4],[-8.4,9.8]],.95,.4);for(const[a,b,c,d,w]of[[-.5,1.4,2.3,1.9,.55],[-.9,2.1,1.6,3.1,.5],[-2.4,3.9,-1,5.8,.5],[-4.3,5.5,-3.2,8.2,.55],[-6.4,7.2,-5.8,9.3,.45],[-7.8,8.4,-7.1,10.1,.4]])T_([[a,b],[c,d]],w,w*.4)}
+      return segs.map(pts=>({pts,col,flat:1}))};
+    group(rack(elk?-.7:-.45,sh(ANT,-.3)));antPart=rack(0,ANT)}
+  group([...parts,...antPart]);
   if(o.night)EYES.push([X(eye[0]),Y(eye[1]),p]);
+  if(o.pose==='bugle'){for(let i=0;i<3;i++){const q=H(HL+1+i*1.1,.4+i*.5);E(`rgba(235,240,245,${.32-i*.08})`,...q,.6+i*.5,.45+i*.4,0,0)}}
   p=op;fl=false;fw=16;
 }
 
@@ -210,57 +231,71 @@ function drawDeerToday(a,sx,sy){
   p=op;fl=false;
 }
 
-/* ---------- scenery: the same painted forest the animals live in ---------- */
-function fir(x,yb,h,col){const o=[bx,by,fl];bx=0;by=0;fl=false;const w=h*.34;LN('#3a2618',h*.05,[[x,yb],[x,yb-h*.3]]);
-  for(let i=0;i<6;i++){const t=i/6,yy=yb-h*.18-t*h*.82,ww=w*(1-t*.82);PG(i%2?col:sh(col,-.08),[[x,yy-h*.24],[x+ww,yy+h*.02],[x+ww*.4,yy-h*.02],[x,yy+h*.03],[x-ww*.4,yy-h*.02],[x-ww,yy+h*.02]],.25)}
+/* ---------- scenery in the same storybook style ---------- */
+// A Douglas fir: drooping tiers, lit on the left, ink line only on the near trees
+function fir(x,yb,h,col,near,r){const o=[bx,by,fl];bx=0;by=0;fl=false;
+  const tiers=[],n=Math.round(7+h/6),w=h*.3;
+  for(let i=0;i<n;i++){const t=i/n,yy=yb-h*.12-t*h*.86,ww=w*(1-t*.88)*(.85+r()*.3),d=h*.07*(1-t*.5);
+    tiers.push([[x,yy-h*.13],[x+ww*.5,yy-d*.2],[x+ww,yy+d*.6],[x+ww*.7,yy+d*.35],[x+ww*.45,yy+d*.7],[x+ww*.15,yy+d*.35],[x,yy+d*.6],[x-ww*.15,yy+d*.35],[x-ww*.45,yy+d*.7],[x-ww*.7,yy+d*.35],[x-ww,yy+d*.6],[x-ww*.5,yy-d*.2]])}
+  const trunk=[[x-h*.025,yb],[x+h*.025,yb],[x+h*.012,yb-h*.4],[x-h*.012,yb-h*.4]];
+  if(near){pc.lineJoin='round';pc.lineWidth=inkW()*2;pc.strokeStyle=INK;for(const q of[trunk,...tiers]){const P=mkPath(q);pc.stroke(P);pc.fillStyle=INK;pc.fill(P)}}
+  PG('#4a3020',trunk,0);
+  for(const q of tiers){pc.fillStyle=col;pc.fill(mkPath(q));
+    // shade the right half, light the left tips
+    pc.fillStyle=sh(col,-.22);pc.fill(mkPath([q[0],q[1],q[2],q[3],q[4],q[5],q[6],[q[6][0],q[0][1]+.1]]));
+    LN(sh(col,.22),Math.max(.3,h*.012),[q[11],q[10]],.8)}
   [bx,by,fl]=o}
+function ridge(W,base,amp,f,seed,col,P){const r=mulberry(seed);pc.fillStyle=col;pc.beginPath();pc.moveTo(0,99999);
+  for(let x=0;x<=W;x+=.7){const y=base-Math.sin(x*f+seed)*amp-Math.sin(x*f*2.7+seed*2)*amp*.35;const tip=(Math.floor(x/.7)%2)?r()*1.6:0;pc.lineTo(x*P,(y-tip)*P)}
+  pc.lineTo(W*P,99999);pc.fill()}
 function scene(cv,W,Hh,o={}){
-  // draw big, then sample down to the art-pixel grid (the game's pixel pass)
   const big=document.createElement('canvas');big.width=W*o.p*PXS;big.height=Hh*o.p*PXS;pc=big.getContext('2d');
   const P=o.p*PXS;p=P;bx=0;by=0;fl=false;fw=16;
-  const g=pc.createLinearGradient(0,0,0,big.height);
-  const sky=o.night?['#0e1626','#1c2638']:o.dusk?['#e8a86a','#c98a6a']:o.snow?['#c8d2dc','#e4e8ec']:['#a8c8d8','#d8e4d8'];
-  g.addColorStop(0,sky[0]);g.addColorStop(.7,sky[1]);pc.fillStyle=g;pc.fillRect(0,0,big.width,big.height);
-  const gy=Hh-o.ground;
-  // far hills
-  const hill=o.snow?'#9aa8b0':o.dusk?'#7a6a6a':'#6f8a80';pc.fillStyle=hill;pc.beginPath();pc.moveTo(0,big.height);for(let x=0;x<=W;x+=4)pc.lineTo(x*P,(gy-14-Math.sin(x*.05)*5-Math.sin(x*.13)*2)*P);pc.lineTo(big.width,big.height);pc.fill();
-  const r=mulberry(o.seed||3);
-  for(let x=-4;x<W+6;x+=5+r()*7){const h=18+r()*16;fir(x,gy-2+r()*2,h,o.snow?'#3e5a4a':o.dusk?'#2e4632':'#2c5c3c')}
-  if(o.snow)for(let x=-4;x<W+6;x+=9+r()*7){}
-  // ground
-  pc.fillStyle=o.snow?'#e8eef2':o.season==='fall'?'#8a8a48':'#5a7a3a';pc.fillRect(0,gy*P,big.width,big.height);
-  pc.fillStyle=o.snow?'#d4dde4':sh(o.season==='fall'?'#8a8a48':'#5a7a3a',-.15);for(let i=0;i<W*1.4;i++){const x=r()*W,y=gy+.6+r()*(o.ground-1);pc.fillRect(x*P,y*P,P*(1+r()*1.5),P*.6)}
-  for(let i=0;i<W/3;i++){const x=r()*W,y=gy+r()*(o.ground-.5);LN(o.snow?'#c4ced6':'#7a9a48',.35,[[x,y],[x-.4,y-1.4]]);LN(o.snow?'#c4ced6':'#6a8a3e',.35,[[x+.4,y],[x+.7,y-1.2]])}
+  const sky=o.night?['#0b1322','#1a2436']:o.dusk?['#f0b070','#d88a68']:o.snow?['#b8c6d2','#e6eaee']:['#9cc4da','#e6ecd8'];
+  const g=pc.createLinearGradient(0,0,0,big.height);g.addColorStop(0,sky[0]);g.addColorStop(.75,sky[1]);pc.fillStyle=g;pc.fillRect(0,0,big.width,big.height);
+  if(!o.night){const sg=pc.createRadialGradient(big.width*.18,big.height*.2,0,big.width*.18,big.height*.2,big.width*.5);sg.addColorStop(0,'rgba(255,246,210,.45)');sg.addColorStop(1,'rgba(255,246,210,0)');pc.fillStyle=sg;pc.fillRect(0,0,big.width,big.height)}
+  const gy=Hh-o.ground,r=mulberry(o.seed||3);
+  // three ridges, cooler and paler with distance
+  const far=o.snow?['#aab8c2','#8c9ea8','#6c8278']:o.dusk?['#b0889a','#8a6e7a','#5a5a4e']:['#9ab4b8','#7a9a94','#55786a'];
+  ridge(W,gy-16,4,.04,o.seed,far[0],P);ridge(W,gy-10,3,.07,o.seed+3,far[1],P);ridge(W,gy-4,2,.12,o.seed+5,far[2],P);
+  const fc=o.snow?'#3e5e50':o.dusk?'#2e4a34':'#2e5e3c';
+  for(let x=-4;x<W+6;x+=4+r()*5)fir(x,gy+.5-r()*2,10+r()*8,sh(fc,.18),0,r);
+  for(let x=-6;x<W+8;x+=10+r()*14)fir(x,gy+1.5,22+r()*14,fc,1,r);
+  // ground: grass with lit tips, a few sword ferns
+  const gc=o.snow?'#e8eef2':o.season==='fall'?'#8e8a4a':'#5e8a3c';
+  const gg=pc.createLinearGradient(0,gy*P,0,Hh*P);gg.addColorStop(0,sh(gc,-.12));gg.addColorStop(1,gc);pc.fillStyle=gg;pc.fillRect(0,gy*P,big.width,big.height);
+  pc.lineWidth=inkW()*2;pc.strokeStyle=INK;pc.beginPath();pc.moveTo(0,gy*P);pc.lineTo(big.width,gy*P);pc.globalAlpha=.25;pc.stroke();pc.globalAlpha=1;
+  for(let i=0;i<W*1.2;i++){const x=r()*W,y=gy+.6+r()*(o.ground-.6);const c=o.snow?(r()<.5?'#d0dae2':'#ffffff'):(r()<.5?sh(gc,-.25):sh(gc,.25));LN(c,.3,[[x,y],[x-.3,y-.9-r()*.8]])}
+  if(!o.snow)for(let i=0;i<W/40;i++){const x=r()*W,y=gy+o.ground*.6;for(let j=-3;j<=3;j++)LN(j%2?'#3e6a2c':'#4e7e36',.45,[[x,y],[x+j*1.2,y-2.6+Math.abs(j)*.4],[x+j*2,y-1.6+Math.abs(j)*.6]])}
   o.draw(gy,P);
   if(o.night){pc.fillStyle='rgba(8,16,34,.62)';pc.fillRect(0,0,big.width,big.height);for(const[x,y,q]of EYES){pc.fillStyle='rgba(230,255,160,.25)';pc.beginPath();pc.arc(x,y,q*1,0,7);pc.fill();pc.fillStyle='rgba(220,240,140,.95)';pc.beginPath();pc.arc(x,y,q*.4,0,7);pc.fill()}EYES=[]}
-  // sample down
   cv.width=W*o.p;cv.height=Hh*o.p;const c2=cv.getContext('2d');c2.imageSmoothingEnabled=false;c2.drawImage(big,0,0,cv.width,cv.height);
 }
 
 /* ---------- the scenes ---------- */
-const deerRow=[{pose:'stand',sex:'f'},{pose:'walk',sex:'m',pts:4,gait:.9},{pose:'alert',sex:'m',pts:4},{pose:'stand',sex:'y'},{pose:'graze',sex:'f'},{pose:'bed',sex:'f'}];
-scene(document.getElementById('deer'),180,44,{p:2,ground:6,seed:4,draw:gy=>{deerRow.forEach((a,i)=>animal({sp:'deer',...a},15+i*30-6,gy+3))}});
+const deerRow=[{pose:'stand',sex:'f'},{pose:'walk',sex:'m',pts:4,gait:1},{pose:'alert',sex:'m',pts:4},{pose:'stand',sex:'y'},{pose:'graze',sex:'f'},{pose:'bed',sex:'f'}];
+scene(document.getElementById('deer'),138,34,{p:3,ground:5,seed:4,draw:gy=>{deerRow.forEach((a,i)=>animal({sp:'deer',...a},11+i*23,gy+2.5))}});
 const elkRow=[{pose:'stand',sex:'f'},{pose:'stand',sex:'m'},{pose:'bugle',sex:'m'},{pose:'stand',sex:'y'},{pose:'graze',sex:'f'}];
-scene(document.getElementById('elk'),210,56,{p:2,ground:6,seed:9,draw:gy=>{elkRow.forEach((a,i)=>animal({sp:'elk',...a},14+i*42-4,gy+3))}});
-scene(document.getElementById('size'),150,46,{p:2,ground:6,seed:2,draw:gy=>{
-  const P=p;bx=0;by=0;fl=false;for(let h=0;h<=36;h+=4){LN('#f3dc8f',h%8?.25:.4,[[4,gy+3-h],[h%8?5.4:6.4,gy+3-h]])}LN('#f3dc8f',.3,[[4,gy+3],[4,gy-33]]);
-  animal({sp:'deer',sex:'m',pts:4,pose:'stand'},28,gy+3);animal({sp:'elk',sex:'m',pose:'stand'},68,gy+3);
-  // bear silhouette from js/wildlife.js proportions (scaled 1.25 there), for the size ratio
-  const op=p;p=op*1.9;bx=(108)*op;by=(gy+3)*op-12.6*p;fl=false;fw=18;SHD(9,12.6,7.4,1.4);E('#1f1a17',9,7.6,6.6,4,0,.4);E('#2a221c',3.6,7,2.4,2.8,0,0);for(const x of[4.2,6.4,11.4,13.4])RR('#1a1512',x-1,9,2,3.8,.8,.3);E('#1f1a17',15.4,5.8,2.6,2.2,0,.4);E('#a07850',17.4,6.4,1.2,.9,0,0);E('#1f1a17',14.6,3.8,.8,.8,0,.3);E('#0e0a08',16.4,5.2,.25,.25,0,0);p=op;fl=false
+scene(document.getElementById('elk'),150,42,{p:3,ground:5,seed:9,draw:gy=>{elkRow.forEach((a,i)=>animal({sp:'elk',...a},13+i*31,gy+2.5))}});
+scene(document.getElementById('size'),100,36,{p:3,ground:5,seed:2,draw:gy=>{
+  bx=0;by=0;fl=false;for(let h=0;h<=28;h+=4)LN('#f3dc8f',h%8?.25:.4,[[3,gy+2.5-h],[h%8?4.2:5,gy+2.5-h]]);LN('#f3dc8f',.3,[[3,gy+2.5],[3,gy-25.5]]);
+  animal({sp:'deer',sex:'m',pts:4,pose:'stand'},20,gy+2.5);animal({sp:'elk',sex:'m',pose:'stand'},47,gy+2.5);
+  // black bear at the game's size (drawBear scale 1.25)
+  const op=p;p=op*1.25;bx=76*op-9*p;by=(gy+2.5)*op-12.6*p;fl=false;fw=18;
+  group([{pts:[[2,9],[3,4.6],[8,3.2],[13,4.2],[16,4.4],[18.4,6],[18,7.4],[15.6,7.6],[14,8.4],[14.2,12.6],[11.6,12.6],[11,9.6],[6.6,9.8],[6.6,12.6],[4,12.6],[3.6,10.6]],col:'#2a221c',fur:.6,ang:.4,seed:2,pat:()=>{E('#a07850',17.6,6.6,1.2,.8,0,0);E(INK,15.6,5.4,.3,.3,0,0)}},{pts:[[14,4.4],[14.4,3],[15.4,3.4],[15,4.6]],col:'#2a221c'}]);p=op;fl=false
 }});
 const condRow=[{season:'summer',sex:'m',pts:3,pose:'stand',sp:'deer'},{season:'fall',sex:'m',pose:'bugle',sp:'elk'},{season:'winter',sex:'f',pose:'stand',snow:1,sp:'deer'},{season:'fall',sex:'m',pts:4,pose:'alert',sp:'deer',night:1}];
-// four little scenes side by side
-(function(){const cv=document.getElementById('cond'),W=50,Hh=40,P=2,parts=[];
+(function(){const cv=document.getElementById('cond'),W=38,Hh=34,P=3,parts=[];
   const opts=[{seed:5},{seed:6,dusk:1,season:'fall'},{seed:7,snow:1},{seed:8,night:1,season:'fall'}];
-  opts.forEach((o,i)=>{const c=document.createElement('canvas');const a=condRow[i];
-    scene(c,W,Hh,{p:P,ground:6,...o,draw:gy=>{animal({...a},W/2-2,gy+3)}});parts.push(c)});
+  opts.forEach((o,i)=>{const c=document.createElement('canvas'),a=condRow[i];scene(c,W,Hh,{p:P,ground:5,...o,draw:gy=>animal({...a},W/2-1,gy+2.5)});parts.push(c)});
   cv.width=W*P*4+3*P;cv.height=Hh*P;const c2=cv.getContext('2d');c2.fillStyle='#2e1c0d';c2.fillRect(0,0,cv.width,cv.height);parts.forEach((c,i)=>c2.drawImage(c,i*(W*P+P),0))})();
-// map scale: 1 unit = 1 art pixel, like the game at normal zoom
-scene(document.getElementById('map'),172,40,{p:1,ground:7,seed:12,draw:gy=>{
-  const P=p;drawDeerToday({k:'deer',fx:1},12*P,(gy+3)*P);drawDeerToday({k:'elk',fx:1},30*P,(gy+3)*P);
-  bx=0;by=0;LN('#f3dc8f',.6,[[46,gy-26],[46,gy+5]],.6);
-  animal({sp:'deer',sex:'f',pose:'stand'},60,gy+3);animal({sp:'deer',sex:'m',pts:4,pose:'walk'},80,gy+3);animal({sp:'deer',sex:'y',pose:'stand'},96,gy+3);
-  animal({sp:'elk',sex:'f',pose:'graze'},116,gy+3);animal({sp:'elk',sex:'m',pose:'stand'},142,gy+3)}});
+scene(document.getElementById('map'),150,34,{p:1,ground:6,seed:12,draw:gy=>{
+  const P=p;drawDeerToday({k:'deer',fx:1},8*P,(gy+3)*P);drawDeerToday({k:'elk',fx:1},26*P,(gy+3)*P);
+  bx=0;by=0;LN('#f3dc8f',.6,[[44,gy-24],[44,gy+5]],.6);
+  animal({sp:'deer',sex:'f',pose:'stand'},58,gy+3);animal({sp:'deer',sex:'m',pts:4,pose:'walk'},76,gy+3);animal({sp:'deer',sex:'y',pose:'stand'},91,gy+3);
+  animal({sp:'elk',sex:'f',pose:'graze'},110,gy+3);animal({sp:'elk',sex:'m',pose:'stand'},134,gy+3)}});
+scene(document.getElementById('hero1'),50,22,{p:8,ground:3,seed:4,draw:gy=>{animal({sp:'deer',sex:'f',pose:'stand'},14,gy+1.5);animal({sp:'deer',sex:'m',pts:4,pose:'walk'},36,gy+1.5)}});
+scene(document.getElementById('hero2'),56,26,{p:7,ground:3,seed:6,draw:gy=>{animal({sp:'elk',sex:'m',pose:'stand'},16,gy+1.5);animal({sp:'elk',sex:'f',pose:'graze'},42,gy+1.5)}});
 </script>
 </body>
 </html>
