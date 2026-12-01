@@ -17,7 +17,7 @@ const SHOP_ROWS=["##############","#HHHHHHHHHHHH#","#............#","#.HH..HH..H
 const KIOSK_ROWS=["##########","#HHHHHHHH#","#........#","#.HH..kk.#","#........#","####EE####"];
 Object.assign(SCN,{
   hardware:{name:'Gorge Hardware',kind:'shop',rows:SHOP_ROWS,floor:['#c8b89a','#bcac8e'],wall:'#6a4a32',town:'Stevenson',gear:1,
-    stock:['Gas Can','Ammo','Shotgun','Shotgun Shells','.22 Rifle','.22 Rounds','Worms','Grunt Call','Rattling Antlers','Elk Bugle','Predator Call','Turkey Call','Duck Call','Squirrel Call','Cover Scent','Deer Decoy','Bait Apples','Ground Blind'],spots:{H:['Browse the shelves','store'],k:['Talk to Norm','store']},
+    stock:['Gas Can','Ammo','Shotgun','Shotgun Shells','.22 Rifle','.22 Rounds','Bow','Arrows','Broadhead Arrows','Worms','Grunt Call','Rattling Antlers','Elk Bugle','Predator Call','Turkey Call','Duck Call','Squirrel Call','Cover Scent','Deer Decoy','Bait Apples','Ground Blind'],spots:{H:['Browse the shelves','store'],k:['Talk to Norm','store']},
     npc:[{x:10.5,y:5.7,d:'d',o:{shirt:'#c8402a',plaid:null,apron:'#6a5a3a',cap:'#2a2a2a',beard:'#7a6a5a'},name:'Norm',act:'store',
       lines:['If it\'s broke, I sell the part. If it ain\'t broke, I sell you somethin\' to break it.','Lantern\'s the best twenty bucks you\'ll spend out here. Well. Thirty-five.','Lift kit\'s in the back. Your truck\'s been askin\' for it.']}]},
   gas_stevenson:{name:'Stevenson Gas',kind:'shop',rows:KIOSK_ROWS,floor:['#e0dcd0','#d0ccc0'],wall:'#8a2a24',town:'Stevenson',
@@ -28,7 +28,7 @@ Object.assign(SCN,{
     stock:['Coffee','Jerky','Worms',['Soda',2,1],['Trail Mix',4,1]],spots:{H:['Browse the shelves','store'],k:['Leave money in the honor box','store']},
     npc:[{x:6.5,y:2.4,cat:1,name:'The cat',act:'cat'}]},
   carson_store:{name:'Carson Store',kind:'shop',rows:SHOP_ROWS,floor:['#b89a70','#a88a60'],wall:'#5a3a22',town:'Carson',
-    stock:['Worms','Ammo','Shotgun Shells','.22 Rounds','Jerky','Coffee','Beer','Donuts','Gas Can','Grunt Call','Elk Bugle','Turkey Call','Squirrel Call','Cover Scent','Bait Apples',['Canned Chili',3,1],['Instant Ramen',1,1]],spots:{H:['Browse the shelves','store'],k:['Talk to Wanda','store']},
+    stock:['Worms','Ammo','Shotgun Shells','.22 Rounds','Arrows','Jerky','Coffee','Beer','Donuts','Gas Can','Grunt Call','Elk Bugle','Turkey Call','Squirrel Call','Cover Scent','Bait Apples',['Canned Chili',3,1],['Instant Ramen',1,1]],spots:{H:['Browse the shelves','store'],k:['Talk to Wanda','store']},
     npc:[{x:10.5,y:5.7,d:'d',o:{shirt:'#a85a3a',plaid:'#7a3a2a',hair:'#b8b0a0',bun:1,apron:'#e8e0c8'},name:'Wanda',act:'store',
       lines:['We stock the basics. Stevenson\'s got more. Stevenson\'s got a lot of things.','Donuts are for the squatch, hon. I don\'t ask, you don\'t tell.','Doc Marla buys more jerky than any one woman should.']}]},
   hv_store:{name:'Home Valley Store',kind:'shop',rows:SHOP_ROWS,floor:['#d8c8a8','#c8b898'],wall:'#4a3a2a',town:'Home Valley',

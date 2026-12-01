@@ -59,13 +59,14 @@ function fishGrade(f){const zf=f.fightT?f.zoneT/f.fightT:.5,jp=f.jumps?f.jumpsHi
 function enterFP(kind){pov='fp';fpKind=kind;cam.h=Math.atan2(pl.dy,pl.dx);cam.pitch=kind==='aim'?.05:kind==='fish'?-.24:.03;cam.kick=0;fishing=null;document.body.classList.add('fp');hintCache='';
   toast(kind==='fish'?(isTouch?'Stick to look. A to cast. Lower to put the rod down.':'WASD to look. Space to cast. Q to lower the rod.'):kind==='aim'?(isTouch?'Stick to aim. A to fire. Lower to put it down.':'WASD to aim. Space to fire. Q to lower.'):(isTouch?'Stick to frame it. A to snap. Lower to put it down.':'WASD to frame it. Space to snap. Q to lower.'))}
 function exitFP(){if(typeof fxEnd==='function')fxEnd();pov='top';fpKind=null;document.body.classList.remove('fp');hintCache=''}
-function fpFire(){
+function fpFire(pow){
   const GN=gunNow();
-  if(!activeAmmo()){sfx.miss();const other=Object.keys(GUNS).find(g=>ownsGun(g)&&g!==gunName()&&GUNS[g].ammo().some(n=>inv(n)));return toast(act()===1?'Click. You never did load it. Funny, that.':`Click. Outta ${gunName()==='Shotgun'?'shells':'rounds'}.${other?` You've got ammo for the ${other}. Press G.`:' Darlene sells ammo.'}`)}
+  if(!activeAmmo()){sfx.miss();const other=Object.keys(GUNS).find(g=>ownsGun(g)&&g!==gunName()&&GUNS[g].ammo().some(n=>inv(n)));return toast(act()===1?'Click. You never did load it. Funny, that.':`Click. Outta ${ammoWord(GN.ammo()[GN.ammo().length-1])}.${other?` You've got ammo for the ${other}. Press G.`:' Darlene sells ammo.'}`)}
   if(T<(HUNT.cd||0))return;
-  const ammoK=activeAmmo();give(ammoK,-1);sfx.shot();cam.kick=GN.spread?.08:.05;flash=GN.spread?.12:.08;HUNT.cd=T+GN.cd;
+  const ammoK=activeAmmo();give(ammoK,-1);if(GN.bow){HUNT.pw=pow||0;tone(240,.1,'triangle',.09,90);tone(520,.05,'square',.03,0,.02);cam.kick=.02}else{sfx.shot();cam.kick=GN.spread?.08:.05;flash=GN.spread?.12:.08}HUNT.cd=T+GN.cd;
   const cxp=RW/2,cyp=RH/2;let hit=null,sqHit=null;
   hit=scopeTarget(ammoK,GN.spread);
+  if(GN.bow&&hit&&rnd()<.6)give(ammoK);   // most arrows that hit can be pulled back out
   if(rivalOn()&&S.rival&&S.rival.down<=0&&S.rival.away<=0){const q=fpScreen(S.rival.x,S.rival.y);if(q){const u=q.s/16;if(Math.abs(cxp-q.x)<9*u&&cyp>q.bot-40*u&&cyp<q.bot-26*u&&!fpBlocked(q.d,0)&&(!hit||q.d<hit.q.d)){S.rival.down=3;S.rival.prog=Math.max(0,S.rival.prog-15);S.money=Math.max(0,S.money-500);addRep('Stevenson',-10);noiz(.4,.3,3000);toast('You blasted SquatchBro\'s drone outta the sky. Sheriff fined you $500. Worth it?');return}}}
   sqHit=squatchUnder();
   if(sqHit&&(!hit||sqHit.d<hit.q.d)&&!fpBlocked(sqHit.d,0)&&act()>=3&&act()<=6){sq=null;exitFP();ending('felony');return}
@@ -76,6 +77,7 @@ function fpFire(){
         openModal(`<h2>${a.buck?'Tom turkey down!':'Hen turkey down'}</h2><img class=polaroid src="${shot}" alt="Photo of the turkey through your sights"><dl class=stats><dt>Species</dt><dd>Merriam's wild turkey</dd><dt>Sex</dt><dd>${a.buck?'Tom':'Hen'}</dd>${a.buck?`<dt>Beard</dt><dd>${a.pts} inches</dd>`:''}<dt>Weight</dt><dd>about ${a.lb} lb</dd><dt>Shot</dt><dd>${yd} yards</dd><dt>Where</dt><dd>${esc(lastZone)}</dd></dl>${a.ruined?'<p class=sub>The rifle tore it up. Next time try the shotgun.</p>':''}<div class=btns><button class="btn hot" data-a=close>Dinner</button></div>`)}
       else toast(`${a.k==='squirrel'?'Squirrel down.':'Duck down.'} ${a.ruined?'Rifle ruined most of it.':GN.spread?'Clean pattern.':'Clean shot.'} ${yd} yards.`);
       for(const b of animals)if(!b.dead&&b!==a&&dist(b.x,b.y,pl.x,pl.y)<GN.noise)b.flee=5;return}
+    if(GN.bow&&hit.part==='heart'&&!hit.a.wound)hit.part='lung';   // an arrow through the vitals: it runs, then drops. Follow the blood.
     if(woundOrMiss(hit))return;huntGrade(hit.a,hit.part);const a=hit.a,u=hit.q.s/16*(a.k==='elk'?1.3:1),cw=clamp(30*u,RW*.3,RW),ch=cw*.75,shot=photoURL(clamp(hit.q.x-cw/2,0,Math.max(0,RW-cw)),clamp(hit.q.bot-8*u-ch/2,0,Math.max(0,RH-ch)),Math.min(cw,RW),Math.min(ch,RH),'clear');a.dead=true;S.st[a.k]=(S.st[a.k]||0)+1;award(a.k);qEvent('kill',{k:a.k,buck:a.buck,pts:a.pts});xp('Hunting',{deer:20,elk:30,bear:45,cougar:60}[a.k]||20);let tagFine=0;if(a.k==='bear'&&lv('Hunting')<3||a.k==='cougar'&&lv('Hunting')<5){tagFine=150;S.money=Math.max(0,S.money-150);addShady(10,'poachin\' without a tag')}trophyCard(a,hit.q.d,shot);toast(a.wound?'You trailed it and finished it. Good on you.':PART_TXT[hit.part]||'Clean shot.');if(tagFine)setTimeout(()=>toast(`No ${a.k} tag (needs Hunting ${a.k==='bear'?3:5}). Game warden wrote you a $150 ticket.`),100)}
   else if(hit)toast('Thwack. Put one right in a tree.');
   else if(!sqHit)toast(pick(['Clean miss. The crosshairs weren\'t on it.','Missed! Went right over its back.','Missed. Put the crosshairs right on the body and squeeze.']));

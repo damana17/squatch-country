@@ -31,7 +31,11 @@ function toolIcon(name){
 }
 function buildHotbar(){const hb=$('#hotbar');hb.innerHTML='';bar().forEach((n,i)=>{const b=document.createElement('button');b.className='slot';b.title=n;b.setAttribute('aria-label',n);b.appendChild(toolIcon(n));b.insertAdjacentHTML('beforeend',`<kbd>${i+1}</kbd><small></small>`);b.addEventListener('pointerdown',e=>{e.preventDefault();au();if(started&&!paused)selTool(i)});hb.appendChild(b)})}
 function updHotbar(){const sl=$('#hotbar').querySelectorAll('.slot:not(.beltBtn)'),B=bar();for(let i=0;i<sl.length;i++){const d=TOOL_DEFS[B[i]]||{};sl[i].classList.toggle('sel',i===S.tool);sl[i].style.opacity=d.own&&!d.own()?.45:1;const n=d.count?d.count():'';sl[i].querySelector('small').textContent=n===''?'':n}}
-function selTool(i){S.tool=i;sfx.click();updHotbar();if(fishing&&curTool()!=='Rod'&&curTool()!=='Ice Auger')endFish();const n=curTool();toast(n==='Bait'?'Bait: box of donuts':n)}
+function selTool(i){const n0=bar()[i];
+  // click the gun slot again to cycle through everything you can hunt with
+  if(i===S.tool&&n0==='Rifle'&&typeof cycleGun==='function'){cycleGun();return}
+  if(typeof WEAPON_TOOLS!=='undefined'&&WEAPON_TOOLS.includes(n0)&&inv(n0))S.gun=n0;
+  S.tool=i;sfx.click();updHotbar();if(fishing&&curTool()!=='Rod'&&curTool()!=='Ice Auger')endFish();const n=curTool();toast(n==='Bait'?'Bait: box of donuts':n==='Rifle'&&typeof gunName==='function'?gunName():n)}
 
 /* ---------- what the extra tools do ---------- */
 function extraToolAction(n){
