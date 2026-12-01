@@ -164,7 +164,7 @@ function animal(o,gx,gy){
   if(!bed){const H_=hindPts(-g*.22,g<0?.5:0),F_=forePts(g*.24,g>0?.6:0);parts.push(...legParts(H_,s.leg,coat),...legParts(F_,s.leg,coat))}
   else{parts.push({pts:[[L*.02,top+1.6],[L*.36,top+1.8],[L*.4,-.4],[L*.05,-.3],[-.6,-1.6]],col:coat,fur:.5,seed:4},{pts:limbPts([L*.68,-.9],[L+1.8,-.4],1,.65),col:s.leg})}
   // neck and head
-  const PO=elk?{stand:[66,-18],walk:[56,-22],alert:[78,-8],graze:[-30,-100],bed:[64,-18],bugle:[52,28]}:{stand:[52,-28],walk:[42,-32],alert:[72,-12],graze:[-58,-80],bed:[55,-25],bugle:[48,28]};
+  const PO=elk?{stand:[66,-18],walk:[56,-22],alert:[78,-8],graze:[-30,-72],bed:[64,-18],bugle:[52,28]}:{stand:[52,-28],walk:[42,-32],alert:[72,-12],graze:[-58,-80],bed:[55,-25],bugle:[48,28]};
   const P=PO[o.pose||'stand'],th=P[0]*Math.PI/180,ph=P[1]*Math.PI/180,NL=5.3*s.neckL*(young?.92:1)*(o.pose==='graze'&&elk?.78:1),nw=2.6*s.neckW*(young?.85:1);
   const nb=[L*.86,top+D*.42],nu=[Math.cos(th),-Math.sin(th)],nv=[nu[1],-nu[0]],ne=[nb[0]+nu[0]*NL,nb[1]+nu[1]*NL];
   const neck=[[L*.72,top+.5],[L*.82,top-.45*m],[ne[0]+nv[0]*nw*.42-nu[0]*.4,ne[1]+nv[1]*nw*.42-nu[1]*.4],[ne[0]+nu[0]*.7,ne[1]+nu[1]*.7],[ne[0]-nv[0]*nw*.48,ne[1]-nv[1]*nw*.48],[nb[0]-nv[0]*nw*.7+nu[0]*1.2,nb[1]-nv[1]*nw*.7+nu[1]*1.2],[L+.8,top+D*.6]];
