@@ -18,7 +18,7 @@ If this file moves to its own repo, point the import at your local clone, e.g. `
 |---|---|
 | **Voice** | Campfire tall tale. Redneck humor, cozy, never mean. |
 | **Big idea** | A US Forest Service routed-wood sign is the whole UI housing. |
-| **Picture** | The living pixel forest, full screen. UI floats on top as signs. |
+| **Picture** | The living storybook forest, full screen. UI floats on top as signs. |
 | **Setting** | Gifford Pinchot National Forest, Washington. Real places, real species. |
 
 ## 2. Color tokens
@@ -96,7 +96,9 @@ Reuse these classes. Don't build look-alikes.
 ## 6. Visual rules (all game art)
 
 ### 6.1 Rules for all art
-- **Pixelated canvas.** `image-rendering: pixelated`. No image files, no smoothing, no blur filters. Everything is painted in code.
+- **Storybook, at full resolution.** Bold dark ink outlines, rich color, hard shadows, edges smooth at screen resolution. No blur filters. (UI icons stay pixel.)
+- **Two ways to make art.** Baked sprites in `art/storybook` (trees, people on the map, the Cougar Store, some props), made by `tools/storybook` from 3D models; don't paint over the sheets by hand. Everything else is painted in code. Every baked thing needs a painted version as a fallback.
+- **Ink** for baked sprites is `#22182a`; cast shadows are `#2a1f5c` (`#4a5a9c` on snow) and fall to the right.
 - **16 units per map tile.** Every painter (buildings, rooms, furniture, props) uses this scale. y runs down.
 - **Paint with the shared helpers** in `js/graphics.js` and `js/bldg-art.js`: `RR` (rounded rect), `E` (ellipse), `LN` (line), `PG` (polygon), `SHD` (ground shadow), `sh(col,amt)` (shade a color). Don't call raw canvas APIs when a helper exists.
 - **Shade, don't invent.** Darker or lighter versions of a color come from `sh(col,-.2)` / `sh(col,.2)`, not new hexes.
@@ -104,7 +106,7 @@ Reuse these classes. Don't build look-alikes.
 - **Light from the upper left.** Highlights go on the top/left edges, shade on the bottom/right.
 - **Real things only.** Every object is a real item with a reason to be there (the `js/saloon.js` standard). No filler shapes, no fantasy props.
 - **Real Pacific Northwest look.** Douglas fir, cedar, bigleaf maple, alder, basalt, moss, gravel Forest Service roads, rusty trucks, Columbia River towns.
-- **Muted, earthy colors.** Fill colors stay mid-saturation. Bright saturated color is only for small accents: neon, signs, flowers, the blaze orange.
+- **Rich, natural colors.** Saturated greens, gold paths, clear blue water, fall color at full strength. Buildings and people stay a step earthier so they read against it. Neon and blaze orange stay small accents.
 - **Same seed, same look.** Random detail uses a seeded `mulberry(seed)` so a place looks the same every visit. Never `Math.random()` in a painter.
 
 ### 6.2 Every visual must handle conditions
@@ -217,7 +219,7 @@ Keep these ratios everywhere an animal appears.
 | Alfa Slab One for headings | Any other display font |
 | One `.hot` button per group | Several orange buttons fighting |
 | Hard 0-blur drop shadows (`0 3px 0`) | Soft blurred shadows |
-| Pixelated canvas art | Smoothed or vector-looking sprites |
+| Bold ink outlines and hard shadows | Thin gray lines, soft shading, blurry sprites |
 | Keep HUD sizes fixed | Let text resize or reflow signs |
 
 ## 9. Changing the theme
@@ -226,4 +228,4 @@ Keep these ratios everywhere an animal appears.
 3. The other developer reviews both. Merged = everyone's Claude picks it up on next pull.
 
 ---
-*Prototype v0.4. Extracted from `style.css`, `index.html`, `js/wildlife.js`, `js/graphics.js`, `js/bldg-art.js`, `js/saloon.js`, `js/rooms.js`, `js/town-maps.js`, `js/trees.js`, `js/fp3d.js` and `js/photo-spots.js` as of 2026-12-01.*
+*Prototype v0.5 (storybook art). Extracted from `style.css`, `index.html`, `js/wildlife.js`, `js/graphics.js`, `js/bldg-art.js`, `js/saloon.js`, `js/rooms.js`, `js/town-maps.js`, `js/trees.js`, `js/fp3d.js` and `js/photo-spots.js` as of 2026-12-01.*

@@ -10,6 +10,7 @@ function render(){
   ctx.fillStyle='#4a5a32';ctx.fillRect(-vw,-vh,vw*3,vh*3);ctx.imageSmoothingEnabled=true;
   const cs=CH*ts;for(let gy=Math.floor(y0/CH);gy<=Math.floor(y1/CH);gy++)for(let gx=Math.floor(x0/CH);gx<=Math.floor(x1/CH);gx++)ctx.drawImage(getChunk(gx,gy),gx*cs+ox,gy*cs+oy);
   drawFlow(x0,y0,x1,y1,ox,oy);
+  sbShadows(x0,y0,x1,y1,ox,oy);
   if(S){
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(map[y*W+x]===BU&&!S.picked[x+','+y]){bx=x*ts+ox;by=y*ts+oy;fl=false;fw=16;for(let i=0;i<7;i++){const hx=3+hash(x*5+i,y)*10,hy=4+hash(x,y*5+i)*8;E('#3a2f6b',hx,hy,.8,.8,0,0);E('#8a7ad0',hx-.25,hy-.25,.28,.28,0,0)}}
     for(const e of evid)if(e.x>x0-1&&e.x<x1+1&&e.y>y0-1&&e.y<y1+1)drawEvidence(e,e.x*ts+ox,e.y*ts+oy);
@@ -44,9 +45,9 @@ function render(){
   L.sort((a,b)=>a.y-b.y);
   for(const it of L){if(it.tr)drawMapTree(it.x,it.ty,ox,oy,px,py);else it.f()}
   for(const pt of parts){ctx.globalAlpha=Math.min(1,pt.life*2)*.85;ctx.fillStyle=pt.c;ctx.beginPath();ctx.arc(pt.x*ts+ox,pt.y*ts+oy,pt.s*p*.6,0,6.283);ctx.fill()}ctx.globalAlpha=1;
-  ctx.restore();pixelPass(vw,vh);
-  if(!S){paperOverlay(vw,vh);return}
-  paperOverlay(vw,vh);
+  ctx.restore();
+  sbGrade(vw,vh);
+  if(!S)return;
   duskTint(vw,vh);
   const a=Math.max(0,dark()-flash*2);
   if(a>.01){

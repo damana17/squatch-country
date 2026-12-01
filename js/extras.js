@@ -44,7 +44,7 @@ function buildProps(){PROPS=[];const near=(x,y,set)=>{for(let dy=-1;dy<=1;dy++)f
   TOWNS.forEach(([cx,cy],ti)=>{const c=[];for(let y=cy-11;y<=cy+11;y++)for(let x=cx-13;x<=cx+13;x++){const t=at(x,y);if(t!==G&&t!==F)continue;if(dist(x,y,cx,cy)>12)continue;if(near(x,y,[BD,RD,BR,LK,DP,RV,CR]))continue;if(OBJ.some(o=>dist(o.x,o.y,x+.5,y+.5)<2))continue;c.push([x,y,hash(x*3+ti,y*7)])}
     c.sort((a,b)=>a[2]-b[2]);const out=[];for(const q of c){if(out.length>=9)break;if(out.some(o=>dist(o[0],o[1],q[0],q[1])<2.5))continue;out.push(q)}
     out.forEach((q,i)=>PROPS.push({x:q[0]+.5,y:q[1]+.7,k:PROPSET[ti][i%6]}))});}
-function drawProp(o,sx,sy){fl=false;const k=o.k;
+function drawProp(o,sx,sy){fl=false;const k=o.k;if(sbProp(k,sx,sy))return;
   if(k==='stump'){bx=sx-4*p;by=sy-5*p;fw=8;SHD(4,4.6,4,1);RR('#6b4423',1,1,6,4,1);E('#c9a060',4,1.2,3,1.1);E('#9a7040',4,1.2,1.6,.6,0,0)}
   else if(k==='logpile'){bx=sx-8*p;by=sy-8*p;fw=16;SHD(8,7.6,8,1.2);for(const[x,y]of[[3,6],[7,6],[11,6],[5,3],[9,3],[7,0.2]]){E('#7a5434',x,y+1,2.2,2.2);E('#c8a878',x,y+1,1.4,1.4,0,0);E('#9a7a52',x,y+1,.5,.5,0,0)}}
   else if(k==='bear'){bx=sx-5*p;by=sy-16*p;fw=10;SHD(5,15.6,5,1);RR('#8a5a33',1,13,8,3,.6);E('#4a3020',5,9,3.2,4.2);E('#4a3020',5,4,2.6,2.4);E('#4a3020',3.2,2,.9,.9);E('#4a3020',6.8,2,.9,.9);E('#7a5434',5,5,1.2,.8,0,0);LN('#2a1a10',.3,[[3,8],[4,12]],.6)}
