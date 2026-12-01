@@ -6,6 +6,9 @@
    G swaps guns (on foot or in the scope). Small game: squirrels everywhere, turkeys in the fall, ducks only on the lakes. */
 Object.assign(ITEMS,{
   'Shotgun':{buy:[140,1],desc:'12-gauge pump. Birds and squirrels inside 50 yards. Pellets spread, so aim is forgiving. Useless on big game.'},
+  'Bow':{buy:[130,1],desc:'Compound bow. Dead quiet. Hold to draw, release to loose. Short range: stalk close and mind the drop.'},
+  'Arrows':{buy:[16,6],sell:1,desc:'Six field-point arrows. Most that hit can be pulled back out.'},
+  'Broadhead Arrows':{buy:[32,6],sell:2,desc:'Six broadheads. Bigger kill zone than field points.'},
   'Shotgun Shells':{buy:[14,10],sell:1,desc:'Birdshot, box of 10.'},
   '.22 Rifle':{buy:[65,1],desc:'Little bolt-action. Quiet. Squirrels only: too light for anything else.'},
   '.22 Rounds':{buy:[6,25],sell:.2,desc:'Box of 25. Cheap and quiet.'},
@@ -25,6 +28,7 @@ function smallStats(k){const m=rnd()<.5;return k==='squirrel'?{buck:m,pts:0,lb:M
 const GUNS={
   'Rifle':{zoom:3,scope:1,item:null,ammo:()=>AMMOS,cd:.85,noise:22,kinds:['deer','elk','bear','cougar','squirrel','turkey','duck'],ruins:['squirrel','turkey','duck'],hint:'Big game. Ruins the meat on small game.'},
   'Shotgun':{zoom:1.35,scope:0,item:'Shotgun',ammo:()=>['Shotgun Shells'],cd:.6,noise:24,spread:1,range:4.4,kinds:['squirrel','turkey','duck'],hint:'Birds and squirrels, inside about 50 yards.'},
+  'Bow':{zoom:1.6,scope:0,bow:1,item:'Bow',ammo:()=>['Broadhead Arrows','Arrows'],cd:.5,noise:5,kinds:['deer','elk','bear','cougar','squirrel','turkey','duck'],hint:'Quiet. Hold to draw, release to loose. Stalk close.'},
   '.22 Rifle':{zoom:2,scope:1,item:'.22 Rifle',ammo:()=>['.22 Rounds'],cd:.3,noise:8,kinds:['squirrel'],hint:'Squirrels. Quiet.'}
 };
 const ownsGun=n=>n==='Rifle'||!!inv(GUNS[n].item);
@@ -32,11 +36,11 @@ const gunName=()=>{const g=S&&S.gun;return g&&GUNS[g]&&ownsGun(g)?g:'Rifle'};
 const gunNow=()=>GUNS[gunName()];
 const activeAmmo=()=>best(gunNow().ammo());
 const ammoCount=()=>gunNow().ammo().reduce((a,n)=>a+inv(n),0);
-function ammoWord(k){return k==='Ammo'?'rounds':k==='Shotgun Shells'?'shells':k==='.22 Rounds'?'.22s':k.toLowerCase()}
+function ammoWord(k){return /Arrows$/.test(k)?'arrows':k==='Ammo'?'rounds':k==='Shotgun Shells'?'shells':k==='.22 Rounds'?'.22s':k.toLowerCase()}
 function cycleGun(){
   if(!S||!started||paused||(pov==='fp'&&fpKind!=='aim'))return;
   const own=Object.keys(GUNS).filter(ownsGun);if(own.length<2)return toast(own.length?'Only the one gun. Gorge Hardware and the Carson Store sell a shotgun and a .22.':'');
-  S.gun=own[(own.indexOf(gunName())+1)%own.length];sfx.pick();hintCache='';
+  S.gun=own[(own.indexOf(gunName())+1)%own.length];sfx.pick();hintCache='';HUNT.draw=null;HUNT.pw=0;if(typeof updHotbar==='function')updHotbar();
   toast(`${S.gun}: ${gunNow().hint} ${ammoCount()?`${ammoCount()} loaded.`:'No ammo for it.'}`)}
 addEventListener('keydown',e=>{if(e.code==='KeyG'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!(e.target&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)))cycleGun()});
 // touch: a little gun button while you're in the scope
@@ -50,6 +54,7 @@ function gunRules(hit,G,dTiles){
   if(!G.kinds.includes(k)){
     const gn=gunName();
     return{msg:gn==='Shotgun'?'Birdshot stings it. All you did was make it mad and fast. Use the rifle on that.':'A .22 won\'t bring that down. It\'s gone.'}}
+  if(G.bow&&dTiles>3+4.2*(HUNT.pw||0))return{msg:(HUNT.pw||0)<.7?'Not enough draw. The arrow dropped short. Draw all the way back.':'Too far for a bow. Stalk closer.'};
   if(G.range&&dTiles>G.range)return{msg:'Pellets scattered and fell short. Too far for the shotgun. Get closer.'};
   return null}
 
@@ -117,7 +122,16 @@ function huntSmallTick(dt){
   const lk=lakeNear(pl.x,pl.y,26);
   if(lk&&animals.filter(a=>!a.dead&&a.k==='duck'&&dist(a.x,a.y,pl.x,pl.y)<30).length<3&&rnd()<.3){const w=lakeNear(lk.x+rr(-4,4),lk.y+rr(-4,4),5);if(w&&farFromCamp(w.x,w.y)){const d=newSmall('duck',w.x+rr(-14,-8),w.y+rr(-10,10),true);lureTo(d,w.x,w.y,.4,true);const d2=newSmall('duck',d.x+1,d.y+1,true);lureTo(d2,w.x+rr(-1,1),w.y+rr(-1,1),.4,true)}}
 }
-const _huntTick=huntTick;huntTick=function(dt){_huntTick(dt);huntSmallTick(dt)};
+/* --- the bow: hold to draw, release to loose. Hold too long and your arm shakes. --- */
+const drawFull=()=>1.25-.035*lv('Hunting');
+function bowDraw(){if(!activeAmmo())return fpFire(0);if(T<(HUNT.cd||0))return;HUNT.draw={t:0};HUNT.pw=0;tone(160,.35,'sawtooth',.03,240)}
+function bowTick(dt){
+  if(!HUNT.draw)return;
+  if(paused||pov!=='fp'||fpKind!=='aim'||!gunNow().bow){HUNT.draw=null;HUNT.pw=0;return}
+  HUNT.draw.t+=dt;HUNT.pw=clamp(HUNT.draw.t/drawFull(),0,1);
+  if(!inp.held||HUNT.draw.t>4.4){const pw=HUNT.draw.t>4.4?.6:HUNT.pw;HUNT.draw=null;fpFire(pw);HUNT.pw=0}}
+const _huntTick=huntTick;
+huntTick=function(dt){_huntTick(dt);bowTick(dt);huntSmallTick(dt)};
 
 /* --- field dressing small game --- */
 function dressSmall(a){
@@ -130,6 +144,7 @@ function dressSmall(a){
 
 /* --- open sights: no scope on a shotgun. A bead on the rib, and a ring showing where the pattern lands at the nearest bird or squirrel. --- */
 function drawSights(vw,vh,cx,cy){
+  if(gunNow().bow)return drawBowSights(vw,vh,cx,cy);
   const u=dpr,k=vw/RW,G=gunNow();ctx.save();
   // pattern ring at the range of whatever's close to the line of fire
   let best=null,bd=1e9;for(const a of animals){if(a.dead)continue;const q=fpScreen(a.x,a.y);if(!q||Math.abs(q.x-RW/2)>RW*.28||q.d>40)continue;if(q.d<bd){bd=q.d;best=q}}
@@ -146,3 +161,43 @@ function drawSights(vw,vh,cx,cy){
   // front bead
   ctx.fillStyle='#0c0c0e';ctx.beginPath();ctx.arc(cx,by0,5.5*u,0,6.283);ctx.fill();ctx.fillStyle='#f6d36a';ctx.beginPath();ctx.arc(cx,by0,3.6*u,0,6.283);ctx.fill();ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.arc(cx-1*u,by0-1*u,1.1*u,0,6.283);ctx.fill();
   ctx.restore()}
+
+function drawBowSights(vw,vh,cx,cy){
+  const u=dpr,k=vw/RW,pw=HUNT.pw||0,dr=HUNT.draw,shake=dr?Math.max(0,dr.t-1.8):0;ctx.save();
+  // pins: where to hold for 36, 54 and 72 yards at full draw
+  ctx.font=`${Math.round(11*u)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='left';
+  [[0,'0'],[3,3],[4.5,4.5],[6,6]].forEach(([d,lab],i)=>{const off=d?bowDrop(d,1)*cam.f/d*k:0,y=cy+off;ctx.fillStyle=['#e8402a','#8bd84a','#f3dc8f','#6ac8f0'][i];ctx.beginPath();ctx.arc(cx,y,3.2*u,0,6.283);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=u;ctx.stroke();if(d)ctx.fillText(`${Math.round(d*YD)} yd`,cx+9*u,y+4*u)});
+  ctx.strokeStyle='rgba(20,20,20,.75)';ctx.lineWidth=Math.max(1.5,2*u);ctx.beginPath();ctx.arc(cx,cy+bowDrop(3,1)*cam.f/3*k*.5,Math.max(22*u,bowDrop(6,1)*cam.f/6*k*.6),0,6.283);ctx.stroke();
+  // riser and limbs on the left, string pulled back as you draw
+  const sx=vw*.17,pull=pw*vw*.2+(Math.random()-.5)*shake*3*u,ny=vh*.66;
+  ctx.strokeStyle='#17110c';ctx.lineWidth=11*u;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(sx+vw*.02,vh*.04);ctx.quadraticCurveTo(sx-vw*.07-pw*vw*.02,vh*.5,sx+vw*.02,vh*1.02);ctx.stroke();
+  ctx.strokeStyle='#4a3a2a';ctx.lineWidth=4*u;ctx.stroke();
+  ctx.strokeStyle='rgba(235,230,215,.85)';ctx.lineWidth=Math.max(1,1.4*u);ctx.beginPath();ctx.moveTo(sx+vw*.02,vh*.04);ctx.lineTo(sx+pull*.6+vw*.02,ny);ctx.lineTo(sx+vw*.02,vh*1.02);ctx.stroke();
+  // arrow from the string to the pin
+  const nx=sx+pull*.6+vw*.02,tipx=cx-10*u,tipy=cy+16*u;ctx.strokeStyle='#d8c8a0';ctx.lineWidth=Math.max(2,3*u);ctx.beginPath();ctx.moveTo(nx,ny);ctx.lineTo(tipx,tipy);ctx.stroke();
+  ctx.fillStyle='#e8402a';ctx.beginPath();ctx.arc(nx+(tipx-nx)*.08,ny+(tipy-ny)*.08,3*u,0,6.283);ctx.fill();
+  ctx.fillStyle='#8a8f98';ctx.beginPath();ctx.moveTo(tipx,tipy);ctx.lineTo(tipx-14*u*(tipx-nx)/Math.hypot(tipx-nx,tipy-ny),tipy-14*u*(tipy-ny)/Math.hypot(tipx-nx,tipy-ny)-4*u);ctx.lineTo(tipx-14*u*(tipx-nx)/Math.hypot(tipx-nx,tipy-ny),tipy-14*u*(tipy-ny)/Math.hypot(tipx-nx,tipy-ny)+4*u);ctx.closePath();ctx.fill();
+  // draw meter
+  const bw=170*u,bx0=cx-bw/2,by0=vh-(isTouch?290:84)*u;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(bx0,by0,bw,9*u);ctx.fillStyle=!dr?'#555':shake>.6?'#e05030':pw>=1?'#8bd84a':'#e8c040';ctx.fillRect(bx0,by0,bw*(dr?pw:0),9*u);
+  ctx.fillStyle='#f3dc8f';ctx.font=`${Math.round(12*u)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='center';ctx.fillText(!dr?'Hold to draw':shake>.6?'Arm\'s shaking! Loose it!':pw>=1?'Full draw. Release to loose':'Drawing...',cx,by0-6*u);
+  ctx.restore()}
+
+/* --- tool bar: guns are tools, and the gun slot cycles --- */
+const WEAPON_TOOLS=['Shotgun','.22 Rifle','Bow'];
+Object.assign(TOOL_DEFS,{
+  Rifle:{own:()=>true,count:()=>ammoCount(),desc:'Your gun slot. Click it again to cycle through the guns and bow you own. G does the same.'},
+  Shotgun:{own:()=>inv('Shotgun')>0,count:()=>GUNS.Shotgun.ammo().reduce((a,n)=>a+inv(n),0),desc:'12-gauge. Birds and squirrels, open sights.'},
+  '.22 Rifle':{own:()=>inv('.22 Rifle')>0,count:()=>inv('.22 Rounds'),desc:'Squirrels. Quiet.'},
+  Bow:{own:()=>inv('Bow')>0,count:()=>inv('Arrows')+inv('Broadhead Arrows'),desc:'Hold to draw, release to loose. Quiet. Stalk close.'}
+});
+const _xta2=extraToolAction;
+extraToolAction=function(n){if(WEAPON_TOOLS.includes(n)&&(mode==='foot'||mode==='truck')){if(!inv(n))return{label:`${n} (Gorge Hardware sells one)`,fn:()=>toast(`No ${n.toLowerCase()} yet. Gorge Hardware and the Carson Store carry them.`)};if(S.gun!==n)S.gun=n;return{label:mode==='truck'?'Aim out the window':`Raise the ${n.toLowerCase()}`,fn:raiseGun}}return _xta2(n)};
+function weaponIcon(g){const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),P=(col,a,b,w=1,h=1)=>{x.fillStyle=col;x.fillRect(a*2,b*2,w*2,h*2)};
+  if(g==='Shotgun'){for(let i=0;i<7;i++)P('#5a3a22',1+i,12-i*.5,2,2);for(let i=0;i<8;i++)P('#3a3a3e',7+i,8.6-i*.4,1.4,1.4);P('#8a8d96',8,8,6,1);P('#222',7,9,2,2);P('#b88a4a',6,10,4,1)}
+  else if(g==='.22 Rifle'){for(let i=0;i<5;i++)P('#6a4a2a',2+i,12-i*.5,2,2);for(let i=0;i<7;i++)P('#3a3a3e',7+i,9.4-i*.4,1.2,1.2);P('#222',7,10,2,2);P('#4a6a8a',8,7.4,4,1)}
+  else if(g==='Bow'){x.strokeStyle='#5a3a22';x.lineWidth=4;x.beginPath();x.moveTo(20,3);x.quadraticCurveTo(4,16,20,29);x.stroke();x.strokeStyle='#ddd';x.lineWidth=1;x.beginPath();x.moveTo(20,3);x.lineTo(20,29);x.stroke();P('#d8c8a0',5,8,10,1);P('#8a8f98',14,7.5,2,2)}
+  else return toolIcon('Rifle');return c}
+const _toolIcon3=toolIcon;toolIcon=function(n){return WEAPON_TOOLS.includes(n)?weaponIcon(n):_toolIcon3(n)};
+const _updHotbar=updHotbar;
+updHotbar=function(){_updHotbar();if(!S)return;const sl=$('#hotbar').querySelectorAll('.slot:not(.beltBtn)'),B=bar();
+  for(let i=0;i<sl.length;i++)if(B[i]==='Rifle'){const g=gunName(),cv=sl[i].querySelector('canvas');sl[i].title=g;if(cv&&cv.dataset.g!==g){const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);x.drawImage(g==='Rifle'?iconArt(2):weaponIcon(g),0,0);cv.dataset.g=g}}};

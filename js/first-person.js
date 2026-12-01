@@ -18,9 +18,9 @@ function drawPeak(g,cx,base,w,hgt,k,env){
   if(k==='adams'){P([[-.5,0],[-.12,.82],[-.03,1],[.06,.97],[.18,.78],[.5,0]],rock);P([[-.17,.7],[-.03,1],[.06,.97],[.22,.68],[.12,.72],[.05,.62],[-.04,.74],[-.1,.64]],snow)}
   else{P([[-.5,0],[-.14,.9],[-.07,1],[0,.86],[.09,.97],[.17,.85],[.5,0]],rock);P([[-.18,.8],[-.07,1],[0,.86],[.09,.97],[.2,.78],[.08,.82],[0,.74],[-.1,.8]],snow)}
 }
-function litAt(x,y,d,lat){const dk_=dark();if(dk_<.02)return 1;const amb=1-dk_;let L=0;if(fpKind==='drive'){if(d<18&&Math.abs(lat)<d*.32+.6)L=(1-d/18)*.95}else{const LR=lightR(1);if(d<LR)L=(1-d/LR)*lightStr()}const fd=dist(x,y,fireAt()[0],fireAt()[1]);if(fd<5)L=Math.max(L,(1-fd/5)*.9);return amb+(1-amb)*Math.min(1,L)}
+function litAt(x,y,d,lat){const dk_=dark();if(dk_<.02)return 1;const amb=1-dk_;let L=0;if(fpKind==='drive'||(fpKind==='aim'&&typeof spotOn==='function'&&spotOn())){if(d<18&&Math.abs(lat)<d*.32+.6)L=(1-d/18)*.95}else{const LR=lightR(1);if(d<LR)L=(1-d/LR)*lightStr()}const fd=dist(x,y,fireAt()[0],fireAt()[1]);if(fd<5)L=Math.max(L,(1-fd/5)*.9);return amb+(1-amb)*Math.min(1,L)}
 function updCam(){const baseF=Math.max(RW*.72,RH*.5);cam.x=pl.x;cam.y=pl.y;
-  if(fpKind==='aim'){cam.f=baseF*gunNow().zoom;cam.eye=1.15;cam.hz=RH*(.5+cam.pitch)+cam.kick*RH*3}
+  if(fpKind==='aim'){cam.f=baseF*gunNow().zoom;cam.eye=inStand()?2.2:mode==='truck'?1.55:1.15;cam.hz=RH*(.5+cam.pitch)+cam.kick*RH*3}
   else if(fpKind==='cam'){cam.f=baseF*1.3;cam.eye=1.3;cam.hz=RH*(.5+cam.pitch)}
   else if(fpKind==='fish'){cam.f=baseF*1.05;cam.eye=1.45;cam.hz=RH*(.5+cam.pitch)}
   else{cam.f=baseF*.95;cam.eye=1.7;cam.h=S.truck.h;const t=tAt(pl.x,pl.y),sp=Math.abs(tv);cam.kick*=.9;cam.hz=RH*.47+cam.kick*RH*4+(t===MD?Math.sin(T*23)*Math.min(1,sp/5)*RH*.008:Math.sin(T*31)*Math.min(1,sp/10)*RH*.002)}}

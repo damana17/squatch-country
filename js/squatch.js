@@ -48,7 +48,7 @@ function puff(x,y,c,n){for(let i=0;i<n;i++)parts.push({x,y,vx:rr(-2,2),vy:rr(-3,
 function updPlayer(dt){
   const m=readMove();pl.sneak=m.sneak;
   const ox=pl.x,oy=pl.y;
-  if(pov==='fp'&&fpKind!=='drive'){const{ax,ay}=readAxes();cam.h+=ax*(fpKind==='aim'?.9:1.5)*dt;cam.pitch=clamp(cam.pitch-ay*(fpKind==='aim'?.8:.55)*dt,fpKind==='aim'?-1.3:-.8,.45);cam.kick*=Math.pow(.01,dt);pl.dx=Math.cos(cam.h);pl.dy=Math.sin(cam.h);pl.moving=false;pl.still+=dt;return}
+  if(pov==='fp'&&fpKind!=='drive'){const{ax,ay}=readAxes();cam.h+=ax*(fpKind==='aim'?.9:1.5)*dt;cam.pitch=clamp(cam.pitch-ay*(fpKind==='aim'?.8:.55)*dt,fpKind==='aim'?(inStand()?-1.7:-1.3):-.8,.45);cam.kick*=Math.pow(.01,dt);pl.dx=Math.cos(cam.h);pl.dy=Math.sin(cam.h);pl.moving=false;pl.still+=dt;return}
   if(mode==='sit'){if(m.m>0){mode='foot';pl.y+=.5;hudCache=''}else{pl.moving=false;pl.still+=dt;daleT-=dt;if(daleT<=0){daleT=rr(18,30);toast(pick(DALE_FIRE))}return}}
   if(buzz>=3&&m.m>0){const w=Math.min(1,(buzz-2)/3)*.45;m.x+=Math.sin(T*2.3)*w;m.y+=Math.cos(T*1.7)*w}
   if(mode==='foot'){
@@ -104,7 +104,7 @@ function endDay(passout,inTruck){
   S.day++;S.time=360;S.energy=passout&&!cabinHas('hottub')?60:100;mode='foot';S.scene=null;pl.x=57.5;pl.y=67;campWake();if(wakeAt){pl.x=wakeAt.x;pl.y=wakeAt.y;wakeAt=null}pl.dx=0;pl.dy=1;if(inTruck){for(const[ax,ay]of[[1.3,0],[-1.3,0],[0,1.3],[0,-1.3]])if(free(S.truck.x+ax,S.truck.y+ay,.3,footOK)){pl.x=S.truck.x+ax;pl.y=S.truck.y+ay;break}msg='You woke up in the cab with a crick in your neck and a mouth like a dirt road.'}if(!S.canoeOnTruck&&!landNear(S.canoe.x,S.canoe.y))S.canoe={x:96.5,y:36.5};
   if(S.gas<10){S.gas=25;msg+=(msg?'\n':'')+'Dale left a gas can in your truck bed.'}
   buzz=0;rocks=[];tv=0;exitFP();S.picked={};bait=null;sq=null;fishing=null;
-  let extra=derby+spoilDay();if(act()!==1){pickWeather();extra+='\n'+WXMSG[S.weather];extra+=smokeDay()+camDay()+crewDay()+rivalDay()+cletusDay()+shadyDay()+bizDay()+winterDay()+goldDay()+gardenDay()+campDay()+sagaDay();for(const t in S.sold||{})for(const n in S.sold[t]){S.sold[t][n]=Math.floor(S.sold[t][n]*.8);if(!S.sold[t][n])delete S.sold[t][n]}if(dom()===1)extra=`\n${season()} is here.`+extra;extra+=festDay()+dayQuests()}
+  let extra=derby+spoilDay();if(act()!==1){pickWeather();extra+='\n'+WXMSG[S.weather];extra+=smokeDay()+camDay()+crewDay()+rivalDay()+cletusDay()+shadyDay()+bizDay()+winterDay()+goldDay()+gardenDay()+campDay()+sagaDay()+trapDay();for(const t in S.sold||{})for(const n in S.sold[t]){S.sold[t][n]=Math.floor(S.sold[t][n]*.8);if(!S.sold[t][n])delete S.sold[t][n]}if(dom()===1)extra=`\n${season()} is here.`+extra;extra+=festDay()+dayQuests()}
   spawnAnimals();spawnEvidence();spawnChains();spawnForage();if(shedSeason()&&act()!==1)extra+='\nShed season: deer and elk are droppin\' antlers. Keep your eyes on the ground.';gasWarn=false;
   const sum=`Day ${S.day-1} wrap-up: ${dayLog.fish} fish, ${dayLog.meat} animals dressed, $${earned>=0?earned:0} earned.`;
   dayLog={fish:0,meat:0,money0:S.money};save();
