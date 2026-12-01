@@ -33,7 +33,7 @@ function huntTick(dt){
   if(typeof covered==='function'&&covered()&&pov!=='fp'&&rnd()<dt*3)parts.push({x:pl.x+rr(-.5,.5),y:pl.y-.3+rr(-.4,.2),vx:rr(-.2,.2),vy:-.4,life:1.2,c:'#9ac88a',s:.6});
   // the shot: sway and breath
   if(pov==='fp'&&fpKind==='aim'){
-    const holding=!!(keys.ShiftLeft||keys.ShiftRight||(isTouch&&inp.jt&&Math.hypot(inp.jx,inp.jy)<.35));
+    const holding=!!(keys.ShiftLeft||keys.ShiftRight||(isTouch&&inp.jt));
     let amp=((.004+.03*HUNT.hr)*Math.max(.3,1-.06*(L-1))+(buzz>=2?.005*buzz:0))*(inBlind()?.6:1);
     amp*=(mode==='truck'?.75:1)*(inStand()?.8:1);
     if(HUNT.draw)amp*=1+Math.max(0,HUNT.draw.t-1.5)*.8;

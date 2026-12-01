@@ -57,7 +57,7 @@ function caught(f){
 function fishGrade(f){const zf=f.fightT?f.zoneT/f.fightT:.5,jp=f.jumps?f.jumpsHit/f.jumps:1;return clamp(.6*clamp((zf-.35)/.5,0,1)+.25*jp+.15*(1-Math.min(1,f.closeT/1.5)),0,1)}
 /* ---------- hunting / photos (first person) ---------- */
 function enterFP(kind){pov='fp';fpKind=kind;cam.h=Math.atan2(pl.dy,pl.dx);cam.pitch=kind==='aim'?.05:kind==='fish'?-.24:.03;cam.kick=0;fishing=null;document.body.classList.add('fp');hintCache='';
-  toast(kind==='fish'?(isTouch?'Stick to look. A to cast. Lower to put the rod down.':'WASD to look. Space to cast. Q to lower the rod.'):kind==='aim'?(isTouch?'Stick to aim. Press and hold the stick to steady. Lower to put it down.':'WASD to aim. Space to fire. Q to lower.'):(isTouch?'Stick to frame it. A to snap. Lower to put it down.':'WASD to frame it. Space to snap. Q to lower.'))}
+  toast(kind==='fish'?(isTouch?'Stick to look. A to cast. Lower to put the rod down.':'WASD to look. Space to cast. Q to lower the rod.'):kind==='aim'?(isTouch?'Stick to aim. Hold the stick to steady. Lower to put it down.':'WASD to aim. Space to fire. Q to lower.'):(isTouch?'Stick to frame it. A to snap. Lower to put it down.':'WASD to frame it. Space to snap. Q to lower.'))}
 function exitFP(){if(typeof fxEnd==='function')fxEnd();pov='top';fpKind=null;document.body.classList.remove('fp');hintCache=''}
 function fpFire(pow){
   const GN=gunNow();
