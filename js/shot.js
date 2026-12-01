@@ -13,7 +13,7 @@ function pixelHit(drawFn,cx,cy){
 // Draw an animal the way renderFP does and return the sprite's frame so we can work out which part was hit
 function animalFrame(a,q){
   p=q.s/16;const o={k:a.k,dead:a.dead,sp:a.sp,anim:a.anim,fx:a.fxs||1,buck:a.buck,pts:a.pts,src:a};
-  drawAnimal(o,q.x,q.bot);a.hz=o.hz;a.chest=o.chest;a.pose=o.pose;
+  drawAnimal(o,q.x,q.bot-(a.alt||0)*q.s);a.hz=o.hz;a.chest=o.chest;a.pose=o.pose;
   // drawAnimal leaves bx/by where it put the sprite; p is back to the base scale
   const sm=SMALLK[a.k],sc=sm?sm.sc:a.k==='elk'?1.3:a.k==='bear'?1.25:1;return{bx,by,u:p*sc,flip:o.fx<0,fw:sm?sm.fw:a.k==='bear'||a.k==='cougar'?18:16}
 }

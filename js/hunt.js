@@ -33,7 +33,7 @@ function huntTick(dt){
   if(typeof covered==='function'&&covered()&&pov!=='fp'&&rnd()<dt*3)parts.push({x:pl.x+rr(-.5,.5),y:pl.y-.3+rr(-.4,.2),vx:rr(-.2,.2),vy:-.4,life:1.2,c:'#9ac88a',s:.6});
   // the shot: sway and breath
   if(pov==='fp'&&fpKind==='aim'){
-    const holding=!!(keys.ShiftLeft||keys.ShiftRight||HUNT.hold);
+    const holding=!!(keys.ShiftLeft||keys.ShiftRight||(isTouch&&inp.jt));
     let amp=((.004+.03*HUNT.hr)*Math.max(.3,1-.06*(L-1))+(buzz>=2?.005*buzz:0))*(inBlind()?.6:1);
     amp*=(mode==='truck'?.75:1)*(inStand()?.8:1);
     if(HUNT.draw)amp*=1+Math.max(0,HUNT.draw.t-1.5)*.8;
@@ -41,8 +41,7 @@ function huntTick(dt){
     else{if(HUNT.blown>0){HUNT.blown-=dt;amp*=2.2;if(HUNT.blown<=0)HUNT.blown=0}HUNT.air=Math.min(airMax(),HUNT.air+dt*.7)}
     const nx=amp*(Math.sin(T*1.3)+.5*Math.sin(T*3.7)),ny=amp*.7*(Math.cos(T*1.1)+.4*Math.sin(T*2.9));
     cam.h+=nx-HUNT.sx;cam.pitch+=ny-HUNT.sy;HUNT.sx=nx;HUNT.sy=ny}
-  else{HUNT.sx=HUNT.sy=0}
-  const b=$('#breathBtn');if(b){const on=pov==='fp'&&fpKind==='aim'&&isTouch;if(b.hidden===on)b.hidden=!on}}
+  else{HUNT.sx=HUNT.sy=0}}
 
 // replaces "spook the instant you're in range": an alert meter that fills while you're close, moving, or upwind
 function huntDetect(a,d,det,dt){
@@ -119,7 +118,7 @@ function drawScopeHUD(vw,vh){
     if(best&&L>=6){const f=huntFacing(best);const call=Math.abs(f)>.85?(f>0?'Goin\' straight away. Wait for a better angle.':'Starin\' right at you. Wait.'):f>.45?'Quartering away: aim a hair back.':f<-.45?'Quartering toward: aim at the near shoulder.':best.sp>.1?'Walkin\'. Lead it.':'Broadside. Right behind the shoulder.';ctx.fillText(call,vw-16*u,vh-(isTouch?282:72)*u)}}
   // breath and pulse
   const bw=120*u,bx0=16*u,by0=vh-(isTouch?262:52)*u;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(bx0,by0,bw,8*u);ctx.fillStyle=HUNT.blown?'#e05030':'#8ac8f0';ctx.fillRect(bx0,by0,bw*clamp(HUNT.air/airMax(),0,1),8*u);
-  ctx.fillStyle='#f3dc8f';ctx.font=`${Math.round(12*u)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='left';ctx.fillText(HUNT.blown?'Outta breath!':isTouch?'Breath: hold the button':'Breath: hold Shift',bx0,by0-6*u);
+  ctx.fillStyle='#f3dc8f';ctx.font=`${Math.round(12*u)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='left';ctx.fillText(HUNT.blown?'Outta breath!':isTouch?'Breath: press and hold the stick':'Breath: hold Shift',bx0,by0-6*u);
   const beat=1+.6*Math.max(0,Math.sin(T*(4+HUNT.hr*8)));ctx.fillStyle=HUNT.hr>.6?'#e8402a':HUNT.hr>.3?'#e8a030':'#c8604a';ctx.beginPath();ctx.arc(bx0+bw+16*u,by0+4*u,4*u*beat,0,6.283);ctx.fill();
   drawWindGauge(16*u+30*u,vh-(isTouch?320:110)*u,HUNT.wa-cam.h-Math.PI/2+Math.PI,u);ctx.restore()}
 // a little flag that points where the wind is going (relative to the view in the scope, north-up on foot)
@@ -127,8 +126,3 @@ function drawWindGauge(x,y,ang,u){ctx.save();ctx.translate(x,y);ctx.fillStyle='r
   ctx.fillStyle='#f3dc8f';ctx.font=`${Math.round(10*u)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='center';ctx.fillText(`WIND ${HUNT.ws>.7?'strong':HUNT.ws>.4?'steady':'light'}`,x,y+30*u)}
 function drawWindHUD(vw,vh){if(!S||S.scene||pov==='fp'||mode!=='foot'||!(toolIs('Rifle')||toolIs('Hunting Kit')))return;const R=Math.min(vw,vh)*.13,u=dpr,x=vw-R-12*u,y=R*2+(miniTop+10)*u+36*u;drawWindGauge(x,y,HUNT.wa+Math.PI/2,u);
   const tags=[];if(typeof covered==='function'&&covered())tags.push(`Scent covered ${Math.max(1,Math.round(S.hunt.cover-S.day*1440-S.time))} min`);if(typeof inBlind==='function'&&inBlind())tags.push('In the blind');ctx.font=`${Math.round(11*u)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='center';tags.forEach((t,i)=>{const w=ctx.measureText(t).width+12*u,ty=y+46*u+i*17*u;ctx.fillStyle='rgba(26,15,6,.8)';ctx.fillRect(x-w/2,ty-11*u,w,15*u);ctx.fillStyle='#b8e0a8';ctx.fillText(t,x,ty)})}
-
-// touch button to hold your breath in the scope
-(function(){const b=document.createElement('button');b.id='breathBtn';b.className='sign';b.textContent='Hold breath';b.hidden=true;
-  b.style.cssText='position:fixed;right:20px;bottom:250px;z-index:30;padding:10px 14px;font-size:15px;touch-action:none';
-  const on=e=>{e.preventDefault();HUNT.hold=true},off=()=>{HUNT.hold=false};b.addEventListener('pointerdown',on);for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,off);document.body.appendChild(b)})();
