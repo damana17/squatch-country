@@ -118,6 +118,7 @@ const CAMP_ART={
 function drawCampB(o,sx,sy){
   const b=o.cb,d=cbDef(b.k),Wd=d[2]*16,Bt=d[3]*16+10;
   if(b.left>0)return drawSite(b,d,sx,sy);
+  if(typeof sbCamp==='function'&&sbCamp(b,sx,sy))return;   // baked (tools/storybook/models3.js); painted below is the fallback
   if(b.k==='cabin')return drawHouse(sx,sy,Wd,Bt);
   const night=dark()>.3,u={W:Wd,B:Bt,night,snow:typeof snowOn==='function'&&snowOn(),glow:night?'#ffd97a':'#a8cad8'};
   bx=sx-Wd/2*p;by=sy-Bt*p;fl=false;fw=Wd;SHD(Wd/2,Bt,Wd/2+3,2.4);CAMP_ART[b.k](u)}
