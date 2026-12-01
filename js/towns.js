@@ -136,7 +136,7 @@ function renderScene(){
   for(const n of sc.npc||[])L.push({y:n.sit?n.y+.55:n.y,f:()=>n.cat?drawCat(n.x*ts+ox,n.y*ts+oy):n.sit?drawSitter(n,n.x*ts+ox,n.y*ts+oy):drawPerson(n.x*ts+ox,n.y*ts+oy,n.d,0,n.o)});
   L.push({y:pl.y,f:()=>drawPlayer(pl.x*ts+ox,pl.y*ts+oy)});
   L.sort((a,b)=>a.y-b.y);for(const it of L)it.f();
-  if(sc.over)sc.over(ox,oy);pixelPass(vw,vh);if(sc.fin)roomLight(sc,ox,oy,vw,vh);
+  if(sc.over)sc.over(ox,oy);if(sc.fin)roomLight(sc,ox,oy,vw,vh);
   if(sc.kind==='cave')caveDark(sc,ox,oy,vw,vh);
   paperOverlay(vw,vh);
 }

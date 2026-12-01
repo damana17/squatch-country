@@ -217,7 +217,7 @@ function treeSlow(){const u=UND[Math.floor(pl.y)*W+Math.floor(pl.x)];if(!u)retur
 function treeBlocksTruck(x,y){const u=x>=0&&y>=0&&x<W&&y<H?UND[y*W+x]:0;return!!u&&!TKINDS[u-1].soft}
 const treeWood=(x,y)=>TKINDS[treeKind(x,y)].wood;
 function drawMapTree(x,y,ox,oy,px,py){
-  const i=treeKind(x,y),k=TKINDS[i],v=Math.floor(hash(x*7,y*3)*2),img=treeImg(treePic(i,0,v,Math.floor(hash(x,y*11)*3)));
+  const i=treeKind(x,y),k=TKINDS[i],v=Math.floor(hash(x*7,y*3)*2),z=Math.floor(hash(x,y*11)*3),sq=sbTree(i,v,z),sb=sq&&sq[0],img=sq&&sq[1]?sb.c:treeImg(sb?sb.c:treePic(i,0,v,z)),X_=(x+.5+tjx(x,y))*ts+ox;
   // drawn at its own size on whole pixels, so it stays sharp
   const near=S&&mode==='foot'&&!k.soft&&Math.abs(x+.5-px)<Math.max(.9,k.w*.42)&&y+1>py&&y+1-py<k.h*.72;
-  if(near)ctx.globalAlpha=.42;ctx.drawImage(img,pxSnap((x+.5+tjx(x,y))*ts+ox-img.width/2),pxSnap((y+1.12)*ts+oy-img.height));ctx.globalAlpha=1}
+  if(near)ctx.globalAlpha=.42;ctx.drawImage(img,pxSnap(X_-(sb?sb.ax:img.width/2)),pxSnap(sb?(y+1)*ts+oy-sb.ay:(y+1.12)*ts+oy-img.height));ctx.globalAlpha=1}

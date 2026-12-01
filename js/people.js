@@ -165,7 +165,8 @@ function drawPerson(sx,sy,d,b,o={}){
   const step=b?1+Math.floor(T*3.5)%2:0;
   if(pc===ctx&&p===ts/16){
     const key=d+step+ts+JSON.stringify(o);let c=PSP.get(key);
-    if(!c){c=document.createElement('canvas');c.width=Math.ceil(20*p);c.height=Math.ceil(28*p);const opc=pc;pc=c.getContext('2d');bx=pxSnap(10*p)-6*p;by=pxSnap(4*p);fl=d==='l';fw=12;paintPerson(d,step,o);pc=opc;if(PSP.size>360)PSP.clear();PSP.set(key,c)}
+    if(!c){c=document.createElement('canvas');c.width=Math.ceil(20*p);c.height=Math.ceil(28*p);const opc=pc;pc=c.getContext('2d');if(!sbPerson(pc,d,step,o)){bx=pxSnap(10*p)-6*p;by=pxSnap(4*p);fl=d==='l';fw=12;paintPerson(d,step,o)}pc=opc;if(PSP.size>360)PSP.clear();PSP.set(key,c)}
+    if(SB.data)sbPersonShadow(d,step,sx,sy);
     pc.drawImage(c,pxSnap(sx)-pxSnap(10*p),pxSnap(sy-22*p)-pxSnap(4*p));bx=sx-6*p;by=sy-22*p;fw=12
   }else{bx=sx-6*p;by=sy-22*p;fl=d==='l';fw=12;paintPerson(d,step,o)}
   fl=false;
