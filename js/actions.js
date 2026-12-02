@@ -51,6 +51,8 @@ function getAction(){
   goldCands(cand);
   if(dogActive()&&toolIs('Hands'))cand(1.65,`Tell ${S.dog.name} to sniff`,sniff);
   if(S.cl&&S.cl.pkg&&dist(pl.x,pl.y,195.4,101.6)<2.2)cand(0,'Drop off Cletus\'s package',()=>{S.cl.pkg=0;S.cl.runs=(S.cl.runs||0)+1;if(S.cl.runs===3)setTimeout(()=>toast('Cletus is startin\' to trust you. Stop by his trailer.'),1800);give('Mystery Package',-1);S.money+=150;S.cl.heat+=15;addShady(3);sfx.pick();toast('A guy in a truck takes the box without a word. +$150.')});
+  // up in the tree stand, your tool comes first (raise the gun); walking off climbs you down
+  if(typeof inStand==='function'&&inStand()){const ta=toolAction();if(ta)return ta}
   return best||toolAction();
 }
 function toolAction(){
