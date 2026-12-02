@@ -31,7 +31,8 @@ function cChimney(x,z,y0,y1,w=.7){const stn=Cc('stone');for(let k=0;k<Math.round
 
 function mCamp(kind){
   const T_=Cc('trim'),lg=Cc('log');
-  if(kind==='lodge'||kind==='lodge2'){const HW=3.3,two=kind==='lodge2',EH=two?5.4:3.15,RH=EH+2.35;const sh=cShell({HW,Z0:-4.6,Z1:-.95,EH,RH,sd:31,noStone:x=>Math.abs(x)<.55}),dz=sh.dz;
+  const lm=/^lodge(2?)([CHT]*)$/.exec(kind);   // lodge, lodge2, plus C cellar, H hot tub, T lookout tower
+  if(lm){const HW=3.3,two=!!lm[1],EH=two?5.4:3.15,RH=EH+2.35,AD=lm[2];const sh=cShell({HW,Z0:-4.6,Z1:-.95,EH,RH,sd:31,noStone:x=>Math.abs(x)<.55}),dz=sh.dz;
     cPorch(sh,HW,-.95,2.7,{posts:[-HW-.1,-1.3,1.3,HW+.1]});cDoor(dz,0,1.0,2.0,hex('#7a3a22'),{glass:1});
     cWin(dz,-2.15,.95,1.4,1.05,{glass:'#5a6f6a',box:1});cWin(dz,2.15,.95,1.4,1.05,{glass:'#5a6f6a',box:1});
     if(two){for(let i=0;i<Math.round(HW*5);i++)box(lerp(-HW,HW,(i+.5)/Math.round(HW*5)),3.1,dz-.02,HW*2/Math.round(HW*5)-.01,.14,.08,hex('#3a2414'),[3,17]);cWin(dz,-2.0,3.9,1.2,.95,{glass:'#5a6f6a'});cWin(dz,2.0,3.9,1.2,.95,{glass:'#5a6f6a'});cWin(dz,0,3.9,.9,.95,{glass:'#5a6f6a'})}
@@ -41,7 +42,13 @@ function mCamp(kind){
     const aby=EH+.35;for(const s of[-1,1]){tube([[s*.1,aby,dz+.1],[s*.5,aby+.25,dz+.1],[s*.8,aby+.7,dz+.1]],[.07,.06,.04],hex('#e8dcb8'),[0,12],{n:6});tube([[s*.5,aby+.25,dz+.1],[s*.65,aby+.62,dz+.1]],.035,hex('#e8dcb8'),[0,12],{n:5})}
     box(0,aby-.1,dz+.06,.5,.22,.08,hex('#d8c8a0'),[0,12]);
     cSign(-.02,'',0,3.1,2.7,.5,'#3a2414');
-    box(2.9,.1,.0,.9,.34,.7,lg[1],[3,17]);cStack(-HW-.1,-.5,3,4,.5)}
+    box(2.9,.1,.0,.9,.34,.7,lg[1],[3,17]);cStack(-HW-.1,-.5,3,4,.5);
+    // cellar: slanted storm doors against the west end
+    if(AD.includes('C')){box(-HW-1.05,0,-2.5,1.7,.5,1.7,hex('#3a2616'),[4,17]);box(-HW-1.0,.46,-2.5,1.5,.14,1.5,hex('#5a3e24'),[4,17]);for(const z of[-2.95,-2.05])box(-HW-1.0,.58,z,1.4,.05,.12,hex('#2a2a2c'),[0,19]);box(-HW-1.0,.62,-2.5,.14,.08,.3,hex('#2a2a2c'),[0,19])}
+    // hot tub: a round cedar tub east of the porch, steaming
+    if(AD.includes('H')){const tx=HW+2.6,tz=-2.4;ell(tx,.55,tz,1.1,.62,1.1,hex('#7a5232'),[4,17],{n:16,k:8});ell(tx,.98,tz,.92,.1,.92,hex('#7ab4c0'),[0,10.5],{n:16,k:6});for(const[dx,dz,r]of[[-.2,.1,.28],[.25,-.15,.22],[0,.3,.2]])ell(tx+dx,1.5+r,tz+dz,r,r*1.3,r,hex('#eef2f2'),[0,10],{n:8,k:6})}
+    // lookout tower: a small log cab on the roof ridge with a window and a hip roof
+    if(AD.includes('T')){const cx=1.5,cz=-2.8,by=RH-.35;box(cx,by,cz,2.2,1.9,2.0,lg[1],[3,17]);for(let i=0;i<6;i++)box(cx,by+.12+i*.3,cz+1.02,2.24,.14,.1,mulc(pickc(lg,R()*.7),.95),[3,17]);cWin(cz+1.03,cx,by+.6,1.2,.8,{glass:'#5a6f6a'});box(cx,by+1.9,cz,2.7,.16,2.5,T_,[3,11]);box(cx,by+2.04,cz,1.9,.16,1.8,T_,[3,11]);box(cx,by+2.18,cz,1.0,.14,1.0,T_,[3,11])}}
   if(kind==='chest'){const HW=1.1,Z0=-2.5,Z1=-.5,EH=2.1,RH=3.0;const sh=cShell({HW,Z0,Z1,EH,RH,sd:41,openFront:1});
     // pole shed: back wall of boards, posts, split rounds stacked deep
     for(let i=0;i<11;i++)box(lerp(-HW,HW,(i+.5)/11),.3,Z0+.1,HW*2/11-.015,EH-.3,.06,mulc(pickc(lg,R()*.6),.8),[4,17]);
@@ -89,5 +96,5 @@ function mCamp(kind){
     cStack(-HW-.25,-.15,2,3,.4)}
 }
 // where the baked sprites sit at night and which names the game asks for
-const CAMP_KINDS=['lodge','lodge2','chest','smoke','shop','garage','garden','guest'];
+const CAMP_KINDS=['lodge','lodge2','lodgeC','lodgeH','lodgeCH','lodge2C','lodge2H','lodge2CH','lodge2T','lodge2CT','lodge2HT','lodge2CHT','chest','smoke','shop','garage','garden','guest'];
 SIGNS.c_lodge=[['CAMP HOLLOW',0,3.23,.04,21]];SIGNS.c_lodge2=[['CAMP HOLLOW',0,3.23,.04,21]];SIGNS.c_shop=[['WORKSHOP',0,2.32,-.43,15]];

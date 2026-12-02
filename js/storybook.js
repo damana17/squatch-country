@@ -84,8 +84,8 @@ function sbStore(sx,sy){if(!sbMap())return false;const q=sbPick('store','base');
 /* ---------- Camp Hollow: the lodge compound, baked by tools/storybook/models3.js ---------- */
 const CAMP_NAMES={cabin:'c_lodge',chest:'c_chest',smoke:'c_smoke',shop:'c_shop',garage:'c_garage',garden:'c_garden',guest:'c_guest'};
 sbLoad('camp');sbLoad('campsnow');sbLoad('campshadow');
-// which baked sprite stands for this camp building, or null to paint it (the lodge keeps its painted look with a cellar, hot tub or lookout)
-function campSprite(b){if(!SB_META.camp)return null;if(b.k==='cabin'){if(['hottub','cellar','tower'].some(cabinHas))return null;return cabinHas('bunk')?'c_lodge2':'c_lodge'}return CAMP_NAMES[b.k]||null}
+// which baked sprite stands for this camp building. The lodge has a baked version for each mix of cellar (C), hot tub (H) and lookout tower (T).
+function campSprite(b){if(!SB_META.camp)return null;if(b.k==='cabin'){const two=cabinHas('bunk'),n='c_lodge'+(two?'2':'')+(cabinHas('cellar')?'C':'')+(cabinHas('hottub')?'H':'')+(two&&cabinHas('tower')?'T':'');return SB_META.camp[n]?n:(two?'c_lodge2':'c_lodge')}return CAMP_NAMES[b.k]||null}
 function sbCamp(b,sx,sy){const n=campSprite(b);if(!n||!sbMap())return false;const sn=snowOn(),g=sn?'campsnow':'camp';if(!SB.im[g]){sbLoad(g);return false}const q=sbPic(g,n);if(!q)return false;sbPut([q,sn?1:0],sx,sy);
   const gl=dark()>.3&&SB_META.campglow&&SB_META.campglow[n];if(gl&&gl.length){const k=ts/108;ctx.save();ctx.globalCompositeOperation='screen';for(const[x,y,w,h]of gl){const g2=ctx.createRadialGradient(sx+(x+w/2)*k,sy+(y+h*.4)*k,3*k,sx+(x+w/2)*k,sy+(y+h/2)*k,w*.7*k);g2.addColorStop(0,'rgba(255,226,150,.95)');g2.addColorStop(1,'rgba(230,140,50,.75)');ctx.fillStyle=g2;ctx.fillRect(sx+x*k,sy+y*k,w*k,h*k)}ctx.restore()}
   return true}
