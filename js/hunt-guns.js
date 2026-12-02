@@ -95,17 +95,19 @@ function drawTurkey(a,sx,sy){const sc=SMALLK.turkey.sc,op=p;p=op*sc;bx=sx-9*p;by
   // legs
   LN(legs,.7,[[8.4,12],[8.2+st,14]]);LN(legs,.7,[[9.8,12],[10.2-st,14]]);LN(legs,.4,[[8.2+st,14],[9+st,14.2]]);LN(legs,.4,[[10.2-st,14],[11,14.2]]);
   p=op}
-function drawDuck(a,sx,sy){const sc=SMALLK.duck.sc,op=p,fly=!!a.fly&&!a.dead,lift=fly?7:0;p=op*sc;bx=sx-8*p;by=sy-10.4*p;fl=a.fx<0;fw=16;
+function drawDuck(a,sx,sy){const A=a.src||a,sc=SMALLK.duck.sc,op=p,fly=!!A.fly&&!A.dead,lift=fly&&!a.src?7:0;p=op*sc;bx=sx-8*p;by=sy-10.4*p;fl=a.fx<0;fw=16;
   const drake=!!a.buck,hen='#9a7a54',gray='#8a8a80',head=drake?'#1e6a3a':'#8a6a46',breast=drake?'#7a3a26':hen,beak=drake?'#e8c030':'#d89030';
-  if(fly){if(!((a.src||a).alt>.3))SHD(8,10,3.4,.6)}else{const o=pc.globalAlpha;pc.globalAlpha=o*.55;LN('#e4f4fa',.5,[[1.6,9.8],[14.6,9.8]]);LN('#e4f4fa',.4,[[3,10.6],[12,10.6]]);pc.globalAlpha=o}
+  if(fly){if(!(A.alt>.3))SHD(8,10,3.4,.6)}else{const o=pc.globalAlpha;pc.globalAlpha=o*.55;LN('#e4f4fa',.5,[[1.6,9.8],[14.6,9.8]]);LN('#e4f4fa',.4,[[3,10.6],[12,10.6]]);pc.globalAlpha=o}
   if(a.dead){E(drake?gray:hen,8,9.2,4.8,1.7,0,1);E('#e8e0cc',8,9.9,3.6,.6,0,0);E(head,12.6,9,1.3,1,0,1);PG(beak,[[13.6,9],[15,9.4],[13.6,9.8]],1);LN('#c88030',.5,[[5,9.8],[4,11]]);p=op;return}
-  const y0=-lift,fa=Math.sin(T*18+a.x)*(fly?1:0);
-  if(fly){const wy=fa*3.2;PG(drake?'#6a6a62':'#7a6040',[[7,6.6+y0],[3.8,3+wy+y0*.2],[5.4,2+wy+y0*.2],[9.4,6]],1);PG(drake?'#5a5a54':'#6a5034',[[8,6.8+y0],[5,10+wy*-1+y0*.2],[7,10.6-wy+y0*.2],[10,7.2+y0]],1)}
+  const y0=-lift,sw=Math.sin(T*15+A.x*3+(A.anim||0));
+  if(fly){const ty=6.2+y0-sw*6.5;PG(drake?'#55554e':'#604830',[[9,6.1+y0],[4.6,ty+.6],[2.6,ty+1.6],[6,7.2+y0]],1);LN('#3a3a34',.3,[[8.6,6.3+y0],[4,ty+1.1]],.6)}   // far wing, behind the body
   PG(gray,[[2.6,6.6+y0],[1,4.8+y0],[3.4,6+y0]],1);
   E(drake?gray:hen,7.4,7.4+y0,4.8,2.3,-.05,1);E(breast,10.4,6.9+y0,2.1,1.7,0,0);if(drake)E('#2a4a8a',6.6,7+y0,1.8,.7,-.1,0);LN('#e8e0cc',.3,[[5,8.4+y0],[9.6,8.4+y0]],.7);
   LN(head,1.5,[[11.6,6+y0],[12.1,4.4+y0]]);E(head,12.5,4+y0,1.4,1.25,0,1);if(drake)LN('#f4f4ee',.5,[[11.6,5.8+y0],[12.6,5.7+y0]]);
   PG(beak,[[13.6,4.1+y0],[15.2,4.7+y0],[13.8,5.2+y0]],1);E('#1a120c',13,3.7+y0,.3,.28,0,0);E('#fff',12.9,3.6+y0,.1,.1,0,0);
-  if(fly){LN('#c88030',.5,[[7,9.4+y0],[8.6,10.4+y0]])}
+  if(fly){LN('#c88030',.5,[[7,9.4+y0],[8.6,10.4+y0]]);
+    // near wing over the body: sweeps from high to low and back, tip trailing, with a pale underside flash on the down-stroke
+    const ty=6.8+y0-sw*7.2,tx=3.4-Math.max(0,sw)*.8;PG(drake?'#7a7a72':'#8a6c48',[[9.4,6.3+y0],[tx+1.2,ty-.6],[tx-.6,ty+.8],[5,7.6+y0]],1);PG(sw<0?'#e8e0cc':(drake?'#9a9a90':'#a88a62'),[[8.6,6.6+y0],[tx+2,ty+.2],[tx+.8,ty+1.2],[6,7.4+y0]],0);LN('#4a4a42',.3,[[8.8,6.5+y0],[tx+.2,ty+.4]],.6)}
   p=op}
 
 /* --- small game keeps coming back: squirrels are everywhere, turkeys flock in the fall, ducks drop in on the lakes --- */
