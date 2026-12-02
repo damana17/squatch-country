@@ -44,10 +44,10 @@ Object.assign(SCN,{
     fin:{floor:'concrete',floorCol:['#8a8478','#7e786c'],wall:'log',wallCol:'#7a5434',trim:'#2a1a0e',mat:'#3a3a3e',decor:[['tools',1,0,5],['window',8,0,2,'#2a1a0e','trees'],['sign',10,0,3,'MEASURE TWICE','#4a2e1a','#f0dca0'],['lamp',6,0,1]],dim:.1,glow:[[3,2,4],[9,2,3.4],[7,3,3]]},
     spots:{W:['Use the workbench','cmbench'],S:['Warm your hands at the stove','cmstove'],V:['Hammer on the anvil','cmanvil'],L:['Look over the lumber','cmlumber']},
     npc:[],furn:{W:CM_BENCH,S:CM_STOVE,V:CM_VISE,L:CM_LUMBER}},
-  camp_guest:{name:'Guest cabin',kind:'hall',town:'Cougar',rows:["############","#ww.bb..kk.#","#...bb.....#","#..........#","#.r........#","#..........#","#####EE#####"],floor:['#b08456','#a67b4e'],wall:'#8a5c38',
+  camp_guest:{name:'Guest cabin',kind:'hall',town:'Cougar',rows:["############","#ww.bb..kk.#","#...bb.....#","#..........#","#.r........#","#.....DD...#","#####EE#####"],floor:['#b08456','#a67b4e'],wall:'#8a5c38',
     fin:{floor:'plank',floorCol:['#b08456','#a67b4e'],wall:'log',wallCol:'#8a5c38',trim:'#3a5a3a',mat:'#3a5a3a',decor:[['rug',3,2,5,3,'#3a5a3a','#d8c080'],['pic',1,0,2,'#a8c8d8','#4a6a3a','boat'],['window',6,0,2,'#3a5a3a','trees'],['trophy',10,0,1,'#8a6238']],dim:.1,glow:[[3,2,3],[9,2,3],[6,4,3.4,'255,226,150']]},
-    spots:{w:['Look at the Bigfoot print','cmprint'],b:['Check the bed','cmbed'],k:['Read the guest book','cmgbook'],r:['Rock a while','cmsit']},
-    npc:[],furn:{w:CM_WARD,b:CM_BED,k:CM_GBOOK,r:CM_ROCKER}},
+    spots:{w:['Look at the Bigfoot print','cmprint'],b:['Check the bed','cmbed'],k:['Read the guest book','cmgbook'],r:['Rock a while','cmsit'],D:['Decorate the guest cabin','cmdecog']},
+    npc:[],furn:{w:CM_WARD,b:CM_BED,k:CM_GBOOK,r:CM_ROCKER,D:CM_DESK}},
   camp_garden:{name:'Greenhouse',kind:'hall',town:'Cougar',rows:["##############","#PPPPPP.PPPPP#","#............#","#............#","#.pppp.......#","#............#","######EE######"],floor:['#a89878','#988868'],wall:'#c8e0e0',
     fin:{floor:'hex',floorCol:['#a89878','#988868'],wall:'plaster',wallCol:'#cfe4e0',trim:'#e8e4d0',mat:'#4a6a54',decor:[['window',2,0,3,'#e8e4d0','trees'],['window',9,0,3,'#e8e4d0','trees'],['lamp',7,0,1]],dim:0,glow:[[7,3,5,'200,255,200']]},
     spots:{P:['Check the plants','cmplants'],p:['Pot a seedling','cmpot']},
@@ -56,7 +56,7 @@ Object.assign(SCN,{
 Object.assign(INTERIOR_ACTS,{
   cmfire:()=>{if(onceToday('cmfire')){S.energy=Math.min(100,S.energy+6);S.time+=15;toast('You sit with your boots toward the fire till your socks steam. +6 energy.')}else toast(pick(['Still warm. Still good.','The fire pops. Somewhere a log shifts and settles.']))},
   cmcook:()=>{if(typeof cabinHas==='function'&&cabinHas('stove'))cookMenu();else toast('No stove yet. Add a wood stove from the Camp plan and you can cook right here.')},
-  cmsleep:()=>sleepAsk(),cmplan:()=>campPlan(),cmdeco:()=>homeMenu(),cmstore:()=>storageMenu(),cmward:()=>creator('wardrobe'),cmcork:()=>corkboard(),
+  cmsleep:()=>sleepAsk(),cmplan:()=>campPlan(),cmdeco:()=>homeMenu('living'),cmdecog:()=>homeMenu('guest'),cmstore:()=>storageMenu(),cmward:()=>creator('wardrobe'),cmcork:()=>corkboard(),
   cmsit:()=>{if(onceToday('cmsit')){S.energy=Math.min(100,S.energy+3);S.time+=10;toast('You sit a spell. Nobody asks for anything. +3 energy.')}else toast('You\'ve already sat plenty today.')},
   cmbench:()=>workbench(),
   cmstove:()=>{if(onceToday('cmstove')){S.energy=Math.min(100,S.energy+3);S.time+=10;toast('The potbelly ticks and glows. Fingers thaw. +3 energy.')}else toast('Still toasty in here.')},
@@ -71,3 +71,23 @@ Object.assign(INTERIOR_ACTS,{
 // walking in: the lodge, workshop, guest cabin and greenhouse are rooms now
 const _campUse=campUse;
 campUse=function(b){if(b.left>0)return _campUse(b);const sc={cabin:'camp_lodge',shop:'camp_shop',guest:'camp_guest',garden:'camp_garden'}[b.k];if(sc&&!(b.k==='cabin'&&!(S.base&&S.base.cabin)))return enterScene(sc);return _campUse(b)};
+
+/* ---------- decorating: what you put up in the Decorate menu shows in the walk-in rooms ---------- */
+// slot positions in tiles: wall items hang on the back wall, furn stands on the floor (anchor = its feet), rug is centered
+const CAMP_SLOTS={
+  camp_lodge:{room:'living',k:30,wall:[[7.1,1.15],[11.1,1.15],[2.2,3.3],[16.2,3.0]],furn:[[9.5,8.6],[15,6.6],[2.2,8.6]],corner:[15.8,8.4],shelf:[13.7,3.05],rug:[8.5,5.6],ceil:[8.5,.15]},
+  camp_guest:{room:'guest',k:30,wall:[[6.8,1.15],[10.6,1.15],[3.3,1.15],[10.9,3.2]],furn:[[9.6,4.8],[2.6,3.4],[10.2,3.0]],corner:[10.4,5.8],shelf:[8.6,2.6],rug:[6,3.6],ceil:[6,.15]}
+};
+function campHomeDecor(sc,ox,oy){
+  const SL=CAMP_SLOTS[S&&S.scene];if(!SL||!S||!S.home||!S.home.rooms[SL.room]||!roomOpen(SL.room))return;
+  const R=S.home.rooms[SL.room],k=ts/SL.k,op=p,opc=pc,obx=bx,oby=by;
+  const put=(item,[tx,ty],fn)=>{if(!item)return;pc.save();pc.translate(ox+tx*ts,oy+ty*ts);pc.scale(k,k);try{fn(pc,item)}finally{pc.restore()}};
+  put(R.floor,SL.rug,(g,it)=>drawRug(g,it,0,0));
+  R.wall.forEach((it,i)=>{if(SL.wall[i])put(it,SL.wall[i],(g,q)=>drawHomeItem(g,q,0,0,SL.room))});
+  put(R.shelf,SL.shelf,(g,it)=>drawHomeItem(g,it,0,0,SL.room));
+  R.furn.forEach((it,i)=>{if(SL.furn[i])put(it,SL.furn[i],(g,q)=>drawHomeItem(g,q,0,0,SL.room))});
+  put(R.corner,SL.corner,(g,it)=>drawHomeItem(g,it,0,0,SL.room));
+  put(R.ceil,SL.ceil,(g,it)=>drawHomeItem(g,it,0,6,SL.room));
+  p=op;pc=opc;bx=obx;by=oby}
+const _roomDecor0=roomDecor;
+roomDecor=function(sc,ox,oy){_roomDecor0(sc,ox,oy);campHomeDecor(sc,ox,oy)};

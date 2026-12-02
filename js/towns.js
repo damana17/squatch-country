@@ -31,7 +31,8 @@ function sceneAction(){
   const sc=sc_(),tx=Math.floor(pl.x),ty=Math.floor(pl.y);let best=null,bd=1.5;
   const cand=(d,label,fn)=>{if(d<bd){bd=d;best={label,fn}}};
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const c=sct(tx+dx,ty+dy),d=dist(pl.x,pl.y,tx+dx+.5,ty+dy+.5);
-    if(sc.kind==='grocery'&&GROC[c])cand(d,`Browse ${GROC[c][0]}`,()=>aisle(c));
+    if(sc.spots&&sc.spots[c]&&'KCDJRTP|'.includes(c))interiorCands(sc,c,d,cand);   // a room's own spot wins over the bar/diner/jail defaults
+    else if(sc.kind==='grocery'&&GROC[c])cand(d,`Browse ${GROC[c][0]}`,()=>aisle(c));
     else if(c==='R')cand(d,'Talk to the cashier',()=>chatNPC(sc.npc[0]));
     else if(c==='K')cand(d,`Belly up to the bar`,()=>barMenu());
     else if(c==='C')cand(d,'Order food',()=>dinerMenu());
