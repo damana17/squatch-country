@@ -23,7 +23,7 @@ function hangStand(){const H=huntS(),t=treeAhead();if(!t)return toast('Face a bi
 function standMenu(){const H=huntS();
   if(H.up){H.up=0;return toast('Climbed down.')}
   say('Tree stand','A steel stand strapped up a big tree.',[['Climb up','up'],['Take it down','down'],['Leave it','close']],{
-    up:()=>{closeModal();H.up=1;pl.x=H.stand.x;pl.y=H.stand.y-.1;for(const a of animals)if(!a.dead&&dist(a.x,a.y,pl.x,pl.y)<8)a.alert=Math.min(1.2,(a.alert||0)+.3);toast('Up in the stand. You can see over the brush, and your scent rides above them. Move to climb down.')},
+    up:()=>{closeModal();H.up=1;pl.x=H.stand.x;pl.y=H.stand.y-.1;for(const a of animals)if(!a.dead&&dist(a.x,a.y,pl.x,pl.y)<8)a.alert=Math.min(1.2,(a.alert||0)+.3);toast('Up in the stand. You can see over the brush, and your scent rides above them. Raise your gun to hunt from here. Walk to climb down.')},
     down:()=>{closeModal();H.stand=null;give('Tree Stand');toast('Stand\'s down and in your pack.')}})}
 OBJ.push({t:'tstand',get x(){const d=S&&S.hunt&&S.hunt.stand;return d?d.x:-999},get y(){const d=S&&S.hunt&&S.hunt.stand;return d?d.y:-999},get lab(){return inStand()?'Climb down':'Tree stand'},fn:standMenu,
   draw:(o,sx,sy)=>{bx=sx-8*p;by=sy-26*p;fl=false;fw=16;SHD(8,25.6,5,1);const up=inStand();
