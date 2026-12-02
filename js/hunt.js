@@ -107,15 +107,30 @@ function huntGrade(a,part){
   const note={S:'Perfect: one clean shot through the vitals. Prime meat, +1 pack.',A:'Clean, ethical kill.',B:'Got it done, but it took some trackin\'.',C:'Rough. Some of the meat\'s spoiled, -1 pack.'}[g];
   xp('Hunting',{S:15,A:8,B:3,C:0}[g]);setTimeout(()=>toast(`Hunt grade ${g}. ${note}`),600)}
 
+// shared HUD helpers: the animal under the crosshair line, and text on a dark pill so it reads over any background
+function rangeTarget(){let best=null,bd=1e9;for(const a of animals){if(a.dead)continue;const q=fpScreen(a.x,a.y);if(!q)continue;if(Math.abs(q.x-RW/2)<RW*.08&&q.d<bd){bd=q.d;best=a}}return best?{a:best,d:bd}:null}
+function pillText(t,x,y,o){const u=dpr,sz=Math.round(o.size*u);ctx.save();ctx.font=`${sz}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textBaseline='middle';const w=ctx.measureText(t).width,pad=6*u,h=sz+6*u,x0=o.align==='center'?x-w/2:o.align==='right'?x-w:x;
+  if(o.bg!==0){ctx.fillStyle='rgba(8,8,10,.66)';ctx.beginPath();ctx.roundRect?ctx.roundRect(x0-pad,y-h/2,w+pad*2,h,h/2):ctx.rect(x0-pad,y-h/2,w+pad*2,h);ctx.fill()}
+  ctx.fillStyle=o.col||'#f3dc8f';ctx.textAlign='left';ctx.fillText(t,x0,y+u*.5);ctx.restore()}
+
 /* --- the scope: breath, pulse, wind, holdover marks, rangefinder, angle call --- */
 function drawScopeHUD(vw,vh){
   const L=lv('Hunting'),R=Math.min(vw,vh)*.44,cx=vw/2,cy=vh/2,k=vw/RW,u=dpr;ctx.save();
-  // holdover marks: where to put the target at each range
-  if(L>=3&&gunNow().scope){ctx.fillStyle='#111';ctx.font=`${Math.round(10*u)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='left';[150,200,250,300].forEach((yd,i)=>{const d=yd/YD,off=bulletDrop(d)*cam.f/d*k;if(off>R*.9)return;const w=i%2?R*.1:R*.05;ctx.fillRect(cx-w,cy+off-1*u,w*2,2*u);if(i%2){ctx.textAlign='left';ctx.fillText(yd,cx+w+4*u,cy+off+4*u)}else{ctx.textAlign='right';ctx.fillText(yd,cx-w-4*u,cy+off+4*u)}})}
-  // rangefinder on whatever's under the crosshair line
-  if(L>=5&&gunNow().scope){let best=null,bd=1e9;for(const a of animals){if(a.dead)continue;const q=fpScreen(a.x,a.y);if(!q)continue;const dx=Math.abs(q.x-RW/2);if(dx<RW*.08&&q.d<bd){bd=q.d;best=a}}
-    ctx.fillStyle='#f3dc8f';ctx.font=`${Math.round(14*u)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='right';ctx.fillText(best?`${Math.round(bd*YD)} yd`:'--- yd',vw-16*u,vh-(isTouch?262:52)*u);
-    if(best&&L>=6){const f=huntFacing(best);const call=Math.abs(f)>.85?(f>0?'Goin\' straight away. Wait for a better angle.':'Starin\' right at you. Wait.'):f>.45?'Quartering away: aim a hair back.':f<-.45?'Quartering toward: aim at the near shoulder.':best.sp>.1?'Walkin\'. Lead it.':'Broadside. Right behind the shoulder.';ctx.fillText(call,vw-16*u,vh-(isTouch?282:72)*u)}}
+  const rt=rangeTarget(),tyd=rt?rt.d*YD:null;
+  // holdover ladder: a tick for each range under the crosshair, labelled on the right. The mark for the range you're looking at lights up.
+  if(L>=3&&gunNow().scope){const marks=[150,200,250,300].map((yd,i)=>({yd,i,y:cy+bulletDrop(yd/YD)*cam.f/(yd/YD)*k})).filter(m=>m.y-cy<R*.92);
+    let act=null,ad=1e9;if(tyd!=null)for(const m of marks)if(Math.abs(m.yd-tyd)<ad&&Math.abs(m.yd-tyd)<=45){ad=Math.abs(m.yd-tyd);act=m}
+    let ly=cy+8*u;marks.forEach(m=>{ly=Math.max(ly+(m===marks[0]?0:20*u),m.y);m.ly=ly});
+    const tick=(x0,x1,y,col,w)=>{ctx.lineCap='round';ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=w+2*u;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke();ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke()};
+    marks.forEach(m=>{const on=m===act,half=(m.i%2?26:16)*u*(on?1.25:1),lx=cx+half+14*u;tick(cx-half,cx+half,m.y,on?'#ffd24a':'#f4ecd0',Math.max(1.5,(on?3:2)*u));
+      if(Math.abs(m.ly-m.y)>3*u){ctx.strokeStyle='rgba(244,236,208,.5)';ctx.lineWidth=u;ctx.beginPath();ctx.moveTo(cx+half,m.y);ctx.lineTo(lx-4*u,m.ly);ctx.stroke()}
+      pillText(`${m.yd}`,lx,m.ly,{size:on?16:13,col:on?'#ffd24a':'#f4ecd0',align:'left'})});}
+  // rangefinder (Hunting 5): big readout at the top of the scope, with what to do about it
+  if(L>=5&&gunNow().scope){const ty=cy-R+30*u;
+    pillText(rt?`${Math.round(tyd)} yd`:'--- yd',cx,ty,{size:22,col:rt?'#f3dc8f':'rgba(243,220,143,.45)',align:'center'});
+    if(rt){let adv=tyd<130?'Hold dead on':'';if(!adv){const mk=[150,200,250,300].reduce((a,b)=>Math.abs(b-tyd)<Math.abs(a-tyd)?b:a);adv=`Hold on the ${mk} mark`}
+      pillText(adv,cx,ty+26*u,{size:13,col:'#e8f2d0',align:'center'});
+      if(L>=6){const f=huntFacing(rt.a);const call=Math.abs(f)>.85?(f>0?'Going straight away. Wait for a better angle.':'Staring right at you. Wait.'):f>.45?'Quartering away: aim a hair back.':f<-.45?'Quartering toward: aim at the near shoulder.':rt.a.sp>.1?'Walking. Lead it.':'Broadside. Right behind the shoulder.';pillText(call,cx,ty+48*u,{size:13,col:'#f3dc8f',align:'center'})}}}
   // breath and pulse
   const bw=120*u,bx0=16*u,by0=vh-(isTouch?262:52)*u;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(bx0,by0,bw,8*u);ctx.fillStyle=HUNT.blown?'#e05030':'#8ac8f0';ctx.fillRect(bx0,by0,bw*clamp(HUNT.air/airMax(),0,1),8*u);
   ctx.fillStyle='#f3dc8f';ctx.font=`${Math.round(12*u)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='left';ctx.fillText(HUNT.blown?'Outta breath!':isTouch?'Breath: press and hold the stick':'Breath: hold Shift',bx0,by0-6*u);

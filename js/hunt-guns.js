@@ -168,12 +168,22 @@ function drawSights(vw,vh,cx,cy){
   ctx.fillStyle='#0c0c0e';ctx.beginPath();ctx.arc(cx,by0,5.5*u,0,6.283);ctx.fill();ctx.fillStyle='#f6d36a';ctx.beginPath();ctx.arc(cx,by0,3.6*u,0,6.283);ctx.fill();ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.arc(cx-1*u,by0-1*u,1.1*u,0,6.283);ctx.fill();
   ctx.restore()}
 
+// bow pins sit at their true holds inside the ring; labels are spread out to the right of the ring on leader lines so they never pile up
+function bowPins(cx,cy,sy,sr,u,k){
+  const pins=[[0,'#e8402a','close',24],[3,'#8bd84a','36',36],[4.5,'#f3dc8f','54',54],[6,'#6ac8f0','72',72]],rt=rangeTarget(),tyd=rt?rt.d*YD:null;
+  let act=-1,ad=1e9;if(tyd!=null)pins.forEach((pn,i)=>{const dd=Math.abs(pn[3]-tyd);if(dd<ad){ad=dd;act=i}});
+  const lx=cx-sr-22*u;let ly=sy-vwPinGap(u);
+  pins.forEach((pn,i)=>{const[d,col,lab]=pn,y=cy+(d?bowDrop(d,1)*cam.f/d*k:0),on=i===act;
+    ly=Math.max(ly+(i?18*u:0),y-6*u);pn.y=y;pn.ly=ly;
+    ctx.strokeStyle='rgba(244,236,208,.55)';ctx.lineWidth=u;ctx.beginPath();ctx.moveTo(cx-4*u,y);ctx.lineTo(lx+5*u,ly);ctx.stroke();
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(cx,y,(on?4.6:3.2)*u,0,6.283);ctx.fill();ctx.strokeStyle=on?'#fff':'rgba(0,0,0,.65)';ctx.lineWidth=on?2*u:u;ctx.stroke();
+    pillText(lab==='close'?'close':`${lab} yd`,lx,ly,{size:on?15:12,col:on?col:'#e8e2cc',align:'right'})});
+  // what the crosshair is on, and which pin to use
+  const ry=sy+sr+26*u;
+  pillText(rt?`${Math.round(tyd)} yd${act>=0?`  ·  ${pins[act][2]==='close'?'red':pins[act][2]} pin`:''}`:'Line up the pin, then draw',cx,ry,{size:rt?17:12,col:rt?'#f3dc8f':'rgba(243,220,143,.6)',align:'center'})}
+const vwPinGap=u=>14*u;
 function drawBowSights(vw,vh,cx,cy){
   const u=dpr,k=vw/RW,pw=HUNT.pw||0,dr=HUNT.draw,shake=dr?Math.max(0,dr.t-1.8):0;ctx.save();
-  // pins: where to hold for 36, 54 and 72 yards at full draw
-  ctx.font=`${Math.round(11*u)}px 'Tiny5','Pixelify Sans',sans-serif`;ctx.textAlign='left';
-  [[0,'0'],[3,3],[4.5,4.5],[6,6]].forEach(([d,lab],i)=>{const off=d?bowDrop(d,1)*cam.f/d*k:0,y=cy+off;ctx.fillStyle=['#e8402a','#8bd84a','#f3dc8f','#6ac8f0'][i];ctx.beginPath();ctx.arc(cx,y,3.2*u,0,6.283);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=u;ctx.stroke();if(d)ctx.fillText(`${Math.round(d*YD)} yd`,cx+9*u,y+4*u)});
-  ctx.strokeStyle='rgba(20,20,20,.75)';ctx.lineWidth=Math.max(1.5,2*u);ctx.beginPath();ctx.arc(cx,cy+bowDrop(3,1)*cam.f/3*k*.5,Math.max(22*u,bowDrop(6,1)*cam.f/6*k*.6),0,6.283);ctx.stroke();
   // first-person compound bow, like looking down your own arm: near-vertical riser, sight ring beside it, string running down toward your face, arrow cutting in from the lower right
   const rx=cx+vw*.07,top=vh*-.02,bot=vh*1.02,rt=cy-vh*.3,rb=cy+vh*.26,hx=rx,hy=cy+vh*.2;ctx.lineCap='round';ctx.lineJoin='round';
   const P=(pts,c,w)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)ctx.lineTo(pts[i],pts[i+1]);ctx.stroke()};
@@ -182,6 +192,7 @@ function drawBowSights(vw,vh,cx,cy){
   const sr=Math.max(22*u,bowDrop(6,1)*cam.f/6*k*.6),sy=cy+bowDrop(3,1)*cam.f/3*k*.5;
   P([rx-vw*.02,sy,cx+sr+3*u,sy],'#17171a',5*u);P([rx-vw*.012,sy-vh*.05,rx-vw*.012,sy+vh*.05],'#2a2a30',6*u);
   ctx.strokeStyle='#0c0c0e';ctx.lineWidth=Math.max(3,4*u);ctx.beginPath();ctx.arc(cx,sy,sr+2*u,0,6.283);ctx.stroke();ctx.strokeStyle='#3a3a42';ctx.lineWidth=Math.max(1.5,2*u);ctx.stroke();
+  bowPins(cx,cy,sy,sr,u,k);
   // limbs: up and down from the riser, tips with cams
   const lw=vw*.016,cam1=[rx+vw*.045,top+vh*.05],cam2=[rx+vw*.045,bot-vh*.05],cr=Math.max(11*u,vw*.016);
   P([rx,rt,rx+vw*.02,top+vh*.14,cam1[0]-cr*.3,cam1[1]],'#141417',lw);P([rx,rb,rx+vw*.02,bot-vh*.14,cam2[0]-cr*.3,cam2[1]],'#141417',lw);
