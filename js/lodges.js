@@ -76,8 +76,8 @@ function deskMenu(){
   const sc=sc_(),b=sceneBldg(),n=sc.npc.find(n=>n.act==='desk'),ok=act()!==1;
   // Businesses you can buy (js/business.js): the desk offers the deal, and owners sleep free
   const biz=b.name==='MT. ADAMS LODGE'&&typeof bizMenu==='function'?'lodge':null,mine=!!biz&&owns(biz);
-  const btns=[[!ok?'No vacancy':mine?'Sleep here free':`Get a room ($${b.price})`,'room']];if(sc.menu)btns.push(['Dining room','dine']);if(biz&&ok)btns.push(['Talk business','biz']);btns.push(['Just lookin\'','close']);
-  say(n.name,mine?'Your usual room, boss? On the house.':pick(n.lines),btns,{room:()=>{if(!ok)return toast('"Booked up with hunters, hon. Try next year."');closeModal();rentRoom(b,1)},dine:()=>dineMenu(),biz:()=>bizMenu(biz)});
+  const btns=[[!ok?'No vacancy':mine?'Sleep here free':`Get a room ($${b.price})`,'room']];if(sc.menu)btns.push(['Dining room','dine']);if(biz&&ok)btns.push(['Talk business','biz']);const hk=deskHook(n);if(hk)btns.unshift([hk.btn,'qhook']);btns.push(['Just lookin\'','close']);
+  say(n.name,mine?'Your usual room, boss? On the house.':pick(chainLines(n.name,n.lines)),btns,{qhook:()=>hk.fn(),room:()=>{if(!ok)return toast('"Booked up with hunters, hon. Try next year."');closeModal();rentRoom(b,1)},dine:()=>dineMenu(),biz:()=>bizMenu(biz)});
 }
 function dineMenu(){const sc=sc_();let h=`<h2>${esc(sc.name)} dining room</h2><p class=sub>White tablecloths. A man at the next table is explaining wine to a waiter who knows more about wine.</p><p><b>You've got $${S.money}</b> · Energy ${Math.round(S.energy)}</p>`;
   for(const[n,pr,en]of sc.menu)h+=`<div class=row><div><b>${esc(n)}</b><small>+${en} energy</small></div><div class=r><span class=price>$${pr}</span><button class=btn data-a=eat data-v="${esc(n)}" ${S.money<pr?'disabled':''}>Order</button></div></div>`;
