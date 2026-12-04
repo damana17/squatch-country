@@ -89,6 +89,8 @@ function talkSmall(n,back){
 // The woods. How far this goes depends on how much they trust you, and on what you ask.
 function talkWoods(n,back){
   const t=trustOf(n.name),p_=person(n.name);
+  // Named folks tell you their own sighting once, when they trust you enough (js/quest-chains.js)
+  if(t>=62&&!p_.told&&typeof NPC_SAW!=='undefined'&&NPC_SAW[n.name]){p_.told=1;addTrust(n.name,4);xp('Charm',15);heard(n.name,NPC_SAW[n.name]);return talkPanel(n,'They go quiet. Then, low: '+NPC_SAW[n.name],[['"Thank you for tellin\' me."','ok']],{ok:()=>back('"Don\'t make me sorry I did."')})}
   if(t<20)return talkPanel(n,`"${pick(DODGE)}"`,[['Fair enough','ok'],['Come on. You know somethin\'.','push']],{ok:()=>{if(p_.easy!==S.day){p_.easy=S.day;addTrust(n.name,2)}back('They relax a little.')},push:()=>{addTrust(n.name,-4);back(pick(PUSHED))}});
   if(t<45)return talkPanel(n,`"${pick(LORE)}"`,[['You believe that?','bel'],['You ever see anything yourself?','saw'],['Good story','ok']],{bel:()=>{if(p_.easy!==S.day){p_.easy=S.day;addTrust(n.name,2)}back(pick(BELIEVE))},saw:()=>back(pick(SAWME)),ok:()=>back('"Ain\'t it, though."')});
   if(p_.lead!==undefined&&S.day-p_.lead<3)return back(pick(['"I told you what I know. Go look for yourself."','"Nothin\' new. I\'d say so."']));

@@ -94,7 +94,8 @@ Keep the right version (or combine both), delete the marker lines, then `git add
 | `js/extras.js` | Extra items and glue code |
 | `js/bar-games.js` | Bar games |
 | `js/pool.js` | Tavern pool table drawing and pool games (race, nine-ball, bank, trick shots) |
-| `js/npcs.js` | NPCs and side quests |
+| `js/npcs.js` | NPCs and side quests, and the quest chain engine (multi-step quests) |
+| `js/quest-chains.js` | Quest chains for Gus, Rosie, Dot and Big Swede, lines that change with the story, and each named NPC's own sighting |
 | `js/world-extras.js` | Weather, mushrooms, sheds, Christmas tree, cabin decor, random side quests |
 | `js/skill-perks.js` | Perks for every skill level 2-10, workbench crafts, recipes, wrench jobs, snowmobile |
 | `js/business.js` | Entrepreneur skill, owned businesses (tavern, general store, lodge) and their add-ons, cabin add-ons |

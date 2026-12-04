@@ -159,7 +159,7 @@ const CLUES={
   Cougar:['Hank','My old man Bud was one of the four who called the deputy on your uncle back in \'69. Told it as a prank his whole life. Then one night, drunk, he said "We had to shut Dale up." Never said why.'],
   Carson:['Doc Marla','I\'ve got the county\'s old sighting cards. Look at this one: March 1969, three weeks before that ordinance. Reporter: Dale. "Juvenile, wounded, near Ape Canyon. Requesting protection." Nobody followed up.'],
   Stevenson:['Peg','Granddaddy ran the paper here. He kept a photo nobody printed: three boys at a tailgate, a tarp over somethin\' big. On the back, in pencil: "Bud shot it. I\'m telling. D."'],
-  'Trout Lake':['June','Grandpa Walt confessed before he passed. That "prank" arrest was to make Dale the town joke so nobody\'d believe him. And Dale went along with it, to keep the hunters out of those woods.']
+  'Trout Lake':['June','Grandpa Walt finally told me, halfway through his second slice. That "prank" arrest was to make Dale the town joke so nobody\'d believe him. And Dale went along with it, to keep the hunters out of those woods.']
 };
 function clueRow(town){const s=ST();if(!s||s.act!==2||s.clues.includes(town))return'';return`<div class=row><div><b>Ask about 1969</b><small>${rep(town)>=50?'They might open up now':`They clam up around strangers (${rep(town)}/50 trust)`}</small></div><div class=r><button class=btn data-a=clue>Ask</button></div></div>`}
 function askClue(town){

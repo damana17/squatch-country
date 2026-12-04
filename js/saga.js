@@ -22,7 +22,7 @@ const CLUE_Q={
   Cougar:{ask:'Hank wipes down the bar a long time. "Pop never talked sober. Bring me two steelhead for the smoker and I\'ll tell you what he said drunk."',need:[['Steelhead',2]]},
   Carson:{ask:'"Sighting cards are evidence. I trade evidence for evidence. Get me a trail cam photo of somethin\' big walkin\' on two legs."',need:[['Trail Cam Photo',1]]},
   Stevenson:{ask:'"Granddaddy hid his negatives in a coffee can at his fishin\' hole on the Lewis River, under the big split cedar. Bring me that can and I\'ll show you."',need:[['Old Coffee Can',1]]},
-  'Trout Lake':{ask:'"Grandpa Walt\'s buried up the hill. He loved huckleberry pie. Bring one, and ten handfuls of berries for the grave, and we\'ll walk up together."',need:[['Huckleberry Pie',1],['Huckleberries',10]]}
+  'Trout Lake':{ask:'"Grandpa Walt drives up from Home Valley on Sundays for pie. He won\'t talk about \'69 on an empty plate. Bring me a pie, and ten handfuls of berries so I can bake him a second, and I\'ll get him talkin\'."',need:[['Huckleberry Pie',1],['Huckleberries',10]]}
 };
 // returns true when the town is ready to give its clue (items handed over)
 function sagaClue(town,who){
