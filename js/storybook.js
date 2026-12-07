@@ -34,11 +34,12 @@ function sbShadows(x0,y0,x1,y1,ox,oy){
   if(S){
     for(const o of OBJ)if(o.x>x0-12&&o.x<x1+8&&o.y>y0-3&&o.y<y1+9){const X_=o.x*ts+ox,Y_=o.y*ts+oy;
       if(o.t==='store')sbShadowAt('store',X_,Y_);else if(o.t==='board'||o.t==='pump')sbShadowAt('p_'+o.t,X_,Y_);
+      else if(o.t==='tent'||o.t==='fire'||o.t==='sign'||o.t==='view'||o.t==='cave'||o.t==='log')sbShadowAt('p_'+o.t,X_,Y_,1,'propshadow');
       else if(o.t==='campb'){const n=o.cb.left<=0&&campSprite(o.cb);if(n)sbShadowAt(n,X_,Y_,1,'campshadow')}
       else if(o.t==='bldg'&&typeof sbBldShadow==='function'&&sbBldShadow(o.b,X_,Y_)){}
       else if(o.t==='bldg'){// painted ones: a wall's worth of shade off the right-hand side
         const r=X_+o.b.w*ts/2,e=ts*(o.b.kind==='house'?.95:1.25),u=ts*Math.min(3,o.b.h+.2),P=[[r-ts*.2,Y_],[r+ts*.1,Y_],[r+e,Y_-ts*.55],[r+e,Y_-u*.86],[r-ts*.2,Y_-u]];sbG.beginPath();P.forEach(([x,y],i)=>i?sbG.lineTo(x/SB_Q,y/SB_Q):sbG.moveTo(x/SB_Q,y/SB_Q));sbG.fill()}}
-    for(const o of PROPS)if(o.x>x0-3&&o.x<x1+2&&o.y>y0-2&&o.y<y1+3)sbShadowAt('p_'+o.k,o.x*ts+ox,o.y*ts+oy)}
+    for(const o of PROPS)if(o.x>x0-3&&o.x<x1+2&&o.y>y0-2&&o.y<y1+3){const n='p_'+o.k;sbShadowAt(n,o.x*ts+ox,o.y*ts+oy,1,SB_META.shadow[n]?'shadow':'propshadow')}}
   const snow=snowOn();sbG.globalCompositeOperation='source-in';sbG.fillStyle=snow?'#4a5a9c':'#2a1f5c';sbG.fillRect(0,0,w,h);
   ctx.globalAlpha=(snow?.34:.44)*a;ctx.imageSmoothingEnabled=true;ctx.drawImage(sbC,0,0,w*SB_Q,h*SB_Q);ctx.globalAlpha=1}
 
@@ -90,7 +91,9 @@ function campSprite(b){if(!SB_META.camp)return null;if(b.k==='cabin'){const two=
 function sbCamp(b,sx,sy){const n=campSprite(b);if(!n||!sbMap())return false;const sn=snowOn(),g=sn?'campsnow':'camp';if(!SB.im[g]){sbLoad(g);return false}const q=sbPic(g,n);if(!q)return false;sbPut([q,sn?1:0],sx,sy);
   const gl=dark()>.3&&SB_META.campglow&&SB_META.campglow[n];if(gl&&gl.length){const k=ts/108;ctx.save();ctx.globalCompositeOperation='screen';for(const[x,y,w,h]of gl){const g2=ctx.createRadialGradient(sx+(x+w/2)*k,sy+(y+h*.4)*k,3*k,sx+(x+w/2)*k,sy+(y+h/2)*k,w*.7*k);g2.addColorStop(0,'rgba(255,226,150,.95)');g2.addColorStop(1,'rgba(230,140,50,.75)');ctx.fillStyle=g2;ctx.fillRect(sx+x*k,sy+y*k,w*k,h*k)}ctx.restore()}
   return true}
-function sbProp(n,sx,sy){if(!sbMap())return false;const q=sbPick('p_'+n,'base');if(!q)return false;sbPut(q,sx,sy);return true}
+function sbProp(n,sx,sy){if(!sbMap())return false;let q=sbPick('p_'+n,'base');
+  // the rest live on their own sheet (tools/storybook/models7.js), lettered and lit in js/storybook-more.js
+  if(!q&&typeof sbPropPic==='function')q=sbPropPic('p_'+n);if(!q)return false;sbPut(q,sx,sy);if(typeof sbBldGlow==='function')sbBldGlow('p_'+n,sx,sy);return true}
 
 /* ---------- ground finish ---------- */
 // watercolor that pools and thins: soft light and dark laid over the flat ground, joined across chunks

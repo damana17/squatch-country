@@ -3,9 +3,9 @@ let PTS=[];function bakeRender(build,st,nm){PTS=nm==='store'?[[-3.4,2.0,.5,.35],
  if(st==='mini')Object.assign(G,{log:['#b88450','#d0a06a','#9c6c40'],cut:'#f0d6a4',shingle:['#8c5a44','#a46e52','#74483a'],moss:'#8c5a44',stone:['#a8a29a','#c0b8ac','#8a857f'],trim:'#2f6e66',door:'#d2492f'});
  else Object.assign(G,{log:['#9a6a3e','#b98550','#7a5030'],cut:'#e0b87a',shingle:['#5c5450','#776a60','#443f40'],moss:'#4a5a34',stone:['#7d7a78','#99938c','#5c5a5e'],trim:'#2f5d50',door:'#a8382a'});
  build();const n0=M.n;const L=st==='mini'?{sunC:[1.75,1.55,1.3],soft:.12,skyF:d=>[.42,.42,.45],points:PTS,pointC:[1,.75,.5]}:{sunC:[1.9,1.72,1.4],soft:.04,skyF:d=>[.5,.55,.68],points:PTS,pointC:[1,.75,.5]};
- const B=render({sun:SUN,...L,N:72,sm:2048});
+ const B=render({sun:SUN,...L,N:Math.max(8,Math.round(72*(self.BAKEQ||1))),sm:2048});
  // same thing again standing on a floor, to catch the shadow it throws
- Q([-12,0,9],[12,0,9],[12,0,-30],[-12,0,-30],[1,1,1],[0,99]);const C=render({sun:SUN,...L,N:40,sm:2048});
+ Q([-12,0,9],[12,0,9],[12,0,-30],[-12,0,-30],[1,1,1],[0,99]);const C=render({sun:SUN,...L,N:Math.max(8,Math.round(40*(self.BAKEQ||1))),sm:2048});
  B.sh=new Float32Array(W*H);const s0=V.nrm(SUN)[1];let sk=0;for(let i=0;i<W*8;i++)sk=Math.max(sk,C.shade[i*4+1]);for(let i=0;i<W*H;i++){const pl=C.gid[i*4+3]===99;B.sh[i]=pl?clamp(1-C.shade[i*4]/s0)*.8+clamp(1-C.shade[i*4+1]/(sk||.5))*.35:-1}
  for(let k=0;k<10;k++)for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(B.sh[i]<0){let m=0,c=0;for(const j of[i-1,i+1,i-W,i+W])if(B.sh[j]>=0){m+=B.sh[j];c++}if(c)B.sh[i]=m/c}}
  for(let i=0;i<W*H;i++)if(B.sh[i]<0)B.sh[i]=.6;

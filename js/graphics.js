@@ -252,11 +252,11 @@ function drawObj(o,sx,sy){
   if(o.draw){o.draw(o,sx,sy);return}
   if(drawObjX(o,sx,sy))return;
   switch(o.t){
-    case'tent':if(campTentGone())break;if(act()===1&&!ST().tentUp){bx=sx-8*p;by=sy-5*p;fl=false;fw=16;SHD(8,4.6,7,1);RR('#3f7a3a',1,0,14,5,2.4);LN('#2c5c2c',.4,[[5,0],[5,5]]);LN('#2c5c2c',.4,[[10,0],[10,5]]);break}bx=sx-14*p;by=sy-17*p;fl=false;fw=28;SHD(14,16.4,14,2);PG('#3f7a3a',[[14,1.4],[27.4,16.4],[.6,16.4]]);PG('#2c5c2c',[[14,1.4],[.6,16.4],[8,16.4]],0);PG('#1d3a1d',[[14,6.4],[17.6,16.4],[10.4,16.4]]);LN('#5c9a4c',.5,[[14,1.4],[14,6.4]]);break;
-    case'fire':{bx=sx-8*p;by=sy-14*p;fl=false;fw=16;if(act()===1&&!ST().fireLit){SHD(8,12.6,7,1.4);for(const[x,y]of[[2.2,11.6],[5,13],[9,13.2],[12.6,11.8],[7.5,10.2]])E('#8a8a8a',x,y,1.6,1.1);break}
+    case'tent':if(campTentGone())break;if(sbProp(act()===1&&!ST().tentUp?'tentpack':'tent',sx,sy))break;if(act()===1&&!ST().tentUp){bx=sx-8*p;by=sy-5*p;fl=false;fw=16;SHD(8,4.6,7,1);RR('#3f7a3a',1,0,14,5,2.4);LN('#2c5c2c',.4,[[5,0],[5,5]]);LN('#2c5c2c',.4,[[10,0],[10,5]]);break}bx=sx-14*p;by=sy-17*p;fl=false;fw=28;SHD(14,16.4,14,2);PG('#3f7a3a',[[14,1.4],[27.4,16.4],[.6,16.4]]);PG('#2c5c2c',[[14,1.4],[.6,16.4],[8,16.4]],0);PG('#1d3a1d',[[14,6.4],[17.6,16.4],[10.4,16.4]]);LN('#5c9a4c',.5,[[14,1.4],[14,6.4]]);break;
+    case'fire':{bx=sx-8*p;by=sy-14*p;fl=false;fw=16;const sbF=sbProp(act()===1&&!ST().fireLit?'fire':'firelit',sx,sy);if(act()===1&&!ST().fireLit){if(sbF)break;SHD(8,12.6,7,1.4);for(const[x,y]of[[2.2,11.6],[5,13],[9,13.2],[12.6,11.8],[7.5,10.2]])E('#8a8a8a',x,y,1.6,1.1);break}
       const fv=fireLv(),fs=.55+fv*.13,fk=Math.sin(T*11)*.6,fk2=Math.cos(T*7.3)*.5;
-      SHD(8,12.6,7,1.4);E('#2a1a10',8,11.6,5.6,1.6,0,0);for(const[x,y]of[[2.2,11.6],[5,13],[9,13.2],[12.6,11.8],[7.5,10.2]])E('#8a8a8a',x,y,1.6,1.1);
-      const nl=Math.min(6,2+Math.floor(fv/2));for(let i=0;i<nl;i++){const a_=i/nl*3.14;LN(i%2?'#4a2e1a':'#5a3a22',1.2,[[8-Math.cos(a_)*4.6,11.4+Math.sin(a_)*.6],[8+Math.cos(a_)*4.6,10.6-Math.sin(a_)*.6]])}
+      if(!sbF){SHD(8,12.6,7,1.4);E('#2a1a10',8,11.6,5.6,1.6,0,0);for(const[x,y]of[[2.2,11.6],[5,13],[9,13.2],[12.6,11.8],[7.5,10.2]])E('#8a8a8a',x,y,1.6,1.1)}
+      const nl=sbF?0:Math.min(6,2+Math.floor(fv/2));for(let i=0;i<nl;i++){const a_=i/nl*3.14;LN(i%2?'#4a2e1a':'#5a3a22',1.2,[[8-Math.cos(a_)*4.6,11.4+Math.sin(a_)*.6],[8+Math.cos(a_)*4.6,10.6-Math.sin(a_)*.6]])}
       E('#e8501a',8,11,3.6,.9,0,0);
       const op=p,ox_=sx,oy_=sy-1.4*op;p=op*fs;bx=ox_-8*p;by=oy_-13*p;
       PG('#f08a2a',[[4.2,12.6],[5.4,7+fk],[7,9],[8+fk2,4.2],[9.4,8.6],[10.8,6.6-fk],[11.8,12.6]],.2);PG('#ffcf5a',[[5.8,12.6],[7,9.6],[8.2+fk*.5,6.6],[9.6,10],[10.4,12.6]],0);E('#fff2b0',8.2,11.6,1.1,.9,0,0);
@@ -269,10 +269,10 @@ function drawObj(o,sx,sy){
     case'lodgedoor':break;
     case'pump':if(sbProp('pump',sx,sy))break;bx=sx-4*p;by=sy-19*p;fl=false;fw=8;SHD(4,18.4,5,1.2);RR('#c43b2a',0,3.6,8,14.6,1.4);RR('#efefef',0,1.4,8,3.4,1.2);RR('#222',2,6,4,3,.5,0);E('#ffb040',3,7.4,.4,.4,0,0);LN('#222',.6,[[8,7],[9.2,9],[9,15]]);break;
     case'board':if(sbProp('board',sx,sy))break;bx=sx-8*p;by=sy-16*p;fl=false;fw=16;SHD(8,15.6,7,1.2);RR('#5a3a22',2,8,1.6,8,.5);RR('#5a3a22',12.4,8,1.6,8,.5);RR('#a8804a',-.4,1,16.8,10,1);RR('#f4ecd8',1.2,2.4,4,3.4,.2,0);RR('#f4ecd8',6.4,3,4,3.4,.2,0);RR('#ffe08a',11.4,2.2,3.4,3,.2,0);break;
-    case'sign':case'view':bx=sx-8*p;by=sy-16*p;fl=false;fw=16;SHD(8,15.6,7,1.2);RR('#5a3a22',2,8,1.6,8,.5);RR('#5a3a22',12.4,8,1.6,8,.5);RR('#6b4423',-.4,1.4,16.8,9,1.2);
+    case'sign':case'view':bx=sx-8*p;by=sy-16*p;fl=false;fw=16;if(sbProp(o.t,sx,sy)){if(o.t==='view'&&S&&S.st.views[o.id])E('#8bc34a',13,-1.4,1.1,1.1);break}SHD(8,15.6,7,1.2);RR('#5a3a22',2,8,1.6,8,.5);RR('#5a3a22',12.4,8,1.6,8,.5);RR('#6b4423',-.4,1.4,16.8,9,1.2);
       if(o.t==='view'){E('#f3dc8f',5.4,5.6,1.7,1.7,0,0);E('#f3dc8f',10.6,5.6,1.7,1.7,0,0);RR('#f3dc8f',6.6,4.8,2.8,1.4,.4,0);if(S&&S.st.views[o.id])E('#8bc34a',14,3,1,1,0,0)}else{LN('#f3dc8f',.6,[[2,4.2],[14,4.2]]);LN('#f3dc8f',.6,[[2,6.8],[11,6.8]])}break;
-    case'cave':bx=sx-12*p;by=sy-15*p;fl=false;fw=24;E('#3a3434',12,9,12,6.4);E('#4a4444',9,5,7,3.4,0,0);E('#0c0a0a',12,10.4,6,4.8,0,0);E('#000',12,11.6,4.2,3.4,0,0);break;
-    case'log':if(mode==='sit')break;bx=sx-9*p;by=sy-6*p;fl=false;fw=18;SHD(9,5.6,9,1.2);RR('#6b4423',0,0,18,5,2.2);LN('#8a5a33',.5,[[1,1.2],[17,1.2]],.7);E('#c9a060',.9,2.5,.9,2.5);break;
+    case'cave':if(sbProp('cave',sx,sy))break;bx=sx-12*p;by=sy-15*p;fl=false;fw=24;E('#3a3434',12,9,12,6.4);E('#4a4444',9,5,7,3.4,0,0);E('#0c0a0a',12,10.4,6,4.8,0,0);E('#000',12,11.6,4.2,3.4,0,0);break;
+    case'log':if(mode==='sit')break;if(sbProp('log',sx,sy))break;bx=sx-9*p;by=sy-6*p;fl=false;fw=18;SHD(9,5.6,9,1.2);RR('#6b4423',0,0,18,5,2.2);LN('#8a5a33',.5,[[1,1.2],[17,1.2]],.7);E('#c9a060',.9,2.5,.9,2.5);break;
   }
 }
 function drawEvidence(e,sx,sy){

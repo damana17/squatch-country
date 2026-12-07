@@ -11,7 +11,7 @@ function sbDraw(g,n,sx,sy,u){const i=SB.im[g],m=SB_META[g]&&SB_META[g][n];if(!i|
   if(pc===ctx&&Math.abs(u-ts)<.5){const q=sbPic(g,n);if(q){pc.drawImage(q.c,Math.round(sx-q.ax),Math.round(sy-q.ay));return true}}
   const s=pc.imageSmoothingEnabled;pc.imageSmoothingEnabled=true;pc.imageSmoothingQuality='high';pc.drawImage(i,m[0],m[1],m[2],m[3],sx-m[4]*k,sy-m[5]*k,m[2]*k,m[3]*k);pc.imageSmoothingEnabled=s;return true}
 // its cast shadow, on the map in daylight (people and animals move, so theirs are drawn with them, not on the shared layer)
-function sbCast(n,sx,sy,u){const g='moreshadow',m=SB_META[g]&&SB_META[g][n],i=SB.im[g];if(!m||!i||pc!==ctx||!S||S.scene||pov==='fp')return;const a=sbSun();if(a<=.03)return;
+function sbCast(n,sx,sy,u,g='moreshadow'){const m=SB_META[g]&&SB_META[g][n],i=SB.im[g];if(!m||!i||pc!==ctx||!S||S.scene||pov==='fp')return;const a=sbSun();if(a<=.03)return;
   const c=sbCast.c||(sbCast.c=new Map()),key=n+(snowOn()?'s':'');let q=c.get(key);
   if(!q){q=document.createElement('canvas');q.width=m[2];q.height=m[3];const g2=q.getContext('2d');g2.drawImage(i,m[0],m[1],m[2],m[3],0,0,m[2],m[3]);g2.globalCompositeOperation='source-in';g2.fillStyle=snowOn()?'#4a5a9c':'#2a1f5c';g2.fillRect(0,0,m[2],m[3]);c.set(key,q)}
   const k=u/108*3,A=ctx.globalAlpha;ctx.globalAlpha=A*(snowOn()?.34:.44)*a;ctx.drawImage(q,sx-m[4]*k,sy-m[5]*k,m[2]*k,m[3]*k);ctx.globalAlpha=A}
@@ -102,12 +102,57 @@ function sbLetter(g,n,ax,ay,k){for(const[x,y,w,h,t,ink,font]of(SB_META.signs&&SB
   g.save();g.translate(cx,cy);g.scale(1,.9);g.fillStyle=ink;g.textAlign='center';g.textBaseline='middle';g.fillText(t,0,fs*.05);g.restore()}}
 function sbBldPic(b){const g0=sbBSheet(b),n=b.art;if(!g0||!SB_META[g0]||!SB_META[g0][n])return null;sbLoad(g0);sbLoad(g0+'shadow');
   const sn=snowOn()&&SB_META[g0+'snow']&&SB_META[g0+'snow'][n],g=sn?g0+'snow':g0;if(sn)sbLoad(g);if(!SB.im[g])return null;
-  const key='B|'+g+n;let q=SB.pic.get(key);if(q)return q;const s=sbPic(g,n);if(!s)return null;
+  return sbLettered(g,n)}
+// a sprite with its sign boards lettered, cached per screen size
+function sbLettered(g,n){const key='L|'+g+n;let q=SB.pic.get(key);if(q)return q;const s=sbPic(g,n);if(!s)return null;if(!(SB_META.signs&&SB_META.signs[n]))return s;
   const c=document.createElement('canvas');c.width=s.c.width;c.height=s.c.height;const x=c.getContext('2d');x.drawImage(s.c,0,0);sbLetter(x,n,s.ax,s.ay,ts/108);
   q={c,ax:s.ax,ay:s.ay};if(sbFontOk())SB.pic.set(key,q);return q}
+// map props from the props sheet, snowed over in winter: [pic, already snowy] for sbPut
+sbLoad('props');sbLoad('propshadow');
+function sbPropPic(n){if(!SB_META.props||!SB_META.props[n])return null;const sn=snowOn()&&SB_META.propssnow&&SB_META.propssnow[n],g=sn?'propssnow':'props';sbLoad(g);if(!SB.im[g])return null;const q=sbLettered(g,n);return q&&[q,sn?1:0]}
 function sbBldGlow(n,sx,sy){const gl=dark()>.3&&SB_META.moreglow&&SB_META.moreglow[n];if(!gl||!gl.length)return;const k=ts/108;ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=clamp((dark()-.3)*2.5,0,1);
   for(const[x,y,w,h]of gl){const g2=ctx.createRadialGradient(sx+(x+w/2)*k,sy+(y+h*.4)*k,3*k,sx+(x+w/2)*k,sy+(y+h/2)*k,Math.max(w,h)*.7*k);g2.addColorStop(0,'rgba(255,226,150,.95)');g2.addColorStop(1,'rgba(230,140,50,.75)');ctx.fillStyle=g2;ctx.fillRect(sx+x*k,sy+y*k,w*k,h*k)}ctx.restore()}
 const _drawBldgPainted=drawBldg;
 drawBldg=function(b,sx,sy){if(sbMap()){const q=sbBldPic(b);if(q){pc.drawImage(q.c,Math.round(sx-q.ax),Math.round(sy-q.ay));sbBldGlow(b.art,sx,sy);return}}_drawBldgPainted(b,sx,sy)};
 // its baked cast shadow, for the shared shadow layer (js/storybook.js sbShadows). False until it's loaded
 function sbBldShadow(b,X_,Y_){const g=sbBSheet(b)+'shadow';if(!SB.im[g]||!SB_META[g]||!SB_META[g][b.art])return false;sbShadowAt(b.art,X_,Y_,1,g);return true}
+
+/* ---------- animals (tools/storybook/models6.js) ---------- */
+// Baked side on in each one's old sprite frame, facing right and left. The 3x3 shot test (js/shot.js) still draws the
+// painted shape, which sits on the same outline, so where a bullet lands is decided exactly as before.
+sbLoad('anishadow');
+const sbWalk=g=>g>.5?'wa':g<-.5?'wc':'wb';
+function sbAnimalName(a){const A=a.src||a,v=(a.fx||1)<0?'l':'r',dead=a.dead||A.dead,k=a.k;
+  if(k==='deer'||k==='elk'){const young=a.young||A.young,pose=anPose(a),se=anSeason()[0];
+    const kind=k==='elk'?(young?'calf':a.buck!==false?'bull':'cow'):(young?'fawn':a.buck?'b'+clamp(a.pts||1,1,4):'doe');
+    return['ani_'+k,`${kind}_${se}_${pose==='walk'?sbWalk(Math.sin((a.anim||0)*8)):pose}_${v}`]}
+  if(k==='bear'||k==='cougar'){const mv=a.sp>.3;return['ani_big',`${k}_${dead?'dead':mv?sbWalk(Math.sin((a.anim||0)*(k==='bear'?7:8))):'stand'}_${v}`]}
+  if(k==='squirrel'){const up=a.sp<=.3&&Math.sin(T*.35+(a.x||0)*3)>-.2;return['ani_small',`squirrel_${dead?'dead':up?'sit':a.sp>.3&&Math.sin(a.anim*4)<0?'run1':'run0'}_${v}`]}
+  if(k==='turkey'){const tom=!!a.buck,fan=tom&&a.sp<=.3&&Math.sin(T*.25+(a.x||0)*2)>.55;return['ani_small',`turkey${tom?'t':'h'}_${dead?'dead':fan?'fan':a.sp>.3?(Math.sin(a.anim*4)>0?'wa':'wc'):'stand'}_${v}`]}
+  if(k==='duck'){const fly=!!A.fly&&!dead;let f='swim';if(dead)f='dead';else if(fly){const ph=T*15+(A.x||0)*3+(A.anim||0),sw=Math.sin(ph);f=Math.cos(ph)<0?(sw>.65?'f0':sw>-.65?'f1':'f2'):(sw<-.65?'f2':sw<.65?'f3':'f0')}return['ani_small',`duck${a.buck?'d':'h'}_${f}_${v}`]}
+  return null}
+const SB_ANSC={elk:1.3,bear:1.25,squirrel:1.5,turkey:1.15,duck:1.15};
+const _drawAnimalPainted=drawAnimal;
+drawAnimal=function(a,sx,sy){const q=pc===hitG?null:sbAnimalName(a);if(!q||!SB.im[q[0]]||!SB_META[q[0]]||!SB_META[q[0]][q[1]]){if(q)sbLoad(q[0]);return _drawAnimalPainted(a,sx,sy)}
+  const A=a.src||a,u=16*p;let y=sy;
+  if(a.k==='duck'){if(A.fly&&!A.dead&&!a.src)y-=7*p*1.15;else if(!A.fly&&!A.dead){const o=pc.globalAlpha;pc.globalAlpha=o*.5;pc.strokeStyle='#e4f4fa';pc.lineWidth=Math.max(1,.5*p);pc.beginPath();pc.moveTo(sx-6.4*p,sy-.6*p);pc.lineTo(sx+6.6*p,sy-.6*p);pc.moveTo(sx-5*p,sy+.3*p);pc.lineTo(sx+4.6*p,sy+.3*p);pc.stroke();pc.globalAlpha=o}}
+  if(pc===ctx&&S&&!S.scene&&pov!=='fp')sbCast(q[1],sx,sy,u,'anishadow');
+  else if(!(a.k==='duck'&&A.fly)){const w=(SB_ANSC[a.k]||1)*p,o=pc.globalAlpha;pc.globalAlpha=o*.22;pc.fillStyle='#14102a';pc.beginPath();pc.ellipse(sx,sy-.3*p,6.5*w,1.1*w,0,0,6.283);pc.fill();pc.globalAlpha=o}
+  sbDraw(q[0],q[1],sx,y,u)};
+// the hound and the cat
+const _drawDogPainted=drawDog,_drawCatPainted=drawCat;
+drawDog=function(sx,sy){const g=Math.sin((dogP.anim||0)*6),n=`dog_${Math.abs(g)<.5?'stand':g>0?'wa':'wc'}_${(dogP.fx||1)<0?'l':'r'}`;if(!SB.im.ani_big||!SB_META.ani_big||!SB_META.ani_big[n]){sbLoad('ani_big');return _drawDogPainted(sx,sy)}
+  if(pc===ctx&&S&&!S.scene&&pov!=='fp')sbCast(n,sx,sy,16*p,'anishadow');sbDraw('ani_big',n,sx,sy,16*p)};
+drawCat=function(sx,sy){const n='cat_'+(Math.sin(T*.4)>0?'l':'r');if(!SB.im.ani_big||!SB_META.ani_big||!SB_META.ani_big[n]){sbLoad('ani_big');return _drawCatPainted(sx,sy)}
+  const o=pc.globalAlpha;pc.globalAlpha=o*.25;pc.fillStyle='#14102a';pc.beginPath();pc.ellipse(sx,sy-.4*p,4.4*p,1*p,0,0,6.283);pc.fill();pc.globalAlpha=o;sbDraw('ani_big',n,sx,sy,16*p)};
+
+/* ---------- the Columbia Belle (tools/storybook/models7.js) ---------- */
+// two halves that overlap (she's longer than the bake camera is wide), the stern wheel turning in three steps; the wake and smoke stay painted
+const _drawBoatPainted=drawBoat;
+drawBoat=function(o,sx,sy){const b=boatPos();if(!b)return;const M=SB_META.boat;if(M)sbLoad('boat');if(!sbMap()||!M||!SB.im.boat||b.dir<0||b.moving)return _drawBoatPainted(o,sx,sy);
+  const L=sbLettered('boat','boatL'),R_=sbLettered('boat','boatR'),wk=sbPic('boat','boatwheel'+Math.floor(((T*.5)%(Math.PI/5))/(Math.PI/5)*3));if(!L||!R_||!wk)return _drawBoatPainted(o,sx,sy);
+  bx=sx-100*p;by=sy-74*p;fl=false;fw=200;E('rgba(255,255,255,.25)',100,72,110,4,0,0);E('rgba(255,255,255,.4)',10,70,18,2.4,0,0);
+  for(const q of[L,R_])pc.drawImage(q.c,Math.round(sx-q.ax),Math.round(sy-q.ay));pc.drawImage(wk.c,Math.round(sx-wk.ax),Math.round(sy-wk.ay));
+  // lit windows: each half has them all, so take each window from the half it's nearer the middle of
+  const gl=dark()>.3&&SB_META.moreglow;if(gl){const keep=(n,f)=>{const a=gl[n];if(a){const s=gl[n];gl[n]=a.filter(f);sbBldGlow(n,sx,sy);gl[n]=s}};keep('boatL',w=>w[0]+w[2]/2<0);keep('boatR',w=>w[0]+w[2]/2>=0)}
+  const night=dark()>.3;for(const x of[164,172])for(let i=0;i<3;i++)E(`rgba(${night?'90,90,95':'190,190,195'},${.5-i*.12})`,x+2.5-(i*6+((T*6)%6))*.4,-12-i*6-((T*4)%6),3+i*1.6,2.2+i,0,0)};

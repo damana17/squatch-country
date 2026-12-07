@@ -121,6 +121,7 @@ Keep the right version (or combine both), delete the marker lines, then `git add
 | `js/photo-spots.js` | More photo spots (Columbia Gorge, Beaver, Wind Mountain, Drano Lake, Mt. Hood from Underwood, Ape Cave, Panther Creek Falls, Falls Creek Falls): their viewpoints, paintings and photo jobs. Add new spots here |
 | `js/dev.js` | Developer mode (jump to any act, set money, skills, season) |
 | `js/storybook.js` | Storybook art: baked trees, people, the Cougar Store and props, cast shadows, ground finish. Falls back to the painted versions |
+| `js/storybook-more.js` | Storybook art, part two: Bigfoot, the title screen, the truck, canoe and snowmobile, town buildings (lettered signs, lit windows), animals and props. Falls back to the painted versions |
 | `js/storybook-meta.js` | Where each sprite is on its sheet. Written by `tools/storybook`, don't edit |
 | `tools/storybook/` | Makes the sheets in `art/storybook`. Not loaded by the game |
 | `js/render.js` | Main render |

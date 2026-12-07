@@ -97,7 +97,7 @@ Reuse these classes. Don't build look-alikes.
 
 ### 6.1 Rules for all art
 - **Storybook, at full resolution.** Bold dark ink outlines, rich color, hard shadows, edges smooth at screen resolution. No blur filters. (UI icons stay pixel.)
-- **Two ways to make art.** Baked sprites in `art/storybook` (trees, people on the map, the Cougar Store, the Camp Hollow buildings, some props), made by `tools/storybook` from 3D models; don't paint over the sheets by hand. Everything else is painted in code. Every baked thing needs a painted version as a fallback.
+- **Two ways to make art.** Baked sprites in `art/storybook` (trees, people on the map, every town building, Bigfoot, the animals, the truck, canoe and snowmobile, the title screen's timber, and the map props), made by `tools/storybook` from 3D models; don't paint over the sheets by hand. Everything else is painted in code. Every baked thing needs a painted version as a fallback.
 - **Ink** for baked sprites is `#22182a`; cast shadows are `#2a1f5c` (`#4a5a9c` on snow) and fall to the right.
 - **16 units per map tile.** Every painter (buildings, rooms, furniture, props) uses this scale. y runs down.
 - **Paint with the shared helpers** in `js/graphics.js` and `js/bldg-art.js`: `RR` (rounded rect), `E` (ellipse), `LN` (line), `PG` (polygon), `SHD` (ground shadow), `sh(col,amt)` (shade a color). Don't call raw canvas APIs when a helper exists.
