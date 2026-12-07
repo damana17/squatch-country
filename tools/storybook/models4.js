@@ -34,3 +34,40 @@ function mSquatch(f,v='r',o={}){const ph=f?(f-1)/4*6.283:0,FUR=furC(SQF),skin=he
   if(o.eat)ell(.8,1.7-bob,.3,.14,.11,.1,hex('#f2a0c0'),[0,24],{n:10,k:8})})}
 for(const v of['r','l']){for(let f=0;f<5;f++)job('crit',`sq_${v}${f}`,()=>mSquatch(f,v));job('crit','sq_eat'+v,()=>mSquatch(0,v,{reach:1,eat:1}))}
 job('crit','sq_front',()=>mSquatch(0,'f',{night:1}));
+
+/* ---------- vehicles: built pointing +x, baked in 8 headings (0 right, 2 toward you, 4 left, 6 away) ---------- */
+const HEAD8=i=>-i*Math.PI/4;
+const wheel=(x,y,z,r,w,o={})=>{const s=Math.sign(z)||1;tube([[x,y,z-w/2],[x,y,z+w/2]],r,hex('#1e1c1c'),[5,19],{n:18});for(const q of[-1,1]){ell(x,y,z+q*w/2,r*.62,r*.62,.03,hex(o.hub||'#8a8c8e'),[0,19.3],{n:14,k:6});ell(x,y,z+q*(w/2+.02),r*.22,r*.22,.03,hex('#4a4c4e'),[0,19.5],{n:10,k:6})}};
+// the beater: red with a primer hood, mud to the doors when it's been out
+function mTruck(o={}){const red=hex('#a8382c'),dr=hex('#7e2a20'),prim=hex('#8e8c80'),chrome=hex('#c8c8c4'),glass=hex('#5c7884'),blk=hex('#262424');seed(5);
+ const MUD=[hex('#4a3420'),hex('#5e4128'),hex('#7a5a38')],mud=c=>o.dirt?(n,p)=>{const m=sst(.72,1.12,p[1]+(vn(p[0]*3,p[2]*3)-.5)*.5);return mixc(pickc(MUD,vn(p[0]*7,p[1]*9)),c,m)}:c;
+ at(0,0,0,HEAD8(o.d||0),()=>{
+  box(0,.3,0,3.1,.22,1.3,blk,[0,19.8]);
+  rbox(0,.74,0,3.5,.56,1.62,.12,mud(red),[0,13]);
+  rbox(1.16,1.06,0,1.18,.2,1.5,.08,mud(prim),[0,13.2]);
+  rbox(.06,1.36,0,1.06,.76,1.52,.12,mud(red),[0,13]);rbox(.06,1.75,0,.98,.06,1.46,.05,dr,[0,13.1]);
+  Q([.6,1.04,-.68],[.6,1.04,.68],[.52,1.66,.66],[.52,1.66,-.66],glass,[0,10.5],[1,.15,0]);
+  for(const s of[-1,1]){box(.06,1.36,s*.77,.78,.42,.02,glass,[0,10.5]);box(-.48,1.36,0,.02,.36,1.2,glass,[0,10.5]);
+   box(-1.08,1.17,s*.75,1.26,.36,.1,mud(red),[0,13]);box(.5,.95,s*.81,.04,.04,.18,chrome,[0,19.6]);
+   ell(1.76,.86,s*.6,.03,.11,.11,hex('#fff4c8'),[2,18.6],{n:10,k:6});box(-1.76,1.08,s*.64,.04,.16,.14,hex('#c8302a'),[0,18.8]);
+   for(const x of[-1.1,1.12]){wheel(x,.37,s*.74,.37,.3);ell(x,.62,s*.79,.5,.34,.08,blk,[0,19.8],{n:12,k:6,cut:0})}}
+  box(-1.08,1.02,0,1.2,.06,1.42,hex('#3a2e26'),[3,17]);box(-1.74,1.17,0,.1,.36,1.5,mud(red),[0,13]);
+  box(1.79,.55,0,.12,.17,1.66,chrome,[0,19.6]);box(-1.79,.55,0,.12,.17,1.66,chrome,[0,19.6]);
+  box(1.75,.86,0,.05,.24,.92,blk,[0,19.8]);for(let i=0;i<3;i++)box(1.78,.78+i*.08,0,.02,.025,.9,chrome,[0,19.6]);
+  box(1.72,.42,-.5,.02,.12,.3,hex('#e8e4d8'),[0,11]);
+  if(o.canoe){for(const x of[.3,-1.2]){box(x,1.8,0,.08,.06,1.6,blk,[0,19.8]);for(const s of[-1,1])box(x,1.7,s*.76,.06,.16,.05,blk,[0,19.8])}at(-.35,1.8,0,0,()=>mCanoeHull(3.6,.4,.24))}})}
+// a green canoe, ash gunwales and cane seats. len along x
+function mCanoeHull(L=3.2,Wd=.42,D=.26){const G_=hex('#2e7a4c'),Gd=hex('#24603c'),wood=hex('#c8955a'),ins=hex('#3f9462');const N=22,K=8;
+ const P=(i,j,inner)=>{const u=i/N*2-1,x=u*L/2,w=Wd*Math.pow(Math.max(0,1-u*u),.7)*(inner?.9:1),f=j/K*Math.PI,sh=u*u*.12;return[x,D+sh-(inner?D*.9:D)*Math.sin(f)*(1-u*u*.35),w*Math.cos(f)]};
+ for(let i=0;i<N;i++)for(let j=0;j<K;j++){Q(P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1),j<K/2?G_:Gd,[0,15]);Q(P(i,j+1,1),P(i+1,j+1,1),P(i+1,j,1),P(i,j,1),ins,[0,15.4])}
+ for(let i=2;i<N-1;i+=2)tube(Array.from({length:K+1},(_,j)=>{const q=P(i,j,1);return[q[0],q[1]+.012,q[2]*.98]}),.018,hex('#b8844e'),[3,15.5],{n:5,cap:0});
+ for(const s of[-1,1])tube(Array.from({length:N+1},(_,i)=>{const p=P(i,s<0?K:0);return[p[0],p[1]+.02,p[2]]}),.035,wood,[3,15.6],{n:6});
+ for(const x of[-L*.3,0,L*.3])box(x,D-.04,0,.07,.03,Wd*1.7*(1-Math.pow(x/(L/2),2)*.8),wood,[3,15.6])}
+function mCanoe(d,o={}){at(0,0,0,HEAD8(d),()=>{mCanoeHull();if(o.paddle)tube([[.2,.2,.62],[.25,1.1,.58]],.03,hex('#c8955a'),[3,15.7],{n:6})})}
+// the snowmobile: red cowl, black seat, two skis out front
+function mSled(d){const red=hex('#c4302a'),blk=hex('#222022'),gl=hex('#7ea4b4'),st=hex('#9a9c9e');at(0,0,0,HEAD8(d),()=>{
+ for(const s of[-1,1]){tube([[1.35,.18,s*.48],[1.2,.06,s*.48],[.3,.06,s*.48]],.045,st,[0,19.4],{n:6});box(.85,.16,s*.48,.12,.2,.06,st,[0,19.4])}
+ rbox(-.35,.32,0,1.8,.32,.82,.08,blk,[5,19.8]);for(let i=0;i<7;i++)box(-1.1+i*.25,.17,0,.08,.05,.84,hex('#3a3838'),[0,19.7]);
+ rbox(.5,.58,0,1.3,.42,.86,.18,red,[0,13]);rbox(.95,.78,0,.6,.22,.7,.14,red,[0,13.05]);Q([.55,.8,-.3],[.55,.8,.3],[.35,1.22,.28],[.35,1.22,-.28],gl,[0,10.5],[1,.4,0]);
+ rbox(-.45,.62,0,1.1,.18,.6,.08,blk,[5,19.85]);tube([[.3,.95,-.42],[.3,.95,.42]],.03,st,[0,19.4],{n:6});ell(1.18,.6,0,.05,.08,.2,hex('#fff4c8'),[2,18.6],{n:8,k:6})})}
+for(let d=0;d<8;d++){job('crit','tr'+d,()=>mTruck({d}));job('crit','trc'+d,()=>mTruck({d,canoe:1}));job('crit','cn'+d,()=>mCanoe(d));job('crit','sl'+d,()=>mSled(d))}

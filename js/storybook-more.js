@@ -66,3 +66,28 @@ function sbTitle(c){
   g.globalCompositeOperation='multiply';g.fillStyle='rgba(255,240,220,.35)';g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over';
   gr=g.createRadialGradient(w/2,h*.45,Math.min(w,h)*.35,w/2,h*.5,Math.max(w,h)*.8);gr.addColorStop(0,'rgba(10,6,20,0)');gr.addColorStop(1,'rgba(10,6,20,.45)');g.fillStyle=gr;g.fillRect(0,0,w,h);
   return true}
+
+/* ---------- vehicles: baked in 8 headings ---------- */
+const head8=h=>((Math.round(h/(Math.PI/4))%8)+8)%8;
+// mud: the sprite tinted brown from the wheels up, as far as the dirt goes
+function sbMuddy(n,u,dirt){const m=SB_META.crit[n],k=u/108,lv=Math.round(Math.min(1,dirt)*4),key=n+'|'+lv+'|'+Math.round(u);const c=sbMuddy.c||(sbMuddy.c=new Map());let q=c.get(key);
+  if(!q){if(c.size>40)c.clear();q=document.createElement('canvas');q.width=Math.max(1,Math.round(m[2]*k));q.height=Math.max(1,Math.round(m[3]*k));const g=q.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(SB.im.crit,m[0],m[1],m[2],m[3],0,0,q.width,q.height);
+    g.globalCompositeOperation='source-atop';const by_=m[5]*k,top=by_-q.height*(.22+.2*lv/4),gr=g.createLinearGradient(0,top,0,by_);gr.addColorStop(0,'rgba(94,65,40,0)');gr.addColorStop(.35,`rgba(94,65,40,${.35*lv/4})`);gr.addColorStop(1,`rgba(74,52,32,${.85*lv/4})`);g.fillStyle=gr;g.fillRect(0,0,q.width,q.height);
+    const r=mulberry(lv*31+n.length);g.fillStyle=`rgba(70,48,28,${.5*lv/4})`;for(let i=0;i<14*lv;i++){const x=r()*q.width,y=by_-r()*q.height*.35*lv/4;g.beginPath();g.ellipse(x,y,(1+r()*2.4)*k*6,(1+r()*1.6)*k*5,0,0,6.283);g.fill()}c.set(key,q)}
+  return q}
+const _drawTruckPainted=drawTruck;
+drawTruck=function(sx,sy,h,dirt){if(sledOn())return drawSled(sx,sy,h);const i=head8(h),n=(S&&S.canoeOnTruck?'trc':'tr')+i,u=16*p;
+  if(!SB.im.crit||!SB_META.crit||!SB_META.crit[n])return _drawTruckPainted(sx,sy,h,dirt);
+  if(pc!==hitG)sbCast(n,sx,sy,u);
+  if(dirt>.05){const m=SB_META.crit[n],k=u/108,q=sbMuddy(n,u,dirt);pc.drawImage(q,Math.round(sx-m[4]*k),Math.round(sy-m[5]*k));return}
+  sbDraw('crit',n,sx,sy,u)};
+// someone sitting in a canoe or on the sled: the player cut off where the seat hides them
+function sbRider(sx,sy,d,sink,cut){const A=pc;A.save();A.beginPath();A.rect(sx-30*p,sy-80*p,60*p,80*p-cut*p);A.clip();drawPerson(sx,sy+sink*p,d,0,lookOpts());A.restore()}
+const _drawCanoePainted=drawCanoe;
+drawCanoe=function(sx,sy,dx,dy,rider){const i=head8(Math.atan2(dy,dx)),n='cn'+i,u=16*p;if(!SB.im.crit||!SB_META.crit||!SB_META.crit[n])return _drawCanoePainted(sx,sy,dx,dy,rider);
+  if(pc!==hitG)sbCast(n,sx,sy,u);sbDraw('crit',n,sx,sy,u);
+  if(rider){const d=facing(dx,dy),pa=Math.sin(T*6)*(pl.moving?1:0);sbRider(sx,sy,d,7,3.4);
+    const s=d==='l'?-1:1,side=d==='l'||d==='r';pc.strokeStyle='#22182a';pc.lineWidth=Math.max(2,p*1.1);pc.lineCap='round';const ax=sx+(side?s*1.5:4.6)*p,ay=sy-9*p;pc.beginPath();pc.moveTo(ax+(side?-s*3:0)*p,ay-pa*2*p);pc.lineTo(ax+(side?s*5:1.6)*p,ay+5*p+pa*2*p);pc.stroke();pc.strokeStyle='#c8955a';pc.lineWidth=Math.max(1,p*.55);pc.stroke()}};
+const _drawSledPainted=drawSled;
+drawSled=function(sx,sy,h){const i=head8(h),n='sl'+i,u=16*p;if(!SB.im.crit||!SB_META.crit||!SB_META.crit[n])return _drawSledPainted(sx,sy,h);
+  if(pc!==hitG)sbCast(n,sx,sy,u);sbDraw('crit',n,sx,sy,u);const d=facing(Math.cos(h),Math.sin(h));if(mode==='truck')sbRider(sx-Math.cos(h)*2*p,sy-Math.sin(h)*1*p,d,-3,9.5)};
