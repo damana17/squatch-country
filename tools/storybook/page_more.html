@@ -1,0 +1,6 @@
+<!doctype html><body><script>
+const log=t=>fetch('/log',{method:'POST',body:String(t)});
+window.onerror=(m,f,l,c)=>log('ERR '+m+' '+f+':'+l+':'+c);window.onunhandledrejection=e=>log('ERR '+(e.reason&&e.reason.stack||e.reason));
+const S=new URLSearchParams(location.search).get('s');
+const save=(cv,n)=>new Promise(k=>cv.toBlob(b=>fetch('/'+n,{method:'POST',body:b}).then(k),'image/png'));
+</script><script src="eng.js"></script><script src="scene.js"></script><script src="models.js"></script><script src="posts.js"></script><script src="models2.js"></script><script src="models3.js"></script><script src="models4.js"></script><script src="models5.js"></script><script src="models6.js"></script><script src="models7.js"></script><script src="var.js"></script><script src="bake_more.js"></script></body>

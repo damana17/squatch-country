@@ -49,7 +49,9 @@ function mBody(o,d,step){const ry={d:-.22,u:3.0,l:-1.3,r:1.3}[d],f=step===1?1:st
  if(o.kit==='apron'||o.kit==='overalls'){const id=o.kit==='apron'?14:14.5;for(let i=1;i<7;i++){const a=lerp(.75,2.39,(i-1)/6),b=lerp(.75,2.39,i/6),p=(q,y)=>[Math.cos(q)*.262,y,Math.sin(q)*.262];Q(p(a,.8),p(b,.8),p(b,1.18),p(a,1.18),W1,[0,id])}
   if(o.kit==='overalls'){tube([[0,.74,0],[0,.86,0]],.222,W1,[0,14.5],{n:24});for(const s of[-1,1]){tube([[s*.13,1.17,.245],[s*.15,1.36,.14],[s*.14,1.42,0],[s*.07,1.2,-.22],[s*.04,.86,-.235]],.038,W1,[0,14.5],{n:7});ell(s*.13,1.13,.262,.026,.026,.02,W1,[0,22],{n:8,k:6})}}}
  if(o.kit==='vest'){const n=16;for(let j=0;j<5;j++)for(let i=0;i<n;i++){const A=q=>lerp(2.05,2.05+5.35,q/n),t0=j/5*.86+.02,t1=(j+1)/5*.86+.02,p=(q,t)=>{const r=prof(t)+.035;return[Math.cos(A(q))*r,lerp(.76,1.4,t),Math.sin(A(q))*r+.01]};Q(p(i,t0),p(i+1,t0),p(i+1,t1),p(i,t1),W1,[0,14.6])}}
- for(const s of[-1,1]){const k=-f*s*.24;tube([[s*.19,1.32,0],[s*.29,1.16,k*.2],[s*.315,.98,k*.5],[s*.3,.8,k+.03]],[.092,.088,.08,.075],plaid(6,4),[0,13.3],{n:14});ell(s*.3,.74,k+.04,.065,.075,.065,W1,[0,12.3],{n:10,k:8})}
+ // arms hang from a rounded shoulder and stay against the body, so the outline never pinches between arm and side
+ for(const s of[-1,1]){const k=-f*s*.24;tube([[s*.09,1.27,0],[s*.215,1.3,0],[s*.292,1.14,k*.2],[s*.304,.97,k*.5],[s*.298,.83,k+.02]],[.07,.1,.092,.086,.08],plaid(6,4),[0,13.3],{n:16});
+  tube([[s*.299,.845,k+.02],[s*.298,.805,k+.03]],.088,W1,[0,13.3],{n:16});ell(s*.296,.75,k+.045,.064,.074,.064,W1,[0,12.3],{n:10,k:8})}
  tube([[0,1.36,0],[0,1.5,.01]],.08,W1,[0,12],{n:10})},1.1)}
 function mHead(o,d){const ry={d:-.22,u:3.0,l:-1.3,r:1.3}[d],fem=o.fem,w=W1;
  at(0,0,0,ry,()=>at(0,-.40,0,0,()=>{ell(0,1.66,.02,.19,.215,.195,w,[0,12],{n:22,k:16});
