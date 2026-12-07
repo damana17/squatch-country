@@ -133,8 +133,10 @@ function sbAnimalName(a){const A=a.src||a,v=(a.fx||1)<0?'l':'r',dead=a.dead||A.d
   return null}
 const SB_ANSC={elk:1.3,bear:1.25,squirrel:1.5,turkey:1.15,duck:1.15};
 const _drawAnimalPainted=drawAnimal;
-drawAnimal=function(a,sx,sy){const q=pc===hitG?null:sbAnimalName(a);if(!q||!SB.im[q[0]]||!SB_META[q[0]]||!SB_META[q[0]][q[1]]){if(q)sbLoad(q[0]);return _drawAnimalPainted(a,sx,sy)}
+drawAnimal=function(a,sx,sy){const q=sbAnimalName(a);if(!q||!SB.im[q[0]]||!SB_META[q[0]]||!SB_META[q[0]][q[1]]){if(q)sbLoad(q[0]);return _drawAnimalPainted(a,sx,sy)}
   const A=a.src||a,u=16*p;let y=sy;
+  // the shot test: the painted pass sets the frame (bx/by, head, chest) the part zones read; the baked sprite on top makes every pixel you can see a hit
+  if(pc===hitG){const r=_drawAnimalPainted(a,sx,sy),s=[p,bx,by,fl,fw];if(a.k==='duck'&&A.fly&&!A.dead&&!a.src)y-=7*p*1.15;sbDraw(q[0],q[1],sx,y,u);[p,bx,by,fl,fw]=s;return r}
   if(a.k==='duck'){if(A.fly&&!A.dead&&!a.src)y-=7*p*1.15;else if(!A.fly&&!A.dead){const o=pc.globalAlpha;pc.globalAlpha=o*.5;pc.strokeStyle='#e4f4fa';pc.lineWidth=Math.max(1,.5*p);pc.beginPath();pc.moveTo(sx-6.4*p,sy-.6*p);pc.lineTo(sx+6.6*p,sy-.6*p);pc.moveTo(sx-5*p,sy+.3*p);pc.lineTo(sx+4.6*p,sy+.3*p);pc.stroke();pc.globalAlpha=o}}
   if(pc===ctx&&S&&!S.scene&&pov!=='fp')sbCast(q[1],sx,sy,u,'anishadow');
   else if(!(a.k==='duck'&&A.fly)){const w=(SB_ANSC[a.k]||1)*p,o=pc.globalAlpha;pc.globalAlpha=o*.22;pc.fillStyle='#14102a';pc.beginPath();pc.ellipse(sx,sy-.3*p,6.5*w,1.1*w,0,0,6.283);pc.fill();pc.globalAlpha=o}
