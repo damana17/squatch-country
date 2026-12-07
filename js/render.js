@@ -58,7 +58,7 @@ function render(){
     light(fireAt()[0],fireAt()[1]-.3,(2.6+fireLv()*.5)+Math.sin(T*9)*.25);if(typeof campLights==="function")campLights(light);light(64.5,101,4.5);light(72.8,100,2.2);for(const b of BLDGS)light(b.x+b.w/2,b.y+b.h+.3,b.kind==='house'?2.6:4.2);
     ctx.drawImage(dk,0,0);
     const fR=(2.2+fireLv()*.4)*ts,fx=fireAt()[0]*ts+ox,fy=(fireAt()[1]-.3)*ts+oy,gr=ctx.createRadialGradient(fx,fy,0,fx,fy,fR);gr.addColorStop(0,`rgba(255,140,40,${.14+fireLv()*.016})`);gr.addColorStop(1,'rgba(255,140,40,0)');ctx.fillStyle=gr;ctx.fillRect(fx-fR,fy-fR,fR*2,fR*2);
-    if(sq&&a>.3&&Math.floor(T*1.3)%7!==0){bx=sq.x*ts+ox-8*p;by=sq.y*ts+oy-32*p;fl=sq.fx<0;fw=16;E('#ffa040',8.9,4.6,.5,.3,0,0);E('#ffa040',10.4,4.6,.5,.3,0,0);fl=false}
+    if(sq&&a>.3&&Math.floor(T*1.3)%7!==0){const ey=sqEyes(sq,ts),X0=sq.x*ts+ox,Y0=sq.y*ts+oy;if(ey){ctx.fillStyle='#ffa040';for(const[ex,ey2]of ey){ctx.beginPath();ctx.ellipse(X0+ex,Y0+ey2,Math.max(1.5,ts*.035),Math.max(1,ts*.022),0,0,6.283);ctx.fill()}}else{bx=X0-8*p;by=Y0-32*p;fl=sq.fx<0;fw=16;E('#ffa040',8.9,4.6,.5,.3,0,0);E('#ffa040',10.4,4.6,.5,.3,0,0);fl=false}}
   }
   if(flash>0){ctx.fillStyle=`rgba(255,255,240,${Math.min(.8,flash*2)})`;ctx.fillRect(0,0,vw,vh)}
 }
