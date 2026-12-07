@@ -35,7 +35,8 @@ function sbShadows(x0,y0,x1,y1,ox,oy){
     for(const o of OBJ)if(o.x>x0-12&&o.x<x1+8&&o.y>y0-3&&o.y<y1+9){const X_=o.x*ts+ox,Y_=o.y*ts+oy;
       if(o.t==='store')sbShadowAt('store',X_,Y_);else if(o.t==='board'||o.t==='pump')sbShadowAt('p_'+o.t,X_,Y_);
       else if(o.t==='campb'){const n=o.cb.left<=0&&campSprite(o.cb);if(n)sbShadowAt(n,X_,Y_,1,'campshadow')}
-      else if(o.t==='bldg'){// a wall's worth of shade off the right-hand side
+      else if(o.t==='bldg'&&typeof sbBldShadow==='function'&&sbBldShadow(o.b,X_,Y_)){}
+      else if(o.t==='bldg'){// painted ones: a wall's worth of shade off the right-hand side
         const r=X_+o.b.w*ts/2,e=ts*(o.b.kind==='house'?.95:1.25),u=ts*Math.min(3,o.b.h+.2),P=[[r-ts*.2,Y_],[r+ts*.1,Y_],[r+e,Y_-ts*.55],[r+e,Y_-u*.86],[r-ts*.2,Y_-u]];sbG.beginPath();P.forEach(([x,y],i)=>i?sbG.lineTo(x/SB_Q,y/SB_Q):sbG.moveTo(x/SB_Q,y/SB_Q));sbG.fill()}}
     for(const o of PROPS)if(o.x>x0-3&&o.x<x1+2&&o.y>y0-2&&o.y<y1+3)sbShadowAt('p_'+o.k,o.x*ts+ox,o.y*ts+oy)}
   const snow=snowOn();sbG.globalCompositeOperation='source-in';sbG.fillStyle=snow?'#4a5a9c':'#2a1f5c';sbG.fillRect(0,0,w,h);

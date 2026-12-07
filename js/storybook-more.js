@@ -91,3 +91,23 @@ drawCanoe=function(sx,sy,dx,dy,rider){const i=head8(Math.atan2(dy,dx)),n='cn'+i,
 const _drawSledPainted=drawSled;
 drawSled=function(sx,sy,h){const i=head8(h),n='sl'+i,u=16*p;if(!SB.im.crit||!SB_META.crit||!SB_META.crit[n])return _drawSledPainted(sx,sy,h);
   if(pc!==hitG)sbCast(n,sx,sy,u);sbDraw('crit',n,sx,sy,u);const d=facing(Math.cos(h),Math.sin(h));if(mode==='truck')sbRider(sx-Math.cos(h)*2*p,sy-Math.sin(h)*1*p,d,-3,9.5)};
+
+/* ---------- town buildings (tools/storybook/models5.js) ---------- */
+// one sheet per town (b_stv, b_crs, ...) plus its snowed-over twin and its shadows. Signs come blank; the lettering is done here so it stays crisp.
+const sbBSheet=b=>b&&b.art&&('b_'+b.art.split('_')[0]);
+const SB_FONT={slab:"'Alfa Slab One',serif",block:"900 {s}px 'Arial Black','Helvetica Neue',Arial,sans-serif",script:"italic {s}px Georgia,serif"};
+const sbFontOk=()=>!document.fonts||document.fonts.check("12px 'Alfa Slab One'");
+function sbLetter(g,n,ax,ay,k){for(const[x,y,w,h,t,ink,font]of(SB_META.signs&&SB_META.signs[n])||[]){const cx=ax+(x+w/2)*k,cy=ay+(y+h/2)*k,f=SB_FONT[font]||SB_FONT.slab,F=s=>f.includes('{s}')?f.replace('{s}',s):`${s}px ${f}`;
+  let fs=h*k*.8;g.font=F(fs);const mw=g.measureText(t).width;if(mw>w*k*.94){fs*=w*k*.94/mw;g.font=F(fs)}
+  g.save();g.translate(cx,cy);g.scale(1,.9);g.fillStyle=ink;g.textAlign='center';g.textBaseline='middle';g.fillText(t,0,fs*.05);g.restore()}}
+function sbBldPic(b){const g0=sbBSheet(b),n=b.art;if(!g0||!SB_META[g0]||!SB_META[g0][n])return null;sbLoad(g0);sbLoad(g0+'shadow');
+  const sn=snowOn()&&SB_META[g0+'snow']&&SB_META[g0+'snow'][n],g=sn?g0+'snow':g0;if(sn)sbLoad(g);if(!SB.im[g])return null;
+  const key='B|'+g+n;let q=SB.pic.get(key);if(q)return q;const s=sbPic(g,n);if(!s)return null;
+  const c=document.createElement('canvas');c.width=s.c.width;c.height=s.c.height;const x=c.getContext('2d');x.drawImage(s.c,0,0);sbLetter(x,n,s.ax,s.ay,ts/108);
+  q={c,ax:s.ax,ay:s.ay};if(sbFontOk())SB.pic.set(key,q);return q}
+function sbBldGlow(n,sx,sy){const gl=dark()>.3&&SB_META.moreglow&&SB_META.moreglow[n];if(!gl||!gl.length)return;const k=ts/108;ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=clamp((dark()-.3)*2.5,0,1);
+  for(const[x,y,w,h]of gl){const g2=ctx.createRadialGradient(sx+(x+w/2)*k,sy+(y+h*.4)*k,3*k,sx+(x+w/2)*k,sy+(y+h/2)*k,Math.max(w,h)*.7*k);g2.addColorStop(0,'rgba(255,226,150,.95)');g2.addColorStop(1,'rgba(230,140,50,.75)');ctx.fillStyle=g2;ctx.fillRect(sx+x*k,sy+y*k,w*k,h*k)}ctx.restore()}
+const _drawBldgPainted=drawBldg;
+drawBldg=function(b,sx,sy){if(sbMap()){const q=sbBldPic(b);if(q){pc.drawImage(q.c,Math.round(sx-q.ax),Math.round(sy-q.ay));sbBldGlow(b.art,sx,sy);return}}_drawBldgPainted(b,sx,sy)};
+// its baked cast shadow, for the shared shadow layer (js/storybook.js sbShadows). False until it's loaded
+function sbBldShadow(b,X_,Y_){const g=sbBSheet(b)+'shadow';if(!SB.im[g]||!SB_META[g]||!SB_META[g][b.art])return false;sbShadowAt(b.art,X_,Y_,1,g);return true}
