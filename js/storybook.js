@@ -24,7 +24,11 @@ const sbTreeShadow=(i,v)=>{const id=TKINDS[i].id;return't_'+id+v+(SB_LEAF.has(id
 
 /* ---------- cast shadows: one layer, so overlapping shadows never go darker ---------- */
 const sbC=document.createElement('canvas'),sbG=sbC.getContext('2d'),SB_Q=3;
-function sbShadowAt(n,sx,sy,z=1,g='shadow'){const m=SB_META[g]&&SB_META[g][n];if(!m||!SB.im[g])return;const k=ts/108*z;sbG.drawImage(SB.im[g],m[0],m[1],m[2],m[3],sx/SB_Q-m[4]*k,sy/SB_Q-m[5]*k,m[2]*k,m[3]*k)}
+const sbShC=new Map();let sbShTs=0;
+function sbShadowAt(n,sx,sy,z=1,g='shadow'){const m=SB_META[g]&&SB_META[g][n];if(!m||!SB.im[g])return;if(sbShTs!==ts){sbShTs=ts;sbShC.clear()}
+  const k=ts/108*z/SB_Q,key=g+'|'+n+'|'+z;let c=sbShC.get(key);
+  if(!c){c=document.createElement('canvas');c.width=Math.max(1,Math.round(m[2]*k));c.height=Math.max(1,Math.round(m[3]*k));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(SB.im[g],m[0],m[1],m[2],m[3],0,0,c.width,c.height);sbShC.set(key,c)}
+  sbG.drawImage(c,Math.round(sx/SB_Q-m[4]*k),Math.round(sy/SB_Q-m[5]*k))}
 const sbSun=()=>clamp(1-dark()*1.5,0,1)*(S&&(S.weather==='rain'||S.weather==='fog'||S.weather==='snow')?.55:1);
 function sbShadows(x0,y0,x1,y1,ox,oy){
   if(!SB.im.shadow)return;const a=sbSun();if(a<=.03)return;
