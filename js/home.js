@@ -28,10 +28,19 @@ const ROOMS={
   guest:{name:'Guest cabin',need:'guest',wall:[[40,40],[90,40],[230,36],[280,36]],furn:[[50,172],[120,174],[180,174]],corner:[22,150],shelf:[250,104],rug:[130,186]},
   shop:{name:'Workshop',need:'shop',wall:[[40,44],[90,44],[140,44],[190,44]],furn:[[60,174],[150,174],[250,174]],corner:[300,150],shelf:[250,40],rug:[150,188]}
 };
+// Free placement: every placed item can be dragged anywhere sensible (walls up high, furniture on the floor) and flipped.
+// R.pos['wall:2']=[x,y,flip] overrides the default spot. More slots than before so a lodge can really fill up.
+const SLOTN={wall:8,furn:6};
+const HOME_ARR={on:false,sel:null,drag:null,hits:[]};
+const WALL_X=[[40,118],[110,118],[24,100],[300,100]],FURN_X=[[200,190],[250,192],[100,196]];
+function defPos(L,key,i){if(key==='wall')return L.wall[i]||WALL_X[i-4]||[60+i*20,110];if(key==='furn')return L.furn[i]||FURN_X[i-3]||[60+i*30,192];return L[key==='floor'?'rug':key]||[160,100]}
+function posOf(R,L,key,i){const q=R.pos&&R.pos[key+':'+i];if(q)return[q[0],q[1],q[2]|0];const d=defPos(L,key,i);return[d[0],d[1],0]}
+const HOME_BOX={wall:[-22,-26,22,26],shelf:[-15,-15,15,12],floor:[-64,-20,64,20],furn:[-46,-72,46,6],corner:[-26,-96,26,10],ceil:[-34,-4,34,40]};
+function clampPos(key,x,y){x=Math.max(14,Math.min(306,x));if(key==='wall'||key==='shelf')y=Math.max(24,Math.min(132,y));else if(key==='ceil')y=6;else if(key==='floor')y=Math.max(150,Math.min(200,y));else y=Math.max(142,Math.min(206,y));return[Math.round(x),Math.round(y)]}
 const roomOpen=id=>!ROOMS[id].need||cabinHas(ROOMS[id].need);
 function homeState(){
   if(!S.home){S.home={rooms:{}};const D=S.decor;if(D){S.home.rooms.living={wall:D.wall.slice(),floor:D.floor,furn:[null,null,null],corner:D.corner,shelf:D.shelf,ceil:null}}}
-  for(const id of Object.keys(ROOMS))S.home.rooms[id]=S.home.rooms[id]||{wall:[null,null,null,null],floor:null,furn:[null,null,null],corner:null,shelf:null,ceil:null};
+  for(const id of Object.keys(ROOMS)){const R=S.home.rooms[id]=S.home.rooms[id]||{wall:[],floor:null,furn:[],corner:null,shelf:null,ceil:null};while(R.wall.length<SLOTN.wall)R.wall.push(null);while(R.furn.length<SLOTN.furn)R.furn.push(null);R.pos=R.pos||{}}
   S.frames=S.frames||[];return S.home}
 function placedIn(R){return[...R.wall.map((k,i)=>k&&['wall',i,k]),...R.furn.map((k,i)=>k&&['furn',i,k]),R.floor&&['floor',0,R.floor],R.corner&&['corner',0,R.corner],R.shelf&&['shelf',0,R.shelf],R.ceil&&['ceil',0,R.ceil]].filter(Boolean)}
 function itemComfort(k){if(String(k).startsWith('frame:')){const f=S.frames[+k.slice(6)];return f?Math.round(2+f.p.q*.6):2}return(HOME_ITEMS[k]||{c:1}).c}
@@ -50,14 +59,28 @@ function homeMenu(room){
   const own=Object.keys(HOME_ITEMS).filter(k=>inv(k)).map(k=>[k,HOME_ITEMS[k].slot]);S.frames.forEach((f,i)=>{if(!f.hung)own.push(['frame:'+i,'wall'])});
   h+=`<h3>Put up in the ${esc(L.name.toLowerCase())}</h3>`+(own.length?own.map(([k,s])=>`<div class=row><div><b>${esc(itemName(k))}</b><small>${SLOT_TXT[s]} · +${itemComfort(k)} comfort${String(k).startsWith('frame:')?'':` · have ${inv(k)}`}</small></div><div class=r><button class=btn data-a=put data-v="${esc(k)}">Place</button></div></div>`).join(''):'<p class=sub>Nothin\' to put up. Hunt for heads and hides, build furniture at the Workbench, mount a trophy fish, frame a photo from your album, or order from the catalog.</p>');
   const pl_=placedIn(R);if(pl_.length)h+='<h3>Take down</h3>'+pl_.map(([s_,i,k])=>`<div class=row><div><b>${esc(itemName(k))}</b><small>${SLOT_TXT[s_]}</small></div><div class=r><button class=btn data-a=take data-v="${s_}:${i}">Take down</button></div></div>`).join('');
+  const sel=HOME_ARR.sel&&HOME_ARR.sel.split(':'),selK=sel&&(sel[0]==='wall'||sel[0]==='furn'?R[sel[0]][+sel[1]]:R[sel[0]]);
+  h=h.replace('</canvas>',`</canvas><div class=btns><button class="btn${HOME_ARR.on?' on':''}" data-a=arr>${HOME_ARR.on?'Done arranging':'Arrange (drag things around)'}</button>${HOME_ARR.on&&selK?'<button class=btn data-a=flip>Flip</button><button class=btn data-a=reset>Reset spot</button><button class=btn data-a=dn>Take down</button>':''}</div>${HOME_ARR.on?`<p class=sub>${selK?'<b>'+esc(itemName(selK))+'</b> selected. Drag it, or use the buttons.':'Drag anything in the picture to move it. Walls hold wall things, floors hold furniture.'}</p>`:''}`);
   h+='<div class=btns><button class=btn data-a=cat>Order from the catalog</button><button class="btn hot" data-a=close>Done</button></div>';
-  openModal(h,{room:id=>homeMenu(id),cat:()=>catalogMenu(room),
-    put:k=>{const s=String(k).startsWith('frame:')?'wall':HOME_ITEMS[k].slot;
-      if(s==='wall'||s==='furn'){const arr=R[s],i=arr.indexOf(null);if(i<0)return toast(s==='wall'?'The walls are full in here. Take somethin\' down or try another room.':'No more floor space in here. Try another room.');arr[i]=k}
+  const keyOf=v=>{const[a,b]=v.split(':');return a==='wall'||a==='furn'?[R[a],+b]:[R,a]};
+  openModal(h,{arr:()=>{HOME_ARR.on=!HOME_ARR.on;HOME_ARR.sel=null;homeMenu(room)},
+    flip:()=>{const q=HOME_ARR.sel,P=posOf(R,L,q.split(':')[0],+q.split(':')[1]||0);R.pos[q]=[P[0],P[1],P[2]?0:1];homeMenu(room)},
+    reset:()=>{delete R.pos[HOME_ARR.sel];homeMenu(room)},
+    dn:()=>{const q=HOME_ARR.sel,[c_,k_]=keyOf(q);takeBack(c_[k_]);c_[k_]=null;delete R.pos[q];HOME_ARR.sel=null;homeMenu(room)},
+    room:id=>{HOME_ARR.sel=null;homeMenu(id)},cat:()=>catalogMenu(room),
+    put:k=>{const s=String(k).startsWith('frame:')?'wall':HOME_ITEMS[k].slot;let pi=0;
+      if(s==='wall'||s==='furn'){const arr=R[s],i=arr.indexOf(null);if(i<0)return toast(s==='wall'?'The walls are full in here. Take somethin\' down or try another room.':'No more floor space in here. Try another room.');arr[i]=k;pi=i}
       else{const key=s==='floor'?'floor':s;if(R[key])takeBack(R[key]);R[key]=k}
+      delete R.pos[(s==='wall'||s==='furn'?s+':'+pi:s+':0')];
       if(String(k).startsWith('frame:'))S.frames[+k.slice(6)].hung=1;else give(k,-1);sfx.pick();homeMenu(room)},
-    take:v=>{const[s_,i]=v.split(':');if(s_==='wall'||s_==='furn'){takeBack(R[s_][+i]);R[s_][+i]=null}else{takeBack(R[s_]);R[s_]=null}homeMenu(room)}});
-  paintRoom($('#cabv'),room);
+    take:v=>{const[s_,i]=v.split(':');delete R.pos[s_==='wall'||s_==='furn'?v:s_+':0'];if(HOME_ARR.sel===(s_==='wall'||s_==='furn'?v:s_+':0'))HOME_ARR.sel=null;if(s_==='wall'||s_==='furn'){takeBack(R[s_][+i]);R[s_][+i]=null}else{takeBack(R[s_]);R[s_]=null}homeMenu(room)}});
+  const cv=$('#cabv');paintRoom(cv,room);cv.style.touchAction='none';
+  const xy=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+  cv.onpointerdown=e=>{if(!HOME_ARR.on)return;const[x,y]=xy(e);let best=null,bd=1e9;for(const h of HOME_ARR.hits)if(x>=h.x+h.b[0]&&x<=h.x+h.b[2]&&y>=h.y+h.b[1]&&y<=h.y+h.b[3]){const d=Math.hypot(x-h.x,y-(h.y+(h.b[1]+h.b[3])/2));if(d<bd){bd=d;best=h}}
+    if(!best){if(HOME_ARR.sel){HOME_ARR.sel=null;homeMenu(room)}return}
+    const changed=HOME_ARR.sel!==best.id;HOME_ARR.sel=best.id;HOME_ARR.drag={h:best,dx:best.x-x,dy:best.y-y,moved:0};cv.setPointerCapture(e.pointerId);paintRoom(cv,room);HOME_ARR.drag.changed=changed};
+  cv.onpointermove=e=>{const d=HOME_ARR.drag;if(!d)return;const[x,y]=xy(e),[nx,ny]=clampPos(d.h.key,x+d.dx,y+d.dy),P=posOf(R,L,d.h.key,+d.h.id.split(':')[1]);if(nx===P[0]&&ny===P[1])return;d.moved=1;R.pos[d.h.id]=[nx,ny,P[2]];paintRoom(cv,room)};
+  cv.onpointerup=cv.onpointercancel=()=>{const d=HOME_ARR.drag;HOME_ARR.drag=null;if(d)homeMenu(room)};
 }
 function takeBack(k){if(!k)return;if(String(k).startsWith('frame:')){const f=S.frames[+k.slice(6)];if(f)f.hung=0}else give(k,1)}
 function catalogMenu(room){
@@ -84,12 +107,14 @@ function paintRoom(c,room){const g=c.getContext('2d'),W_=c.width,H_=c.height,R=S
   else if(room==='bunk'){logWall(g,W_,H_,'#7a5434','#6e4b2e');plankFloor(g,W_,H_,'#86663e');for(const yy of[80,142]){g.fillStyle='#5a3a22';g.fillRect(8,yy,110,8);g.fillStyle='#4a6a3a';g.fillRect(14,yy-10,100,10)}g.fillStyle='#4a2e1a';g.fillRect(8,40,6,112);g.fillRect(112,40,6,112);win(g,40,24,40,24)}
   else if(room==='shop'){logWall(g,W_,H_,'#8a6a42','#7e6038');plankFloor(g,W_,H_,'#7a5a36');g.fillStyle='#c8a060';g.fillRect(10,20,220,66);g.fillStyle='rgba(0,0,0,.25)';for(let x=18;x<230;x+=12)for(let y=26;y<84;y+=12)g.fillRect(x,y,2,2);g.fillStyle='#6a4a2a';g.fillRect(20,128,200,12);g.fillRect(26,140,8,24);g.fillRect(206,140,8,24);g.fillStyle='#9a9a9a';g.fillRect(60,118,30,10)}
   pc=g;
-  if(R.ceil)drawHomeItem(g,R.ceil,160,6,room);
-  R.wall.forEach((k,i)=>{if(k)drawHomeItem(g,k,L.wall[i][0],L.wall[i][1],room)});
-  if(R.shelf)drawHomeItem(g,R.shelf,L.shelf[0],L.shelf[1],room);
-  if(R.floor)drawRug(g,R.floor,L.rug[0],L.rug[1]);
-  R.furn.forEach((k,i)=>{if(k)drawHomeItem(g,k,L.furn[i][0],L.furn[i][1],room)});
-  if(R.corner)drawHomeItem(g,R.corner,L.corner[0],L.corner[1],room);
+  const hits=[],at=(key,i,k,fn)=>{const[x,y,fl]=posOf(R,L,key,i);g.save();if(fl){g.translate(x,0);g.scale(-1,1);fn(g,0,y)}else fn(g,x,y);g.restore();hits.push({id:key+':'+i,k,x,y,b:HOME_BOX[key],key})};
+  if(R.ceil)at('ceil',0,R.ceil,(g,x,y)=>drawHomeItem(g,R.ceil,x,y,room));
+  R.wall.map((k,i)=>[k,i]).filter(a=>a[0]).sort((a,b)=>posOf(R,L,'wall',a[1])[1]-posOf(R,L,'wall',b[1])[1]).forEach(([k,i])=>at('wall',i,k,(g,x,y)=>drawHomeItem(g,k,x,y,room)));
+  if(R.shelf)at('shelf',0,R.shelf,(g,x,y)=>drawHomeItem(g,R.shelf,x,y,room));
+  if(R.floor)at('floor',0,R.floor,(g,x,y)=>drawRug(g,R.floor,x,y));
+  const st=[];R.furn.forEach((k,i)=>{if(k)st.push(['furn',i,k])});if(R.corner)st.push(['corner',0,R.corner]);
+  st.sort((a,b)=>posOf(R,L,a[0],a[1])[1]-posOf(R,L,b[0],b[1])[1]).forEach(([key,i,k])=>at(key,i,k,(g,x,y)=>drawHomeItem(g,k,x,y,room)));
+  if(HOME_ARR.on&&c.id==='cabv'){HOME_ARR.hits=hits;g.lineWidth=1;for(const h of hits){const sel=h.id===HOME_ARR.sel;g.setLineDash(sel?[]:[3,3]);g.strokeStyle=sel?'#ffe27a':'rgba(255,240,200,.5)';g.lineWidth=sel?2:1;g.strokeRect(h.x+h.b[0],h.y+h.b[1],h.b[2]-h.b[0],h.b[3]-h.b[1])}g.setLineDash([])}
   pc=opc;p=op;
   const n=placedIn(R).length;g.font="12px 'Tiny5','Pixelify Sans',sans-serif";g.textAlign='left';g.lineWidth=3;g.strokeStyle='#2e1c0d';g.strokeText(n?`${L.name}: ${n} thing${n>1?'s':''} up`:`${L.name}: bare`,8,H_-6);g.fillStyle='#f3dc8f';g.fillText(n?`${L.name}: ${n} thing${n>1?'s':''} up`:`${L.name}: bare`,8,H_-6)}
 // A bearskin seen from above, laid flat on the floor: head and snout at one end, four splayed legs with claws.
