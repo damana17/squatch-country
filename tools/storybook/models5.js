@@ -622,7 +622,7 @@ bld('uw_hatch',6,3,()=>{const HW=2.8,D=3.4,cx=-.8;roofPal(['#22485a','#2f5a6a','
     box(-2.5,0,.02,.6,.6,.04,hex('#c8302a'),[0,14.5]);for(const s of[-1,1])tube([[-2.75,.05,.06],[-2.25,.55,.06]].map(p=>s<0?p:[p[0]===-2.75?-2.25:-2.75,p[1],p[2]]),.03,hex('#f4f0e8'),[0,14.6],{n:4});
     tube([[0,4.3,-.5],[0,4.8,-.5]],.025,hex('#3a3a3a'),[0,19],{n:4});Q([-.05,4.7,-.5],[.45,4.7,-.5],[.45,4.85,-.5],[-.05,4.85,-.5],hex('#c8302a'),[0,14.8])});
   const tx=3.2,tz=-1.6,tr=.95;tube([[tx,0,tz],[tx,3.4,tz]],tr,u=>mixc(hex('#8a929a'),hex('#a0a8b0'),vn(u*12,4)),[0,13.6],{n:18});for(let k=1;k<6;k++)tube([[tx,k*.6,tz],[tx,k*.6+.04,tz]],tr+.02,hex('#6a727a'),[0,13.65],{n:18});
-  pyr(tx,tz,2.2,2.2,3.4,1.1,'#2f5a6a',{id:8.5});ell(tx,1.6,tz+tr+.02,.36,.36,.05,hex('#3a7a9a'),[0,14.3],{n:14,k:6});ell(tx,1.6,tz+tr+.06,.22,.08,.02,hex('#e86a5a'),[0,14.4],{n:10,k:5})});
+  pyr(tx,tz,2.2,2.2,3.4,1.1,'#2f5a6a',{id:8.5});ell(tx,1.6,tz+tr+.02,.36,.36,.05,hex('#3a7a9a'),[0,14.3],{n:14,k:6});ell(tx,1.6,tz+tr+.06,.22,.08,.02,hex('#e86a5a'),[0,14.4],{n:10,k:5});stvLamp(-3.2,1.4,1.7);stvLamp(2.4,1.4,1.7);stvPlanter(-1.8,.8,1.0);stvPlanter(.9,.8,1.0);crsTrough(3.7,.9,1.4);crsRainBarrel(-3.8,.4);stvPicket(-4.6,-3.8,1.3)});
 
 // Underwood: the orchard farmhouse. White, gray roof, red trim, a porch, a pear tree and crates of fruit
 bld('uw_farm',4,3,()=>{const{HW,D}=house({HW:2.1,D:3.0,EH:3.2,RH:4.5,st:'clap',col:'#f8f4e8',roof:['#4a5a5a','#5a6a6a','#3e4a4a'],trim:'#2e3a3a'});
@@ -638,7 +638,7 @@ bld('uw_barn',4,3,()=>{const HW=2.3,D=3.2;roofPal(['#3a3a3e','#4a4a4e','#2e2e32'
   win(0,2.65,.75,.75,.26,{trim:'#f4efe2',mull:2,rows:1});T3([-.45,3.52,.3],[.45,3.52,.3],[0,3.85,.3],hex('#f4efe2'),[0,11]);
   win(-1.4,.8,.8,.8,0,{trim:'#f4efe2',box:1});win(1.4,.8,.8,.8,0,{trim:'#f4efe2',box:1});door(0,.85,1.8,0,'#5a2a22',{glass:1,trim:'#f4efe2'});trimLine([-.6,1.95,.08],[0,2.2,.08],'#f4efe2',.05);trimLine([.6,1.95,.08],[0,2.2,.08],'#f4efe2',.05);
   tube([[0,yr,-.4],[0,yr+.6,-.4]],.025,hex('#3a3a3a'),[0,19],{n:4});tube([[-.3,yr+.45,-.4],[.3,yr+.45,-.4]],.02,hex('#3a3a3a'),[0,19],{n:4});ell(0,yr+.65,-.4,.12,.06,.04,hex('#3a3a3a'),[0,19]);
-  tube([[-2.1,.3,.7],[-2.1,.3,.85]],.32,hex('#d8b860'),[5,14.9],{n:14,capc:hex('#c8a850')});box(2.1,0,.7,.7,.4,.4,hex('#d8b860'),[5,14.9])});
+  tube([[-2.1,.3,.7],[-2.1,.3,.85]],.32,hex('#d8b860'),[5,14.9],{n:14,capc:hex('#c8a850')});box(2.1,0,.7,.7,.4,.4,hex('#d8b860'),[5,14.9]);tlHay(-3.0,.9,3);tlHay(-2.3,.9,2);crsTrough(2.9,1.1,1.4);crsHitch(2.3,3.7,1.7);crsRainBarrel(-3.6,.4);stvCrate(3.4,.3,2)});
 
 // Underwood: the water tower house. A tapering cream base, the old tank room on top with a balcony, a wind sock and kites for the bluff
 bld('uw_tower',4,3,()=>{const tl='#3a7a8a';roofPal(['#2e6a7a','#3a7a8a','#2a5a6a']);
@@ -649,7 +649,7 @@ bld('uw_tower',4,3,()=>{const tl='#3a7a8a';roofPal(['#2e6a7a','#3a7a8a','#2a5a6a
   wall(-2.6,-1.4,0,1.3,-.3,'clap','#e8e8e0',{depth:1.2});wall(-2.6,-1.4,1.3,1.9,-.3,'clap','#e8e8e0',{tri:1});roofGZ(-2.6,-1.4,-.3,-1.5,1.3,1.95,{ov:.15,trim:'#2a5a6a'});win(-2.0,.55,.45,.5,-.3,{trim:'#2a5a6a'});
   tube([[2.2,0,.2],[2.2,3.8,.2]],.03,hex('#8a8c8e'),[0,19.4],{n:5});for(let i=0;i<4;i++)tube([[2.25+i*.18,3.7,.2],[2.43+i*.18,3.68,.2]],.1-i*.012,hex(i%2?'#f4f0e8':'#e8582a'),[0,14.8],{n:8});
   at(-1.7,4.4,.1,.6,()=>{Q([0,.3,0],[.22,0,0],[0,-.3,0],[-.22,0,0],hex('#e8c030'),[0,14.6]);T3([0,.3,.01],[.22,0,.01],[0,0,.01],hex('#c8302a'),[0,14.65]);T3([0,-.3,.01],[-.22,0,.01],[0,0,.01],hex('#c8302a'),[0,14.65])});tube([[-1.7,4.1,.1],[-1.6,3.5,.1],[-1.75,3.2,.1]],.01,hex('#c8302a'),[0,14.6],{n:3});
-  for(const[x,c]of[[1.6,'#e8c030'],[1.85,'#3a8ad8']])at(x,0,.4,0,()=>ell(0,.85,0,.11,.85,.05,hex(c),[0,14.7],{n:10,k:8}))});
+  for(const[x,c]of[[1.6,'#e8c030'],[1.85,'#3a8ad8']])at(x,0,.4,0,()=>ell(0,.85,0,.11,.85,.05,hex(c),[0,14.7],{n:10,k:8}));cgWood(-1.2,.2,3,4,.5);crsRainBarrel(1.8,.4);crsStep(0,1.1);crsLantern(1.1,1.9,.3);cgBoulder(-2.2,.8,.35)});
 
 // Stabler: the log store with a giant ice cream cone. Stone base, a green hip roof, the sign up on the roof
 bld('stb_store',4,3,()=>{const HW=2.5,D=3.0;roofPal(['#22382a','#2c4a34','#1c2e22']);
