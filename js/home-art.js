@@ -60,24 +60,41 @@ function haHead(g,x,y,elk){
   for(const s of[-1,1]){const ex=x+s*3.9,ey=y+1.8;g.fillStyle='#1a0e06';g.beginPath();g.ellipse(ex,ey,2.3,1.9,0,0,6.2832);g.fill();g.fillStyle=HA.lg(g,ex,ey-1.6,ex,ey+1.6,[[0,'#d29a40'],[1,'#7a4a14']]);g.beginPath();g.ellipse(ex,ey,1.55,1.3,0,0,6.2832);g.fill();g.fillStyle='#0a0604';g.beginPath();g.ellipse(ex,ey,.7,1,0,0,6.2832);g.fill();g.fillStyle='#fff6d8';g.beginPath();g.arc(ex-.7,ey-.7,.5,0,6.2832);g.fill()}
 }
 function haShed(g,x,y,elk){
-  const n=elk?5:3,s=elk?1:.78,col=elk?'#e8dcbc':'#efe4c8';
-  g.fillStyle='rgba(0,0,0,.2)';g.fillRect(x-14,y+13,28,2);
-  HA.rect(g,x-11,y+9,22,4,'#6a4426','#3a2412');HA.grain(g,x-11,y+9,22,4);
-  // the beam sweeps up from the burr, tines rise off the top edge
-  const pts=[[x-12,y+8],[x-5,y+3],[x+3,y-4],[x+11,y-14]];
-  HA.ln(g,pts,'#3a2c1a',4.6*s+1.2);HA.ln(g,pts,col,4.2*s);HA.ln(g,pts.map(([a,b])=>[a,b+1.4*s]),'rgba(140,110,70,.55)',1.2);
-  HA.el(g,x-12,y+8,3.4*s+.6,2.8*s+.6,'#b89a68');HA.el(g,x-12,y+8,2*s,1.6*s,'#8a6c42');
-  for(let i=0;i<n;i++){const t=(i+1)/(n+.6),px=x-10+t*21,py=y+6-t*20,h=(elk?10:8)-(i%2)*2;HA.ln(g,[[px,py],[px+1.5,py-h]],'#3a2c1a',2.6*s+1);HA.ln(g,[[px,py],[px+1.5,py-h]],col,2.2*s);HA.el(g,px+1.6,py-h-.4,1*s,1.4*s,'#9a8458')}
+  const n=elk?5:3,s=elk?1:.78,bone=elk?['#e8dab4','#fff6d8','#8a7650']:['#efe4c8','#fffaea','#9a8a64'];
+  // oak shield: shadow, bevelled face, grain
+  g.fillStyle='rgba(0,0,0,.34)';g.fillRect(x-12,y+11,26,5);
+  g.fillStyle=HA.lg(g,x-13,y+7,x+13,y+15,[[0,'#8a5c36'],[.5,'#5e3a1e'],[1,'#33200f']]);g.fillRect(x-13,y+7,26,7);
+  g.fillStyle='rgba(255,220,170,.35)';g.fillRect(x-13,y+7,26,1);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x-13,y+13,26,1);HA.grain(g,x-13,y+8,26,5);
+  // the beam: a tapered, shaded sweep with ridged burr and tines pointing up
+  const P=[[x-10,y+8],[x-4,y+3],[x+3,y-5],[x+9,y-15]];
+  haTaper(g,P,5.4*s,1.6*s,bone[0],bone[1],bone[2]);
+  for(let k=0;k<n;k++){const t=.55+k*(2.2/n),i0=Math.min(2,Math.floor(t)),f=t-i0,bx=P[i0][0]+(P[i0+1][0]-P[i0][0])*f,by=P[i0][1]+(P[i0+1][1]-P[i0][1])*f,h=((elk?11:8)-(k%2)*2.4)*(1-k*.06);haTaper(g,[[bx,by],[bx+.8,by-h*.5],[bx+1.8+(k%2)*1.2,by-h]],2.8*s,.6*s,bone[0],bone[1],bone[2])}
+  g.fillStyle=bone[2];g.beginPath();g.ellipse(x-10,y+8,4*s,3*s,.3,0,6.2832);g.fill();g.fillStyle='#b89a68';g.beginPath();g.ellipse(x-10.4,y+7.6,3*s,2.2*s,.3,0,6.2832);g.fill();g.strokeStyle=bone[2];g.lineWidth=.7;for(let k=0;k<3;k++){g.beginPath();g.arc(x-10,y+8,1+k*.8,.3,2.8);g.stroke()}
+  // leather lashing and brass tacks
+  g.strokeStyle='#4a2c16';g.lineWidth=1.6;for(const[bx,by]of[[x-5,y+4],[x+1,y-1]]){g.beginPath();g.moveTo(bx-2,by-3);g.lineTo(bx+2,by+4);g.stroke()}
+  g.fillStyle='#d8b068';for(const tx of[x-10,x+10]){g.beginPath();g.arc(tx,y+10.5,.9,0,6.2832);g.fill()}
 }
 function haPelt(g,x,y,cougar){
-  const c=cougar?['#c49a62','#9a7240','#ead8b4']:['#946a40','#6e4a28','#d8c49c'];
-  g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(x+1,y+14,13,2.2,0,0,6.2832);g.fill();
-  g.fillStyle=HA.lg(g,x,y-14,x,y+15,[[0,c[0]],[1,c[1]]]);g.strokeStyle='#2a1c0e';g.lineWidth=1;
-  g.beginPath();g.moveTo(x-6,y-14);g.lineTo(x+6,y-14);g.lineTo(x+14,y-9);g.lineTo(x+10,y-2);g.lineTo(x+15,y+7);g.lineTo(x+9,y+15);g.lineTo(x+3,y+11);g.lineTo(x,y+15);g.lineTo(x-3,y+11);g.lineTo(x-9,y+15);g.lineTo(x-15,y+7);g.lineTo(x-10,y-2);g.lineTo(x-14,y-9);g.closePath();g.fill();g.stroke();
-  HA.el(g,x,y+2,5.5,9,c[2]);HA.hairs(g,x,y,9,12,30,'rgba(40,24,8,.32)',3);
-  if(cougar){HA.el(g,x,y-12,5,3.4,c[0]);for(const s of[-1,1]){HA.el(g,x+s*4.2,y-15,2.2,2.6,'#2a1c12');HA.el(g,x+s*2.3,y-12.4,.9,.8,'#e8d070')}HA.el(g,x,y-10.2,1.4,.9,'#7a4a40');HA.curve(g,[x+8,y+14],[x+16,y+22],[x+9,y+27],'#c49a62',3.4);HA.el(g,x+8.6,y+27,2,1.6,'#2a1c12')}
-  else{g.fillStyle='#f4ecd8';g.beginPath();g.moveTo(x-2,y+7);g.lineTo(x+2,y+7);g.lineTo(x+1,y+13);g.lineTo(x-1,y+13);g.fill();for(const px of[x-12,x+12,x-8,x+8]){HA.el(g,px,y-8,.9,.9,'#2a1c12')}}
-  g.fillStyle='#3a2412';for(const px of[x-8,x+8])g.fillRect(px-1,y-16,2,4)
+  const c=cougar?['#e0b678','#bb8c54','#8c6234','#5a3c1c','#f6e0b4']:['#b88650','#8e6236','#654122','#3e2610','#d8b684'];
+  const path=(grow)=>{g.beginPath();g.moveTo(-6-grow,-14-grow);g.lineTo(6+grow,-14-grow);g.quadraticCurveTo(13,-12,15+grow,-8);g.quadraticCurveTo(10,-3,11,0);g.quadraticCurveTo(10,4,16+grow,8);g.quadraticCurveTo(13,12,10+grow,16+grow);g.quadraticCurveTo(6,12,3,11);g.quadraticCurveTo(0,15,-3,11);g.quadraticCurveTo(-6,12,-10-grow,16+grow);g.quadraticCurveTo(-13,12,-16-grow,8);g.quadraticCurveTo(-10,4,-11,0);g.quadraticCurveTo(-10,-3,-15-grow,-8);g.quadraticCurveTo(-13,-12,-6-grow,-14-grow);g.closePath()};
+  if(cougar){g.strokeStyle='#4a3014';g.lineWidth=4.4;g.lineCap='round';g.beginPath();g.moveTo(x+7,y+13);g.bezierCurveTo(x+17,y+18,x+19,y+26,x+10,y+30);g.stroke();g.strokeStyle=c[1];g.lineWidth=3.4;g.stroke();g.strokeStyle='rgba(255,230,190,.35)';g.lineWidth=1;g.stroke();g.fillStyle='#241810';g.beginPath();g.ellipse(x+10,y+30,2.4,2.1,0,0,6.2832);g.fill()}
+  haPile(g,path,x,y,c,{sy:1,n:130,rx:14,ry:15});
+  // belly/chest patch, and flank markings
+  g.fillStyle=HA.lg(g,x,y-4,x,y+12,[[0,'rgba(250,236,206,.8)'],[1,'rgba(250,236,206,.1)']]);g.beginPath();g.ellipse(x,y+2,5.2,9.6,0,0,6.2832);g.fill();
+  g.strokeStyle='rgba(30,16,6,.38)';g.lineWidth=.9;g.lineCap='round';for(let k=0;k<22;k++){const a=k*2.4,px=x+Math.cos(a)*(5+k%5)*.9,py=y+Math.sin(a*1.7)*10;g.beginPath();g.moveTo(px,py);g.lineTo(px+(px<x?-1:1)*.8,py+3);g.stroke()}
+  if(cougar){
+    for(const sd of[-1,1]){g.fillStyle=HA.lg(g,x+sd*5,y-18,x+sd*5,y-12,[[0,'#6a4a2c'],[1,'#2a1a10']]);g.beginPath();g.ellipse(x+sd*5.4,y-14.6,2.8,3,0,0,6.2832);g.fill();g.fillStyle='#caa088';g.beginPath();g.ellipse(x+sd*5.4,y-14.2,1.2,1.6,0,0,6.2832);g.fill()}
+    g.fillStyle=HA.lg(g,x-6,y-15,x+6,y-4,[[0,c[4]],[.5,c[0]],[1,c[1]]]);g.beginPath();g.ellipse(x,y-10.4,6.4,5.4,0,0,6.2832);g.fill();
+    g.fillStyle='rgba(255,246,222,.85)';g.beginPath();g.ellipse(x,y-7.2,3.2,2.2,0,0,6.2832);g.fill();g.fillStyle='#b4685c';g.beginPath();g.moveTo(x-1.4,y-8.6);g.lineTo(x+1.4,y-8.6);g.lineTo(x,y-7.2);g.fill();g.strokeStyle='#3a2414';g.lineWidth=.7;g.beginPath();g.moveTo(x,y-7.2);g.lineTo(x,y-6);g.moveTo(x-2,y-5.4);g.quadraticCurveTo(x,y-4.6,x+2,y-5.4);g.stroke();
+    for(const sd of[-1,1]){const ex=x+sd*2.8,ey=y-11.4;g.fillStyle='#1a1008';g.beginPath();g.ellipse(ex,ey,1.7,1.3,0,0,6.2832);g.fill();g.fillStyle='#e8c050';g.beginPath();g.ellipse(ex,ey,1.2,.9,0,0,6.2832);g.fill();g.fillStyle='#0a0604';g.fillRect(ex-.3,ey-.8,.6,1.6);g.fillStyle='#fff6d8';g.fillRect(ex-.7,ey-.8,.5,.5)}
+    g.strokeStyle='rgba(40,24,10,.5)';g.lineWidth=.8;g.beginPath();g.moveTo(x-2.2,y-8.4);g.lineTo(x-3.8,y-12.6);g.moveTo(x+2.2,y-8.4);g.lineTo(x+3.8,y-12.6);g.stroke();
+  }else{
+    // deer: pale tail patch, dark hoof tips, tacked corners
+    g.fillStyle='#f6efdd';g.beginPath();g.ellipse(x,y+11,2.2,3.6,0,0,6.2832);g.fill();g.strokeStyle='rgba(60,36,14,.4)';g.lineWidth=.6;for(let k=-1;k<=1;k++){g.beginPath();g.moveTo(x+k*.9,y+8.6);g.lineTo(x+k*1.3,y+13.4);g.stroke()}
+    g.fillStyle='#1c120a';for(const[hx,hy]of[[-12.4,13],[12.4,13],[-13.6,7],[13.6,7]]){g.beginPath();g.ellipse(x+hx,y+hy,1.5,1,0,0,6.2832);g.fill()}
+    g.fillStyle='#1c120a';g.beginPath();g.ellipse(x,y-13,4.2,1.6,0,0,6.2832);g.fill();
+  }
+  g.fillStyle='#d8b068';for(const[tx,ty]of[[-5,-12.6],[5,-12.6]]){g.beginPath();g.arc(x+tx,y+ty,.9,0,6.2832);g.fill();g.fillStyle='rgba(0,0,0,.4)';g.fillRect(x+tx-.4,y+ty+.4,1,.5);g.fillStyle='#d8b068'}
 }
 function haPaddle(g,x,y){
   g.save();g.translate(x,y);g.rotate(-.8);
