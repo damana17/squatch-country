@@ -84,8 +84,15 @@ function sbPersonShadow(d,step,sx,sy){const a=S&&!S.scene?sbSun():0,m=SB_META.sh
   else{const A=pc.globalAlpha;pc.globalAlpha=A*.28;pc.fillStyle='#14102a';pc.beginPath();pc.ellipse(sx+.4*p,sy-.8*p,4.6*p,1.3*p,0,0,6.2832);pc.fill();pc.globalAlpha=A}}
 
 /* ---------- the Cougar Store and other baked things ---------- */
+/* night light: each lit window/lamp rectangle [x,y,w,h] (sprite px from the base point) gets a bright warm pane with mullions, plus a soft halo that spills onto the wall and ground */
+function sbLit(gl,sx,sy,al=1){const k=ts/108,f=.94+.06*Math.sin((typeof T!=='undefined'?T:0)*2.3);ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=al;
+  for(const[x,y,w,h]of gl){const cx=sx+(x+w/2)*k,cy=sy+(y+h/2)*k,pw=w*k,ph=h*k,lamp=w<26&&h<30;
+    const R=lamp?Math.max(pw,ph)*4.2:Math.max(pw,ph)*1.15,hg=ctx.createRadialGradient(cx,cy,Math.min(pw,ph)*.3,cx,cy,R);hg.addColorStop(0,'rgba(255,170,70,'+(lamp?.6:.34)*f+')');hg.addColorStop(.5,'rgba(255,150,60,'+(lamp?.16:.1)+')');hg.addColorStop(1,'rgba(255,130,40,0)');ctx.fillStyle=hg;ctx.fillRect(cx-R,cy-R,R*2,R*2);
+    const g2=ctx.createRadialGradient(cx,cy-ph*.1,Math.min(pw,ph)*.1,cx,cy,Math.max(pw,ph)*.75);g2.addColorStop(0,'rgba(255,218,124,'+.97*f+')');g2.addColorStop(1,'rgba(232,124,34,.92)');ctx.globalCompositeOperation='source-over';ctx.fillStyle=g2;ctx.fillRect(sx+x*k,sy+y*k,pw,ph);
+    if(!lamp&&pw>9*k){ctx.strokeStyle='rgba(110,50,10,.6)';ctx.lineWidth=Math.max(1,k*1.2);ctx.beginPath();if(w>34){ctx.moveTo(cx,sy+y*k);ctx.lineTo(cx,sy+(y+h)*k)}ctx.moveTo(sx+x*k,cy);ctx.lineTo(sx+(x+w)*k,cy);ctx.stroke()}ctx.globalCompositeOperation='screen'}
+  ctx.restore()}
 function sbStore(sx,sy){if(!sbMap())return false;const q=sbPick('store','base');if(!q)return false;sbPut(q,sx,sy);
-  if(dark()>.3){const k=ts/108;ctx.save();ctx.globalCompositeOperation='screen';for(const[x,y,w,h]of[[-75,-146,150,58],[176,-156,113,68],[-253,-157,56,56]]){const g=ctx.createRadialGradient(sx+(x+w/2)*k,sy+(y+h*.4)*k,4*k,sx+(x+w/2)*k,sy+(y+h/2)*k,w*.7*k);g.addColorStop(0,'rgba(255,226,150,.95)');g.addColorStop(1,'rgba(230,140,50,.75)');ctx.fillStyle=g;ctx.fillRect(sx+x*k,sy+y*k,w*k,h*k)}ctx.restore()}
+  if(dark()>.3)sbLit([[-75,-146,150,58],[176,-156,113,68],[-253,-157,56,56]],sx,sy);
   return true}
 /* ---------- Camp Hollow: the lodge compound, baked by tools/storybook/models3.js ---------- */
 const CAMP_NAMES={cabin:'c_lodge',chest:'c_chest',smoke:'c_smoke',shop:'c_shop',garage:'c_garage',garden:'c_garden',guest:'c_guest'};
@@ -93,7 +100,7 @@ sbLoad('camp');sbLoad('campsnow');sbLoad('campshadow');
 // which baked sprite stands for this camp building. The lodge has a baked version for each mix of cellar (C), hot tub (H) and lookout tower (T).
 function campSprite(b){if(!SB_META.camp)return null;if(b.k==='cabin'){const two=cabinHas('bunk'),n='c_lodge'+(two?'2':'')+(cabinHas('cellar')?'C':'')+(cabinHas('hottub')?'H':'')+(two&&cabinHas('tower')?'T':'');return SB_META.camp[n]?n:(two?'c_lodge2':'c_lodge')}return CAMP_NAMES[b.k]||null}
 function sbCamp(b,sx,sy){const n=campSprite(b);if(!n||!sbMap())return false;const sn=snowOn(),g=sn?'campsnow':'camp';if(!SB.im[g]){sbLoad(g);return false}const q=sbPic(g,n);if(!q)return false;sbPut([q,sn?1:0],sx,sy);
-  const gl=dark()>.3&&SB_META.campglow&&SB_META.campglow[n];if(gl&&gl.length){const k=ts/108;ctx.save();ctx.globalCompositeOperation='screen';for(const[x,y,w,h]of gl){const g2=ctx.createRadialGradient(sx+(x+w/2)*k,sy+(y+h*.4)*k,3*k,sx+(x+w/2)*k,sy+(y+h/2)*k,w*.7*k);g2.addColorStop(0,'rgba(255,226,150,.95)');g2.addColorStop(1,'rgba(230,140,50,.75)');ctx.fillStyle=g2;ctx.fillRect(sx+x*k,sy+y*k,w*k,h*k)}ctx.restore()}
+  const gl=dark()>.3&&SB_META.campglow&&SB_META.campglow[n];if(gl&&gl.length)sbLit(gl,sx,sy);
   return true}
 function sbProp(n,sx,sy){if(!sbMap())return false;let q=sbPick('p_'+n,'base');
   // the rest live on their own sheet (tools/storybook/models7.js), lettered and lit in js/storybook-more.js
