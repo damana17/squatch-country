@@ -146,13 +146,19 @@ function climbCupola(){S.time+=20;say('Lookout cupola','Up the ladder and out th
 /* --- construction --- */
 const addName=k=>CABIN_ADDONS.find(a=>a[0]===k)[1];
 const jobName=j=>j.k in ATTACHED?addName(j.k):cbDef(j.k)[1];
-const jobRate=j=>1+(j.help||0)+(lv('Woodcraft')>=6?.25:0);
-const jobDays=j=>Math.max(1,Math.ceil(j.left/jobRate(j)));
+// One crew of one: you work the oldest project. Any other project only moves with hired hands on it.
+const activeJobs=()=>[...campState().b,...S.camp.jobs].filter(j=>j.left>0);
+const leadJob=()=>activeJobs().reduce((a,j)=>!a||(j.s||0)<(a.s||0)?j:a,null);
+const jobRate=j=>(j.help||0)+(leadJob()===j?1+(lv('Woodcraft')>=6?.25:0):0);
+const jobDays=j=>jobRate(j)>0?Math.max(1,Math.ceil(j.left/jobRate(j))):0;
+// why a new project can't start yet, or ''
+function jobBlock(){const a=activeJobs();if(!a.length)return'';const idle=a.find(j=>!j.help);if(!idle)return'';return`Finish the ${jobName(idle).toLowerCase().replace(/^the /,"")} first, or hire a hand on it. You can only work one project at a time.`}
+const nextSeq=()=>{S.camp.seq=(S.camp.seq||0)+1;return S.camp.seq};
 function jobMenu(j){
   const pc_=Math.round((1-j.left/j.days)*100);
-  let h=`<h2>${esc(jobName(j))}</h2><p class=sub>${pc_}% built. About ${jobDays(j)} day${jobDays(j)>1?'s':''} to go at this pace.</p>
+  let h=`<h2>${esc(jobName(j))}</h2><p class=sub>${pc_}% built. ${jobDays(j)?`About ${jobDays(j)} day${jobDays(j)>1?'s':''} to go at this pace.`:'Nobody is working on this yet. Hire a hand, or pitch in yourself.'}</p>
   <div style="height:10px;background:#3a2a1a;border-radius:5px;overflow:hidden;margin:6px 0 10px"><div style="height:100%;width:${pc_}%;background:#e0b050"></div></div>
-  <div class=row><div><b>Hired hands: ${j.help||0}/${MAX_HANDS}</b><small>Local help, $${HAND_PAY} a day each, paid every mornin'. Each one adds a full day's work per day.</small></div><div class=r><button class=btn data-a=less ${j.help?'':'disabled'}>−</button><button class=btn data-a=more ${(j.help||0)<MAX_HANDS?'':'disabled'}>+</button></div></div>
+  <div class=row><div><b>Hired hands: ${j.help||0}/${MAX_HANDS}</b><small>Local help, $${HAND_PAY} a day each, paid every mornin'. Each one adds a full day's work per day. ${leadJob()===j?'You work this one yourself.':'You\'re busy on another project, so this one only moves with hands.'}</small></div><div class=r><button class=btn data-a=less ${j.help?'':'disabled'}>−</button><button class=btn data-a=more ${(j.help||0)<MAX_HANDS?'':'disabled'}>+</button></div></div>
   <div class=row><div><b>Pitch in yourself</b><small>4 hours and 30 energy: half a day's work, plus Woodcraft XP.</small></div><div class=r><button class=btn data-a=work ${S.energy>=30?'':'disabled'}>Work</button></div></div>
   <div class=btns><button class="btn hot" data-a=close>Done</button></div>`;
   openModal(h,{less:()=>{j.help=Math.max(0,(j.help||0)-1);jobMenu(j)},more:()=>{j.help=Math.min(MAX_HANDS,(j.help||0)+1);jobMenu(j)},
@@ -164,7 +170,7 @@ function campDay(){
   for(const j of[...S.camp.b,...S.camp.jobs])if(j.left>0){
     if(j.help){const c=j.help*HAND_PAY;if(S.money>=c)S.money-=c;else{out.push(`couldn't make payroll, the hands on the ${jobName(j).toLowerCase()} went home`);j.help=0}}
     j.left-=jobRate(j);
-    if(j.left<=0){finishJob(j);out.push(`the ${jobName(j).toLowerCase()} is finished`)}else out.push(`${jobName(j).toLowerCase()}, ${jobDays(j)} day${jobDays(j)>1?'s':''} to go`)}
+    if(j.left<=0){finishJob(j);out.push(`the ${jobName(j).toLowerCase()} is finished`)}else out.push(jobDays(j)?`${jobName(j).toLowerCase()}, ${jobDays(j)} day${jobDays(j)>1?'s':''} to go`:`${jobName(j).toLowerCase()} is waiting on a crew`)}
   regrowTrees();applyCamp();
   return out.length?`\nCamp: ${out.join('; ')}.`:''}
 function regrowTrees(){
@@ -179,11 +185,11 @@ function campPlan(){
   let h=`<h2>Camp plan</h2><p class=sub>The lodge sits on the rise by the river, the fire courtyard out front. Outbuildings go on lots along the drive and the west lane, each with its own gravel walk. $${S.money.toLocaleString()} · ${inv('Firewood')} firewood · Woodcraft ${w}.</p>`+sitePlanCanvas();
   h+='<h3>Outbuildings</h3>';
   for(const d of CAMP_B){const[k,n,bw,bh,c,fw,need,days,desc]=d,b=campB(k);
-    let r;if(b&&b.left>0)r=`<span class=price>${jobDays(b)}d left</span><button class=btn data-a=job data-v=${k}>Crew</button>`;
+    let r;if(b&&b.left>0)r=`<span class=price>${jobDays(b)?jobDays(b)+'d left':'no crew'}</span><button class=btn data-a=job data-v=${k}>Crew</button>`;
     else if(b)r='<span class=price>Built</span>';
-    else{const ok=(k==='cabin'||cab)&&w>=need&&S.money>=c&&inv('Firewood')>=fw;r=`<span class=price>$${c.toLocaleString()}</span><button class=btn data-a=place data-v=${k} ${ok?'':'disabled'}>Build</button>`}
+    else{const ok=(k==='cabin'||cab)&&w>=need&&S.money>=c&&inv('Firewood')>=fw&&!jobBlock();r=`<span class=price>$${c.toLocaleString()}</span><button class=btn data-a=place data-v=${k} ${ok?'':'disabled'}>Build</button>`}
     if(k==='cabin')h=h.replace('<h3>Outbuildings</h3>',`<h3>The lodge</h3><div class=row><div><b>${esc(n)}</b><small>${esc(desc)}${b?'':` · ${fw} firewood · ${days} days${w<need?` · needs Woodcraft ${need}`:''}`}</small></div><div class=r>${r}</div></div>${cab?'<div class=btns><button class=btn data-a=adds>Lodge add-ons</button></div>':''}<h3>Outbuildings</h3>`);
-    else h+=`<div class=row><div><b>${esc(n)}</b><small>${esc(desc)}${b?'':` · ${fw} firewood · ${days} days${w<need?` · needs Woodcraft ${need}`:''}${!cab?' · needs the lodge':''}`}</small></div><div class=r>${r}</div></div>`}
+    else h+=`<div class=row><div><b>${esc(n)}</b><small>${esc(desc)}${b?'':` · ${fw} firewood · ${days} days${w<need?` · needs Woodcraft ${need}`:''}${!cab?' · needs the lodge':''}${cab&&jobBlock()?' · crew busy':''}`}</small></div><div class=r>${r}</div></div>`}
   h+='<div class=btns><button class="btn hot" data-a=close>Done</button></div>';
   openModal(h,{place:k=>campPlace(k),job:k=>jobMenu(campB(k)),adds:()=>cabinAddons()});drawSitePlan(null,null)}
 const sitePlanCanvas=()=>{const cs=14;return`<canvas id=campGrid width=${(CZ.x1-CZ.x0+1)*cs} height=${(CZ.y1-CZ.y0+1)*cs} style="width:100%;image-rendering:pixelated;touch-action:none;border-radius:6px;display:block;margin:6px 0"></canvas>`};
@@ -211,7 +217,7 @@ function campPlace(k){
   <div class=btns><button class="btn hot" data-a=ok id=cpOk disabled>Build ($${d[4].toLocaleString()})</button><button class=btn data-a=back>Back</button></div>`;
   openModal(h,{back:()=>campPlan(),ok:()=>{const L=lots.find(l=>l[0]===sel);if(!L||lotFit(L))return;
     if(S.money<d[4]||inv('Firewood')<d[5])return toast('Not enough money or firewood.');
-    S.money-=d[4];give('Firewood',-d[5]);S.camp.b.push({k,lot:L[0],x:L[1],y:L[2],left:d[7],days:d[7],help:0});applyCamp();
+    const blk=jobBlock();if(blk)return toast(blk);S.money-=d[4];give('Firewood',-d[5]);S.camp.b.push({k,lot:L[0],x:L[1],y:L[2],left:d[7],days:d[7],help:0,s:nextSeq()});applyCamp();
     const inside=(x,y)=>x>=L[1]&&x<L[1]+L[3]&&y>=L[2]&&y<L[2]+L[4];
     if(inside(Math.floor(pl.x),Math.floor(pl.y))){const[dx,dy]=doorOf(L[1],L[2],L[3],L[4]);pl.x=dx+.5;pl.y=dy+.6}
     if(inside(Math.floor(S.truck.x),Math.floor(S.truck.y))){const f=freeNear(L[1]+L[3]+1,L[2]+L[4]+1);S.truck.x=f[0]+.5;S.truck.y=f[1]+.5}
@@ -227,7 +233,7 @@ function cabinAddons(){
   const b=S.base,w=lv('Woodcraft');b.add=b.add||{};campState();
   let h=`<h2>Add on to the lodge</h2><p class=sub>The lodge grows instead of sprawlin'. $${S.money.toLocaleString()} · ${inv('Firewood')} firewood · Woodcraft ${w}.</p>`;
   for(const[k,n,c,fw,need,d]of CABIN_ADDONS){if(!(k in ATTACHED))continue;const j=S.camp.jobs.find(x=>x.k===k),pre=NEEDS[k]&&!b.add[NEEDS[k]];
-    h+=`<div class=row><div><b>${esc(n)}</b><small>${esc(d)}${!b.add[k]&&!j?` · ${fw} firewood · ${ATTACHED[k]} day${ATTACHED[k]>1?'s':''}${w<need?` · needs Woodcraft ${need}`:''}${pre?` · needs the ${addName(NEEDS[k]).toLowerCase()}`:''}`:''}</small></div><div class=r>${b.add[k]?'<span class=price>Built</span>':j?`<span class=price>${jobDays(j)}d left</span><button class=btn data-a=job data-v=${k}>Crew</button>`:`<span class=price>$${c.toLocaleString()}</span><button class=btn data-a=b data-v=${k} ${w>=need&&!pre&&S.money>=c&&inv('Firewood')>=fw?'':'disabled'}>Build</button>`}</div></div>`}
+    h+=`<div class=row><div><b>${esc(n)}</b><small>${esc(d)}${!b.add[k]&&!j?` · ${fw} firewood · ${ATTACHED[k]} day${ATTACHED[k]>1?'s':''}${w<need?` · needs Woodcraft ${need}`:''}${pre?` · needs the ${addName(NEEDS[k]).toLowerCase()}`:''}`:''}</small></div><div class=r>${b.add[k]?'<span class=price>Built</span>':j?`<span class=price>${jobDays(j)?jobDays(j)+'d left':'no crew'}</span><button class=btn data-a=job data-v=${k}>Crew</button>`:`<span class=price>$${c.toLocaleString()}</span><button class=btn data-a=b data-v=${k} ${w>=need&&!pre&&S.money>=c&&inv('Firewood')>=fw&&!jobBlock()?'':'disabled'}>Build</button>`}</div></div>`}
   h+='<div class=btns><button class=btn data-a=plan>Camp plan</button><button class="btn hot" data-a=close>Done</button></div>';
-  openModal(h,{plan:()=>campPlan(),job:k=>jobMenu(S.camp.jobs.find(x=>x.k===k)),b:k=>{const a=CABIN_ADDONS.find(x=>x[0]===k);if(!a||b.add[k]||S.camp.jobs.some(x=>x.k===k)||w<a[4]||(NEEDS[k]&&!b.add[NEEDS[k]])||S.money<a[2]||inv('Firewood')<a[3])return;S.money-=a[2];give('Firewood',-a[3]);S.camp.jobs.push({k,left:ATTACHED[k],days:ATTACHED[k],help:0});sfx.thud();toast(`${a[1]} started. ${ATTACHED[k]} day${ATTACHED[k]>1?'s':''} of work.`);cabinAddons()}})}
+  openModal(h,{plan:()=>campPlan(),job:k=>jobMenu(S.camp.jobs.find(x=>x.k===k)),b:k=>{const a=CABIN_ADDONS.find(x=>x[0]===k);if(!a||b.add[k]||S.camp.jobs.some(x=>x.k===k)||w<a[4]||(NEEDS[k]&&!b.add[NEEDS[k]])||S.money<a[2]||inv('Firewood')<a[3])return;S.money-=a[2];give('Firewood',-a[3]);if(jobBlock())return toast(jobBlock());S.camp.jobs.push({k,left:ATTACHED[k],days:ATTACHED[k],help:0,s:nextSeq()});sfx.thud();toast(`${a[1]} started. ${ATTACHED[k]} day${ATTACHED[k]>1?'s':''} of work.`);cabinAddons()}})}
 // drawing lives in js/camp-art.js
