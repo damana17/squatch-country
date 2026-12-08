@@ -82,7 +82,7 @@ function dogFetch(){
   const a=animals.filter(a=>a.dead&&dist(a.x,a.y,pl.x,pl.y)<32).sort((a,b)=>dist(a.x,a.y,pl.x,pl.y)-dist(b.x,b.y,pl.x,pl.y))[0];
   if(!a)return toast(`Nothin' down for ${S.dog.name} to fetch.`);
   if(!isSmall(a.k))return toast(`That ${a.k}'s too big for ${S.dog.name} to drag. Go dress it.`);
-  dogP.tx=a.x;dogP.ty=a.y;dogP.t=3;dogXp(2);setTimeout(()=>{if(!animals.includes(a))return;a.floating=0;a.x=pl.x+rr(-.5,.5);a.y=pl.y+.5;dogP.tx=pl.x;dogP.ty=pl.y+.4;dogP.t=1;toast(`${S.dog.name} trots back with the ${a.k}, soft-mouthed.`)},1800)}
+  dogP.tx=a.x;dogP.ty=a.y;dogP.t=3;dogXp(2);setTimeout(()=>{if(!animals.includes(a))return;a.floating=0;a.fetched=1;a.x=pl.x+rr(-.5,.5);a.y=pl.y+.5;dogP.tx=pl.x;dogP.ty=pl.y+.4;dogP.t=1;toast(`${S.dog.name} trots back with the ${a.k}, soft-mouthed.`)},1800)}
 function dogTrack(){
   if(T<dogCd)return toast(`${S.dog.name} is still catchin' breath.`);
   const a=animals.filter(a=>a.wound&&!a.dead&&dist(a.x,a.y,pl.x,pl.y)<90).sort((a,b)=>dist(a.x,a.y,pl.x,pl.y)-dist(b.x,b.y,pl.x,pl.y))[0];
@@ -117,6 +117,7 @@ function spawnRoadkill(){
     animals.push({...trophyStats(k),k,x:t.x,y:t.y,vx:0,vy:0,fx:rnd()<.5?1:-1,t:9,flee:0,anim:0,sp:0,dead:true,tame:1,roadkill:1,grade:'C',meatAdj:-1})}}
 const _dress2=dress;
 dress=function(a){
+  if(a&&a.floating&&!a.fetched)return toast(S.dog?`Too deep to wade. Send ${S.dog.name} (F) or paddle the canoe out.`:'Too deep to wade. You need a dog or a canoe.');
   if(a&&a.roadkill&&!a.rkChecked){a.rkChecked=1;if(rnd()<.35){animals.splice(animals.indexOf(a),1);return toast(pick(['Ripe. Way too ripe. You leave it for the buzzards.','Flies, and not the good kind. Nope.','Been there since Tuesday. You can tell. Moving on.']))}
     toast('Still good enough. Most of it.')}
   _dress2(a)};

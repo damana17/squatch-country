@@ -27,7 +27,7 @@ function getAction(){
   if(S.scene)return sceneAction();
   if(mode==='sit')return{label:`Throw a rock in the fire`,fn:throwRock};
   if(mode==='truck'){const gt=curTool();if(gt==='Rifle'||(typeof WEAPON_TOOLS!=='undefined'&&WEAPON_TOOLS.includes(gt)&&inv(gt)))return{label:'Aim out the window (pick another tool to get out)',fn:raiseGun};return{label:'Get out',fn:exitTruck}}
-  if(mode==='canoe'){const fd=animals.find(a=>a.dead&&a.floating&&dist(pl.x,pl.y,a.x,a.y)<2.4);if(fd)return{label:`Grab the ${fd.k} out of the water`,fn:()=>{fd.floating=0;dress(fd)}};const l=landSpot();if(l)return{label:'Go ashore',fn:()=>ashore(l)};return toolAction()}
+  if(mode==='canoe'){const fd=animals.find(a=>a.dead&&a.floating&&dist(pl.x,pl.y,a.x,a.y)<2.4);if(fd)return{label:`Grab the ${fd.k} out of the water`,fn:()=>{fd.floating=0;fd.fetched=1;dress(fd)}};const l=landSpot();if(l)return{label:'Go ashore',fn:()=>ashore(l)};return toolAction()}
   let best=null,bd=1.7;
   const cand=(d,label,fn)=>{if(d<bd){bd=d;best={label,fn}}};
   for(const o0 of OBJ){const o=objOv(o0);if(!o||!o.lab)continue;const d=dist(pl.x,pl.y,o.x,o.y);if(o.t==='pump'&&dist(S.truck.x,S.truck.y,o.x,o.y)>5)cand(d,'Bring the truck over to fill up',()=>toast('Pull the truck up to the pump first.'));else cand(d,o.lab,o.fn||(()=>say(o.text.split('\n')[0],o.text.split('\n').slice(1).join('\n'))))}

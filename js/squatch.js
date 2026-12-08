@@ -115,11 +115,17 @@ function endDay(passout,inTruck){
 
 
 // a duck shot out of the air drops: it falls with its momentum, then lies where it lands. In water it floats out of reach.
+const DEEP_WATER=t=>t===LK||t===DP||t===RV||t===CR;
+// a duck that dies on the water, shot as it paddled or as it dropped, can't be waded for: only the canoe or the dog gets it
+function duckFloatTick(){
+  for(const a of animals){if(!a.dead||a.k!=='duck'||a.floating||a.fetched||a.alt>0)continue;
+    if(DEEP_WATER(at(Math.floor(a.x),Math.floor(a.y)))){a.floating=1;sfx.splash();toast(S.dog?`The duck's floating out in the water. Send ${S.dog.name} (F), or paddle the canoe out.`:'The duck is floating out in the water. Only a dog or a canoe is gettin\' that duck.')}}}
 function duckFallTick(dt){
+  duckFloatTick();
   for(const a of animals){if(!a.dead||a.k!=='duck'||!(a.alt>0))continue;
     a.fall=(a.fall||0)+dt;a.alt=Math.max(0,a.alt-(1.2+a.fall*7)*dt);
     if(a.vx||a.vy){const[hx,hy]=tryMove(a,(a.vx||0)*1.2*dt,(a.vy||0)*1.2*dt,.2,()=>true)}
     if(a.alt<=0){a.alt=0;const t=at(Math.floor(a.x),Math.floor(a.y));
-      if(t===LK||t===DP){a.floating=1;sfx.splash();for(let i=0;i<8;i++)parts.push({x:a.x,y:a.y,vx:rr(-2,2),vy:rr(-3,-.5),life:rr(.3,.6),c:'#cfe8f4',s:rr(1,2)});
+      if(DEEP_WATER(t)){a.floating=1;sfx.splash();for(let i=0;i<8;i++)parts.push({x:a.x,y:a.y,vx:rr(-2,2),vy:rr(-3,-.5),life:rr(.3,.6),c:'#cfe8f4',s:rr(1,2)});
         toast(S.dog?`It splashed down in the water. Send ${S.dog.name} (F), or paddle the canoe out.`:'It splashed down in the water. Only a dog or a canoe is gettin\' that duck.')}
       else sfx.thud()}}}
