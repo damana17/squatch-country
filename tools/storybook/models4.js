@@ -38,24 +38,37 @@ job('crit','sq_front',()=>mSquatch(0,'f',{night:1}));
 /* ---------- vehicles: built pointing +x, baked in 8 headings (0 right, 2 toward you, 4 left, 6 away) ---------- */
 const HEAD8=i=>-i*Math.PI/4;
 const wheel=(x,y,z,r,w,o={})=>{const s=Math.sign(z)||1;tube([[x,y,z-w/2],[x,y,z+w/2]],r,hex('#1e1c1c'),[5,19],{n:18});for(const q of[-1,1]){ell(x,y,z+q*w/2,r*.62,r*.62,.03,hex(o.hub||'#8a8c8e'),[0,19.3],{n:14,k:6});ell(x,y,z+q*(w/2+.02),r*.22,r*.22,.03,hex('#4a4c4e'),[0,19.5],{n:10,k:6})}};
-// the beater: red with a primer hood, mud to the doors when it's been out
-function mTruck(o={}){const red=hex('#a8382c'),dr=hex('#7e2a20'),prim=hex('#8e8c80'),chrome=hex('#c8c8c4'),glass=hex('#5c7884'),blk=hex('#262424');seed(5);
- const MUD=[hex('#4a3420'),hex('#5e4128'),hex('#7a5a38')],mud=c=>o.dirt?(n,p)=>{const m=sst(.72,1.12,p[1]+(vn(p[0]*3,p[2]*3)-.5)*.5);return mixc(pickc(MUD,vn(p[0]*7,p[1]*9)),c,m)}:c;
+// the truck: a red, lifted 1990 Toyota Tacoma. Boxy short-bed pickup on big mud tires, with a lift kit, fender flares, a chrome bumper and a light bar. Mud to the doors when it's been out
+function mTruck(o={}){const red=hex('#c4281e'),dr=hex('#8a1e16'),chrome=hex('#d4d4d0'),glass=hex('#5c7884'),blk=hex('#262424'),dgr=hex('#3a3a3e');seed(5);
+ const MUD=[hex('#4a3420'),hex('#5e4128'),hex('#7a5a38')],mud=c=>o.dirt?(n,p)=>{const m=sst(1.0,1.5,p[1]+(vn(p[0]*3,p[2]*3)-.5)*.5);return mixc(pickc(MUD,vn(p[0]*7,p[1]*9)),c,m)}:c;
  at(0,0,0,HEAD8(o.d||0),()=>{
-  box(0,.3,0,3.1,.22,1.3,blk,[0,19.8]);
-  rbox(0,.74,0,3.5,.56,1.62,.12,mud(red),[0,13]);
-  rbox(1.16,1.06,0,1.18,.2,1.5,.08,mud(prim),[0,13.2]);
-  rbox(.06,1.36,0,1.06,.76,1.52,.12,mud(red),[0,13]);rbox(.06,1.75,0,.98,.06,1.46,.05,dr,[0,13.1]);
-  Q([.6,1.04,-.68],[.6,1.04,.68],[.52,1.66,.66],[.52,1.66,-.66],glass,[0,10.5],[1,.15,0]);
-  for(const s of[-1,1]){box(.06,1.36,s*.77,.78,.42,.02,glass,[0,10.5]);box(-.48,1.36,0,.02,.36,1.2,glass,[0,10.5]);
-   box(-1.08,1.17,s*.75,1.26,.36,.1,mud(red),[0,13]);box(.5,.95,s*.81,.04,.04,.18,chrome,[0,19.6]);
-   ell(1.76,.86,s*.6,.03,.11,.11,hex('#fff4c8'),[2,18.6],{n:10,k:6});box(-1.76,1.08,s*.64,.04,.16,.14,hex('#c8302a'),[0,18.8]);
-   for(const x of[-1.1,1.12]){wheel(x,.37,s*.74,.37,.3);ell(x,.62,s*.79,.5,.34,.08,blk,[0,19.8],{n:12,k:6,cut:0})}}
-  box(-1.08,1.02,0,1.2,.06,1.42,hex('#3a2e26'),[3,17]);box(-1.74,1.17,0,.1,.36,1.5,mud(red),[0,13]);
-  box(1.79,.55,0,.12,.17,1.66,chrome,[0,19.6]);box(-1.79,.55,0,.12,.17,1.66,chrome,[0,19.6]);
-  box(1.75,.86,0,.05,.24,.92,blk,[0,19.8]);for(let i=0;i<3;i++)box(1.78,.78+i*.08,0,.02,.025,.9,chrome,[0,19.6]);
-  box(1.72,.42,-.5,.02,.12,.3,hex('#e8e4d8'),[0,11]);
-  if(o.canoe){for(const x of[.3,-1.2]){box(x,1.8,0,.08,.06,1.6,blk,[0,19.8]);for(const s of[-1,1])box(x,1.7,s*.76,.06,.16,.05,blk,[0,19.8])}at(-.35,1.8,0,0,()=>mCanoeHull(3.6,.4,.24))}})}
+  // frame, axles, diffs, shocks and leaf springs: the lift shows
+  box(0,.66,0,3.2,.12,1.0,blk,[0,19.8]);for(const x of[-1.1,1.1]){tube([[x,.5,-.72],[x,.5,.72]],.07,blk,[0,19.8],{n:8});ell(x,.5,0,.2,.16,.18,dgr,[0,19.4],{n:10,k:6})}
+  for(const s of[-1,1]){for(const x of[-1.1,1.1])tube([[x+.2,.52,s*.52],[x+.2,.92,s*.52]],.04,hex('#e8b830'),[0,19.5],{n:6});box(-1.1,.6,s*.46,.9,.04,.08,blk,[0,19.8]);box(0,.84,s*.74,1.9,.08,.12,blk,[0,19.8])}
+  // body: boxy, high off the ground
+  rbox(0,1.12,0,3.5,.5,1.62,.1,mud(red),[0,13]);
+  rbox(1.18,1.495,0,1.1,.25,1.5,.06,mud(red),[0,13.05]);box(1.2,1.625,0,.74,.03,.5,dr,[0,13.2]);for(const s of[-1,1])box(1.2,1.625,s*.3,.7,.025,.04,dr,[0,13.2]);
+  rbox(.17,1.8,0,1.14,.72,1.5,.1,mud(red),[0,13]);rbox(.15,2.16,0,1.06,.06,1.46,.04,dr,[0,13.1]);
+  Q([.74,1.62,-.7],[.74,1.62,.7],[.65,2.1,.68],[.65,2.1,-.68],glass,[0,10.5],[1,.15,0]);
+  for(const s of[-1,1]){box(.15,1.84,s*.77,.78,.42,.02,glass,[0,10.5]);box(-.45,1.84,0,.02,.38,1.16,glass,[0,10.5]);
+   box(.15,1.74,s*.775,.02,.6,.01,blk,[0,19.8]);box(.36,1.64,s*.79,.12,.03,.04,chrome,[0,19.6]);
+   box(.78,1.9,s*.83,.1,.14,.04,blk,[0,19.8]);box(.78,1.9,s*.87,.04,.1,.04,hex('#9aaab0'),[0,10.6]);   // mirrors
+   // bed: short, with a black liner
+   rbox(-1.1,1.495,s*.76,1.3,.25,.1,.04,mud(red),[0,13]);box(-1.1,1.39,0,1.3,.03,1.5,blk,[0,19.8]);
+   // headlights, turn signals, tail lights
+   box(1.77,1.22,s*.62,.04,.2,.3,hex('#fff4c8'),[2,18.6]);box(1.77,1.22,s*.62,.05,.24,.34,chrome,[0,19.5]);box(1.77,1.1,s*.78,.04,.1,.1,hex('#e8982a'),[0,18.8]);box(-1.79,1.46,s*.68,.04,.22,.14,hex('#c8302a'),[0,18.8]);
+   // fender flares over the arches, wheels and tires
+   for(const x of[-1.1,1.1]){ell(x,.98,s*.79,.62,.44,.08,blk,[0,19.8],{n:12,k:6,cut:0});box(x,1.1,s*.87,.95,.07,.1,blk,[0,19.8]);wheel(x,.5,s*.74,.5,.42,{hub:'#c8c8c4'});for(let a=0;a<8;a++){const t=a/8*6.283;box(x+Math.cos(t)*.46,.5+Math.sin(t)*.46,s*.97,.09,.09,.05,hex('#2a2828'),[0,19.8])}}
+   box(-1.6,.7,s*.84,.04,.3,.2,blk,[0,19.8]);   // mud flaps
+   box(0,.76,s*.77,1.9,.08,.12,blk,[0,19.8])}
+  // grille: black with a chrome frame and bars, a Toyota oval
+  box(1.77,1.22,0,.04,.28,.74,blk,[0,19.8]);box(1.78,1.22,0,.03,.3,.8,chrome,[0,19.6]);box(1.8,1.26,0,.02,.04,.7,chrome,[0,19.6]);box(1.8,1.18,0,.02,.04,.7,chrome,[0,19.6]);ell(1.82,1.22,0,.02,.07,.13,chrome,[0,19.7],{n:10,k:5});
+  // chrome front bumper with a bull bar, tow hooks, chrome rear step
+  box(1.87,.9,0,.14,.2,1.74,chrome,[0,19.6]);box(1.9,1.02,0,.06,.08,1.1,blk,[0,19.8]);for(const z of[-.45,.45])box(1.92,.78,z,.08,.1,.1,hex('#c8302a'),[0,19.8]);for(const z of[-.5,.5])tube([[1.92,.98,z],[1.92,1.38,z]],.035,chrome,[0,19.6],{n:6});tube([[1.92,1.38,-.5],[1.92,1.38,.5]],.035,chrome,[0,19.6],{n:6});
+  box(-1.84,.98,0,.12,.16,1.74,chrome,[0,19.6]);box(-1.76,1.495,0,.1,.25,1.5,mud(red),[0,13]);
+  // light bar on the cab roof
+  tube([[.56,2.22,-.72],[.56,2.22,.72]],.03,blk,[0,19.8],{n:6});for(const z of[-.5,-.17,.17,.5]){ell(.62,2.28,z,.06,.07,.07,hex('#fff4c8'),[2,18.6],{n:8,k:6});tube([[.58,2.2,z],[.58,2.24,z]],.025,blk,[0,19.8],{n:5})}
+  if(o.canoe){for(const x of[.2,-1.2]){box(x,2.4,0,.08,.06,1.6,blk,[0,19.8]);for(const s of[-1,1])box(x,2.3,s*.76,.06,.16,.05,blk,[0,19.8])}at(-.35,2.4,0,0,()=>mCanoeHull(3.6,.4,.24))}})}
 // a green canoe, ash gunwales and cane seats. len along x
 function mCanoeHull(L=3.2,Wd=.42,D=.26){const G_=hex('#2e7a4c'),Gd=hex('#24603c'),wood=hex('#c8955a'),ins=hex('#3f9462');const N=22,K=8;
  const P=(i,j,inner)=>{const u=i/N*2-1,x=u*L/2,w=Wd*Math.pow(Math.max(0,1-u*u),.7)*(inner?.9:1),f=j/K*Math.PI,sh=u*u*.12;return[x,D+sh-(inner?D*.9:D)*Math.sin(f)*(1-u*u*.35),w*Math.cos(f)]};
