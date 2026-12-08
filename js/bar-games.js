@@ -124,3 +124,40 @@ function cornholeGame(f){
     draw();requestAnimationFrame(tick)};requestAnimationFrame(tick);
 }
 
+
+/* ---------- horseshoes (Home Valley picnic shelter) ---------- */
+function horseshoesGame(b){
+  if(S.money<5)return toast('Five bucks a game.');S.money-=5;S.time+=25;
+  const opp=pick(['a camper named Walt','Old Earl','a kid from the campground','Dusty']),osk=pick([.8,1,1.2]);
+  const Wt=300,Ht=470,SX=150,SY=70,TX=150,TY=410,N=5;
+  openModal(`<h2>Horseshoes</h2><p class=sub>Five throws each versus ${esc(opp)}. Ringer 3, leaner 2, close 1. Drag back to aim and set power, release to toss.</p><canvas id=hs width=${Wt} height=${Ht} style="width:100%;max-width:330px;display:block;margin:0 auto;touch-action:none;border-radius:6px"></canvas><p id=hinfo class=sub></p><div class=btns><button class=btn data-a=quit>Quit</button></div>`,{_lock:1,quit:()=>{run=false;closeModal();toast('You walked away from the game.')}});
+  const c=$('#hs'),g=c.getContext('2d');
+  let drag=null,fly=null,run=true,last=performance.now(),left=N,oppLeft=N,me=0,them=0,turn='me',msg='',pits=[],wait=0;
+  const info=()=>{$('#hinfo').textContent=`${me} – ${them} (${opp.split(' ').pop()}) · Throws left: ${left}${msg?' · '+msg:''}`};info();
+  const pos=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*Wt/r.width,y:(e.clientY-r.top)*Ht/r.height}};
+  const skill=1+.06*lv('Outdoors');
+  const points=d=>d<10?3:d<22?2:d<42?1:0;
+  const launch=(who,tx,ty)=>{fly={who,t:0,sx:TX,sy:TY,tx,ty,spin:rr(0,6)}};
+  c.addEventListener('pointerdown',e=>{if(turn!=='me'||fly||left<=0||wait>0)return;c.setPointerCapture(e.pointerId);drag={s:pos(e),e:pos(e)}});
+  c.addEventListener('pointermove',e=>{if(drag)drag.e=pos(e)});
+  c.addEventListener('pointerup',()=>{if(!drag)return;const dx=drag.s.x-drag.e.x,dy=drag.s.y-drag.e.y,L=Math.hypot(dx,dy);drag=null;if(L<8)return;
+    const w=(buzz>=2?.12:.05)/skill,pw=Math.min(L,140)/140,a=Math.atan2(dy,dx)+rr(-w,w),dist=pw*390*(1+rr(-.04,.04)/skill);
+    launch('me',TX+Math.cos(a)*dist,TY+Math.sin(a)*dist);left--;sfx.click()});
+  const land=()=>{const f=fly,d=Math.hypot(f.tx-SX,f.ty-SY),p=points(d);fly=null;pits.push({x:f.tx,y:f.ty,who:f.who,rot:f.spin,p});
+    if(f.who==='me'){me+=p;msg=p===3?'Ringer!':p===2?'Leaner!':p?'Close':'Dirt';if(p===3)sfx.pick();else tone(220,.05,'triangle',.05)}else{them+=p;msg=`${opp.split(' ').pop()}: ${p===3?'ringer':p?p+' pt':'miss'}`}
+    info();wait=.8;turn=f.who==='me'?'opp':'me'};
+  const end=()=>{run=false;const win=me>them,tie=me===them;if(win){S.money+=12;addRep(b&&b.town||TOWN_OF[S.scene],3);xp('Outdoors',6);xp('Charm',4)}else if(tie)S.money+=5;closeModal();say('Horseshoes',`${me} to ${them}. ${win?`You beat ${opp}! The shelter cheers. +$12.`:tie?'A tie. You get your five back.':`${opp} takes it. Better luck next round.`}`)};
+  const draw=()=>{g.fillStyle='#7a6a4a';g.fillRect(0,0,Wt,Ht);g.fillStyle='#8a7a56';g.fillRect(80,30,140,420);g.fillStyle='#b89a66';g.beginPath();g.ellipse(SX,SY,46,34,0,0,6.3);g.fill();
+    g.strokeStyle='rgba(60,40,20,.5)';g.lineWidth=2;g.strokeRect(80,30,140,420);g.fillStyle='#5a4028';g.fillRect(80,TY+14,140,4);
+    g.fillStyle='#444';g.fillRect(SX-3,SY-3,6,6);
+    const shoe=(x,y,rot,col)=>{g.save();g.translate(x,y);g.rotate(rot);g.strokeStyle=col;g.lineWidth=4;g.lineCap='round';g.beginPath();g.arc(0,0,8,.7,5.6);g.stroke();g.restore()};
+    for(const s of pits)shoe(s.x,s.y,s.rot,s.who==='me'?'#c8452a':'#4a6a9a');
+    if(drag&&turn==='me'&&!fly){const dx=drag.s.x-drag.e.x,dy=drag.s.y-drag.e.y,L=Math.min(Math.hypot(dx,dy),140),a=Math.atan2(dy,dx);g.setLineDash([4,6]);g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1.5;g.beginPath();g.moveTo(TX,TY);g.lineTo(TX+Math.cos(a)*L/140*390,TY+Math.sin(a)*L/140*390);g.stroke();g.setLineDash([]);g.fillStyle='#2e1c0d';g.fillRect(20,Ht-24,260,8);g.fillStyle=L>120?'#e05030':'#8bc34a';g.fillRect(20,Ht-24,260*L/140,8)}
+    if(fly){const k=fly.t,x=fly.sx+(fly.tx-fly.sx)*k,y=fly.sy+(fly.ty-fly.sy)*k,h=Math.sin(k*Math.PI)*60;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(x,y,7,4,0,0,6.3);g.fill();shoe(x,y-h,fly.spin+k*14,fly.who==='me'?'#c8452a':'#4a6a9a')}
+    else if(turn==='me'&&left>0)shoe(TX,TY,0,'#c8452a')};
+  const tick=now=>{if(!run)return;const dt=Math.min(.05,(now-last)/1000);last=now;
+    if(fly){fly.t+=dt/.75;if(fly.t>=1)land()}
+    else if(wait>0){wait-=dt;if(wait<=0&&!left&&!(turn==='opp'&&oppLeft>0)){return setTimeout(end,300),draw()}}
+    else if(turn==='opp'){if(oppLeft>0){oppLeft--;const e=38/osk;let a=rr(0,6.3),r=Math.abs((rr(-1,1)+rr(-1,1)+rr(-1,1))/3)*e*1.6;launch('opp',SX+Math.cos(a)*r,SY+Math.sin(a)*r)}else turn='me'}
+    draw();requestAnimationFrame(tick)};requestAnimationFrame(tick);
+}

@@ -138,7 +138,7 @@ const INTERIOR_ACTS={
   hatch:()=>{const sc=sc_(),n=sc.npc[0];say(n.name,pick(n.lines),[['Volunteer a shift (3 hrs)','work'],['Bye','close']],{
     work:()=>workShift(sc.name,3,24+3*lv('Fishing'),'Fishing',['You hosed out a raceway and counted fish until the numbers blurred.','You hauled feed sacks. The heron watched the whole time.','You clipped fins for tagging. They wiggle. A lot.'])})},
   placard:()=>say('How salmon come home','Salmon hatch in river gravel, head down the Columbia to the ocean as young smolts, and spend a few years at sea. Then they swim all the way back, past the dams, to the same stream they were born in. Hatcheries like this one raise them through the risky early months.'),
-  horseshoes:b=>{S.time+=15;const s=Math.floor(rr(0,4)+lv('Outdoors')*.3);addRep(b.town,1);toast(s>=3?'Ringer! The campers by the shelter cheer.':s>=2?'Two leaners. Respectable.':'Clang. Clang. Dirt. You blame the wind.')}
+  horseshoes:b=>horseshoesGame(b)
 };
 // Hooked into sceneAction and drawFurn in js/towns.js
 function interiorCands(sc,c,d,cand){const s=sc.spots&&sc.spots[c];if(s)cand(d+.05,s[0],()=>INTERIOR_ACTS[s[1]](c))}
