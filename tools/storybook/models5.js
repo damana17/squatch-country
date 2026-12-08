@@ -545,7 +545,7 @@ bld('hv_store',6,4,()=>{const HW=4.1,D=4.4;
   for(const s of[-1,1]){win(s*2.45,.95,2.2,1.15,0,{trim:'#f4ecd8',mull:1,glass:'#7a9aa4'});SG.push([s<0?'EAT':'BAIT',s*2.45,1.2,.1,1.6,.6,s<0?'#c8483a':'#2a5aa8','slab'])}
   door(0,.95,1.8,0,'#c8483a',{glass:1,trim:'#f4ecd8'});for(let i=0;i<6;i++)Q([-.75+i*.25,2.15,.04],[-.5+i*.25,2.15,.04],[-.5+i*.25,1.9,.45],[-.75+i*.25,1.9,.45],hex(i%2?'#f4f0e4':'#c8483a'),[0,14.6]);
   box(HW-.4,0,.35,.6,.85,.5,hex('#dde8ee'),[0,14.5]);SG.push(['ICE',HW-.4,.5,.62,.5,.2,'#2a5aa8','block']);
-  at(-3.1,0,.75,0,()=>{for(let i=0;i<10;i++){const t=i/9,w_=.35*Math.sin(Math.min(1,t*1.15)*Math.PI)+.15;box(-1+t*2,.35,0,.22,.3,w_*2,hex(i%2?'#4a7aa0':'#5a8ab0'),[0,14.7])}box(0,.62,0,2.1,.06,.06,hex('#c8ccd0'),[0,19.2]);wheel(.0,.2,0,.2,.5)})});
+  at(-3.1,0,.75,0,()=>{for(let i=0;i<10;i++){const t=i/9,w_=.35*Math.sin(Math.min(1,t*1.15)*Math.PI)+.15;box(-1+t*2,.35,0,.22,.3,w_*2,hex(i%2?'#4a7aa0':'#5a8ab0'),[0,14.7])}box(0,.62,0,2.1,.06,.06,hex('#c8ccd0'),[0,19.2]);wheel(.0,.2,0,.2,.5)});crsRainBarrel(-4.5,.6);stvCrate(4.5,1.0,3);stvLamp(-3.0,1.4,1.7);stvLamp(3.0,1.4,1.7);stvPlanter(-1.2,.8,1.0);stvPlanter(1.4,.8,1.0);tlHay(-4.3,1.4,2);crsStep(0,1.3)});
 
 // Home Valley: the motor court. Cream rooms with coral doors in a row, the office poking up in the middle, a big arrow sign with bulbs
 bld('hv_motel',6,4,()=>{const HW=4.2,D=3.4;roofPal(['#3a5a5a','#4a6a6a','#2e4a4a']);
@@ -556,7 +556,7 @@ bld('hv_motel',6,4,()=>{const HW=4.2,D=3.4;roofPal(['#3a5a5a','#4a6a6a','#2e4a4a
   for(const x of[-2.9,2.6])at(x,0,.6,0,()=>{for(let i=0;i<4;i++)box(0,.35+i*.1,-.1-i*.04,.5,.06,.04,hex('#f4f0e8'),[0,14.6]);box(0,.3,.1,.5,.05,.4,hex('#f4f0e8'),[0,14.6]);for(const s of[-1,1])tube([[s*.24,0,.3],[s*.24,.3,.1],[s*.24,.75,-.25]],.025,hex('#c8ccd0'),[0,19],{n:4})});
   for(const x of[3.3,3.9])box(x,0,-1.0,.12,4.6,.12,hex('#6a6a6e'),[0,19.4]);box(3.6,4.5,-.95,1.6,.85,.1,hex('#6fb0b0'),[0,11.6]);box(3.6,4.58,-.88,1.45,.7,.04,hex('#f4ecd8'),[0,11.5]);SG.push(['MOTEL',3.6,4.6,-.82,1.3,.62,'#c8302a','slab']);
   box(2.95,3.85,-.92,1.9,.32,.08,hex('#e8b830'),[0,14.8]);T3([2.0,3.6,-.9],[2.0,4.42,-.9],[1.5,4.01,-.9],hex('#e8b830'),[0,14.8]);for(let i=0;i<9;i++)ell(2.2+i*.2,4.01,-.84,.045,.045,.03,hex('#fff4c0'),[2,23.2]);
-  ell(-HW+.2,.4,.5,.15,.15,.15,hex('#e87aa0'),[0,14.4]);tube([[-HW+.2,0,.5],[-HW+.2,.3,.5]],.015,hex('#3a3a3a'),[0,19],{n:4})});
+  ell(-HW+.2,.4,.5,.15,.15,.15,hex('#e87aa0'),[0,14.4]);tube([[-HW+.2,0,.5],[-HW+.2,.3,.5]],.015,hex('#3a3a3a'),[0,19],{n:4});stvLamp(-3.4,1.4,1.7);stvLamp(3.4,1.4,1.7);stvPlanter(-2.0,.8,1.0);stvPlanter(2.0,.8,1.0);crsRainBarrel(-4.6,.5);crsDrum(4.7,.7,'#6a7a8a');cgRocker(-.9,.6);stvPicket(-4.8,-3.9,1.5)});
 
 // Home Valley: the picnic shelter. Open timber frame, green metal roof, string lights, two tables, a horseshoe pit
 bld('hv_shelter',5,2,()=>{const HW=3.2,D=2.2;
@@ -565,7 +565,7 @@ bld('hv_shelter',5,2,()=>{const HW=3.2,D=2.2;
   for(let i=0;i<15;i++){const x=-HW+.25+i*(HW*2-.5)/14;ell(x,2.0-Math.sin((i%7)/7*3.14)*.12,-.05,.05,.06,.05,hex(['#fff4c0','#f4f0e8'][i%2]),[2,23.1],{n:6,k:5})}
   for(const x of[-1.5,1.5]){box(x,.68,-1.1,1.3,.07,.6,hex('#8a5a34'),[3,17]);for(const z of[-1.55,-.65])box(x,.4,z,1.3,.05,.22,hex('#8a5a34'),[3,17]);for(const s of[-1,1])box(x+s*.5,0,-1.1,.06,.68,.5,hex('#5a3a22'),[0,17.4])}
   box(-1.5,.75,-1.1,.5,.02,.4,hex('#c8302a'),[0,14.3]);for(const x of[-3.0,-1.8])tube([[x,0,.6],[x,.35,.6]],.025,hex('#6a6a6a'),[0,19],{n:4});box(-2.4,0,.6,1.6,.03,.5,hex('#b89a6a'),[5,9.2]);at(-2.8,.05,.6,0,()=>{for(let i=0;i<10;i++){const a=Math.PI*(.15+.7*i/9),b=Math.PI*(.15+.7*(i+1)/9);tube([[Math.cos(a)*.12,0,Math.sin(a)*.12],[Math.cos(b)*.12,0,Math.sin(b)*.12]],.02,hex('#8a8c8e'),[0,19],{n:4})}});
-  for(const s of[-1,1])ell(s*(HW+.3),.25,-.3,.3,.25,.25,hex('#8a857f'),[0,9.6],{n:9,k:7,lump:.4,fq:2})});
+  for(const s of[-1,1])ell(s*(HW+.3),.25,-.3,.3,.25,.25,hex('#8a857f'),[0,9.6],{n:9,k:7,lump:.4,fq:2});crsRainBarrel(-3.6,.4);cgWood(3.5,.3,3,3,.5);stvCrate(-3.4,1.0,2);cgBoulder(3.9,.9,.35)});
 
 // Cook: the hatchery in the old sawmill. Weathered boards, a rusted roof, a flume and a water wheel
 bld('ck_hatch',6,4,()=>{const HW=3.0,D=4.0;roofPal(['#a8582e','#b86a3a','#8a4a26'],'#7a4a2a');
@@ -657,7 +657,7 @@ bld('stb_store',4,3,()=>{const HW=2.5,D=3.0;roofPal(['#22382a','#2c4a34','#1c2e2
   pyr(0,-D/2,HW*2+.8,D+.8,2.15,1.7,'#2c4a34',{id:8.4});box(0,2.05,.36,HW*2+.8,.14,.06,hex('#1c2e22'),[0,11.8]);
   for(const s of[-1,1])box(s*.95,2.3,.3,.06,.6,.06,hex('#3a2414'),[4,17]);sign('STABLER STORE',0,2.6,2.6,.5,.34,{bg:'#3a2414',trim:'#e8c878',hole:false});
   porch(-HW,HW,0,.6,2.0,{roof:false,posts:[],deck:'#7a5638'});win(-1.4,.9,.9,.8,0,{trim:'#e8dcc0',mull:2});win(.95,.9,.7,.8,0,{trim:'#e8dcc0'});door(-.15,.75,1.6,0,'#2e5a3a',{glass:1});bench(-1.4,.45,.9);
-  at(1.95,0,.55,0,()=>{tube([[0,0,0],[0,1.1,0]],[.04,.32],u=>mixc(hex('#c8904a'),hex('#a8743a'),(Math.floor(u*8)%2)*.6),[0,14.1],{n:12});ell(0,1.25,0,.36,.3,.34,hex('#f4ecd8'),[0,14.2],{n:12,k:8,lump:.2,fq:3});ell(0,1.6,0,.3,.26,.3,hex('#7a4a9a'),[0,14.3],{n:12,k:8,lump:.2,fq:3});ell(0,1.9,0,.22,.2,.22,hex('#e88aa8'),[0,14.4],{n:12,k:8,lump:.2,fq:3});ell(0,2.13,0,.08,.08,.08,hex('#c8302a'),[0,14.5])});crsRainBarrel(-3.0,.6);stvCrate(3.0,.9,3);cgBoulder(-3.1,1.1,.4);stvPlanter(-.8,.8,.9);stvLamp(2.7,1.3,1.7);cgRocker(1.9,.5);crsStep(0,1.3)});
+  at(1.95,0,.55,0,()=>{tube([[0,0,0],[0,1.1,0]],[.04,.32],u=>mixc(hex('#c8904a'),hex('#a8743a'),(Math.floor(u*8)%2)*.6),[0,14.1],{n:12});ell(0,1.25,0,.36,.3,.34,hex('#f4ecd8'),[0,14.2],{n:12,k:8,lump:.2,fq:3});ell(0,1.6,0,.3,.26,.3,hex('#7a4a9a'),[0,14.3],{n:12,k:8,lump:.2,fq:3});ell(0,1.9,0,.22,.2,.22,hex('#e88aa8'),[0,14.4],{n:12,k:8,lump:.2,fq:3});ell(0,2.13,0,.08,.08,.08,hex('#c8302a'),[0,14.5])})});
 
 // Stabler: the Canopy Crane field lab. A steel building with a shed roof, and the yellow tower crane standing up out of the trees behind
 bld('stb_crane',5,3,()=>{const HW=3.1,D=2.8,yl=hex('#e8b830');
@@ -670,7 +670,7 @@ bld('stb_crane',5,3,()=>{const HW=3.1,D=2.8,yl=hex('#e8b830');
   for(const s of[-1,1])tube([[tx-4.2,TH-.2+(s>0?.4:0),tz+.2],[tx+2.0,TH-.2+(s>0?.4:0),tz+.2]],.04,yl,[0,14.8],{n:5});for(let x=-4.2;x<2;x+=.4)tube([[tx+x,TH-.2,tz+.2],[tx+x+.4,TH+.2,tz+.2]],.02,yl,[0,14.8],{n:4});
   box(tx+2.1,TH-.45,tz+.2,.55,.55,.5,hex('#5a5a5e'),[0,19]);tube([[tx+w,TH+.2,tz],[tx,TH+1.1,tz],[tx-3.4,TH+.25,tz+.2]],.015,hex('#3a3a3a'),[0,19],{n:3});
   tube([[tx-2.6,TH-.2,tz+.2],[tx-2.6,TH-1.6,tz+.2]],.012,hex('#3a3a3a'),[0,19],{n:3});box(tx-2.6,TH-2.1,tz+.2,.5,.5,.5,hex('#e8b830'),[0,14.85]);box(tx-2.6,TH-1.95,tz+.46,.36,.22,.02,hex('#7ab0c8'),[0,10.5]);
-  for(const[x,c]of[[-2.7,'#c8302a'],[-2.4,'#3a6ab8'],[-2.1,'#e8b830']])ell(x,.14,.45,.14,.14,.14,hex(c),[0,14.2+x*.01],{n:10,k:8});sign('BAND DATA',2.4,.3,.6,.3,.45,{bg:'#f4ecd8',ink:'#b02a22',trim:'#2e4a3a',font:'block'});crsDrum(3.6,.8,'#8a8f98');crsDrum(4.1,.7,'#e8b830');stvCrate(-3.7,.8,3,'#7a8a9a');stvLamp(-2.7,1.3,1.7);stvLamp(2.7,1.3,1.7);cgBoulder(4.2,1.2,.35)});
+  for(const[x,c]of[[-2.7,'#c8302a'],[-2.4,'#3a6ab8'],[-2.1,'#e8b830']])ell(x,.14,.45,.14,.14,.14,hex(c),[0,14.2+x*.01],{n:10,k:8});sign('BAND DATA',2.4,.3,.6,.3,.45,{bg:'#f4ecd8',ink:'#b02a22',trim:'#2e4a3a',font:'block'})});
 
 // Stabler: an old fire lookout turned house, up on timber legs. Glass all round the cab, a catwalk, a ladder
 bld('stb_lookout',4,3,()=>{const y0=2.5,W=2.4;roofPal(['#22382a','#2c4a34','#1c2e22']);
@@ -681,7 +681,7 @@ bld('stb_lookout',4,3,()=>{const y0=2.5,W=2.4;roofPal(['#22382a','#2c4a34','#1c2
   pyr(0,-1.1,W+1.0,W+1.0,y0+1.4,.9,'#2c4a34',{id:8.4});tube([[0,y0+2.3,-1.1],[0,y0+2.8,-1.1]],.02,hex('#3a3a3a'),[0,19],{n:4});
   box(0,y0+.75,.38,W+1.0,.05,.05,hex('#5a3a22'),[0,11.4]);for(let x=-1.65;x<=1.7;x+=.2)box(x,y0+.14,.38,.03,.6,.03,hex('#5a3a22'),[0,11.4]);
   for(const s of[0,1])tube([[1.4+s*.4,0,.6],[1.2+s*.4,y0+.1,.3]],.03,hex('#7a5a3a'),[4,17],{n:4});for(let k=0;k<9;k++){const t=k/8;tube([[1.4-t*.2,t*y0,.6-t*.3],[1.8-t*.2,t*y0,.6-t*.3]],.02,hex('#7a5a3a'),[4,17],{n:4})}
-  for(const s of[-1,1])bush(s*1.7,.6,.6);cgWood(-1.2,.2,3,4,.5);crsRainBarrel(1.7,.4);crsStep(0,1.1);cgTorch(1.7,1.1);cgBoulder(-2.1,.8,.35)});
+  for(const s of[-1,1])bush(s*1.7,.6,.6)});
 
 // Stabler: the squared-log cabin with a red canoe under the eaves, a paddle by the door
 bld('stb_canoe',4,3,()=>{const{HW,D}=house({HW:2.2,D:3.0,EH:2.2,RH:3.6,st:'log',col:'#4a3a2c',logs:['#3e3024','#4a3a2c','#5a4a38'],gable:'z',gst:'board',gcol:'#4a3a2c',roof:['#22382a','#2c4a34','#1c2e22'],moss:'#5a7a34'});
@@ -689,6 +689,6 @@ bld('stb_canoe',4,3,()=>{const{HW,D}=house({HW:2.2,D:3.0,EH:2.2,RH:3.6,st:'log',
   win(0,2.55,.55,.5,0,{trim:'#e8dcc0',mull:1});
   at(0,2.0,.35,0,()=>{for(let i=0;i<16;i++){const t=i/15,w_=.2*Math.sin(t*Math.PI)+.03,h_=.1+Math.pow(Math.abs(t-.5)*2,3)*.12;box(-1.9+t*3.8,-h_/2,0,.25,h_+.08,w_*2,hex('#c8302a'),[0,14.6])}box(0,.05,0,3.7,.03,.03,hex('#8a5a34'),[0,17])});
   win(-1.25,.75,.75,.75,0,{trim:'#e8dcc0',box:1});win(1.25,.75,.75,.75,0,{trim:'#e8dcc0',box:1});door(0,.75,1.6,0,'#a83a2a',{trim:'#e8dcc0'});
-  tube([[1.95,0,.4],[1.9,1.4,.35]],.025,hex('#c8904a'),[4,17],{n:5});ell(1.95,.2,.4,.07,.22,.03,hex('#c8904a'),[4,17]);crsSawhorse(2.9,.9);crsRainBarrel(-2.9,.5);cgWood(-3.4,.2,3,4,.5);crsLantern(1.0,1.9,.3);stvPlanter(-1.0,.7,.8);crsLogs(3.0,.2,3,1.4)});
+  tube([[1.95,0,.4],[1.9,1.4,.35]],.025,hex('#c8904a'),[4,17],{n:5});ell(1.95,.2,.4,.07,.22,.03,hex('#c8904a'),[4,17])});
 
 for(const[id,w,h,fn]of BLD)job(SHEET(id),id,()=>{SG.length=0;HOLES.length=0;WQ.length=0;fn();for(const f of WQ)f();SIGNS2[id]=SG.slice()},{snow:SHEET(id)+'snow',shadow:SHEET(id)+'shadow'});
