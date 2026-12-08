@@ -75,19 +75,22 @@ campUse=function(b){if(b.left>0)return _campUse(b);const sc={cabin:'camp_lodge',
 /* ---------- decorating: what you put up in the Decorate menu shows in the walk-in rooms ---------- */
 // slot positions in tiles: wall items hang on the back wall, furn stands on the floor (anchor = its feet), rug is centered
 const CAMP_SLOTS={
-  camp_lodge:{room:'living',k:30,wall:[[7.1,1.15],[11.1,1.15],[2.2,3.3],[16.2,3.0]],furn:[[9.5,8.6],[15,6.6],[2.2,8.6]],corner:[15.8,8.4],shelf:[13.7,3.05],rug:[8.5,5.6],ceil:[8.5,.15]},
-  camp_guest:{room:'guest',k:30,wall:[[6.8,1.15],[10.6,1.15],[3.3,1.15],[10.9,3.2]],furn:[[9.6,4.8],[2.6,3.4],[10.2,3.0]],corner:[10.4,5.8],shelf:[8.6,2.6],rug:[6,3.6],ceil:[6,.15]}
+  camp_lodge:{room:'living',k:30,wall:[[7.1,1.15],[11.1,1.15],[2.2,3.3],[16.2,3.0]],furn:[[9.5,8.6],[15,6.6],[2.2,8.6]],corner:[15.8,8.4],shelf:[13.7,3.05],rug:[8.5,5.6],ceil:[8.5,.15],sx:17.8,sy:22,tw:18,th:9.5},
+  camp_guest:{room:'guest',k:30,wall:[[6.8,1.15],[10.6,1.15],[3.3,1.15],[10.9,3.2]],furn:[[9.6,4.8],[2.6,3.4],[10.2,3.0]],corner:[10.4,5.8],shelf:[8.6,2.6],rug:[6,3.6],ceil:[6,.15],sx:26.7,sy:32,tw:12,th:6.5}
 };
 function campHomeDecor(sc,ox,oy){
   const SL=CAMP_SLOTS[S&&S.scene];if(!SL||!S||!S.home||!S.home.rooms[SL.room]||!roomOpen(SL.room))return;
   const R=S.home.rooms[SL.room],k=ts/SL.k,op=p,opc=pc,obx=bx,oby=by;
-  const put=(item,[tx,ty],fn)=>{if(!item)return;pc.save();pc.translate(ox+tx*ts,oy+ty*ts);pc.scale(k,k);try{fn(pc,item)}finally{pc.restore()}};
-  put(R.floor,SL.rug,(g,it)=>drawRug(g,it,0,0));
-  R.wall.forEach((it,i)=>{if(SL.wall[i])put(it,SL.wall[i],(g,q)=>drawHomeItem(g,q,0,0,SL.room))});
-  put(R.shelf,SL.shelf,(g,it)=>drawHomeItem(g,it,0,0,SL.room));
-  R.furn.forEach((it,i)=>{if(SL.furn[i])put(it,SL.furn[i],(g,q)=>drawHomeItem(g,q,0,0,SL.room))});
-  put(R.corner,SL.corner,(g,it)=>drawHomeItem(g,it,0,0,SL.room));
-  put(R.ceil,SL.ceil,(g,it)=>drawHomeItem(g,it,0,6,SL.room));
+  const L=ROOMS[SL.room],put=(item,key,i,base,fn)=>{if(!item)return;const q=posOf(R,L,key,i),d=defPos(L,key,i);let tx,ty;
+    if(base&&!(R.pos&&R.pos[key+':'+i])){[tx,ty]=base}else{const b0=base||[d[0]/SL.sx,d[1]/SL.sy];tx=b0[0]+(q[0]-d[0])/SL.sx;ty=b0[1]+(q[1]-d[1])/SL.sy}
+    tx=Math.max(.6,Math.min(SL.tw-.6,tx));ty=Math.max(.15,Math.min(SL.th-.2,ty));
+    pc.save();pc.translate(ox+tx*ts,oy+ty*ts);pc.scale(k*(q[2]?-1:1),k);try{fn(pc,item)}finally{pc.restore()}};
+  put(R.floor,'floor',0,SL.rug,(g,it)=>drawRug(g,it,0,0));
+  R.wall.map((it,i)=>[it,i]).sort((a,b)=>posOf(R,L,'wall',a[1])[1]-posOf(R,L,'wall',b[1])[1]).forEach(([it,i])=>put(it,'wall',i,SL.wall[i],(g,q)=>drawHomeItem(g,q,0,0,SL.room)));
+  put(R.shelf,'shelf',0,SL.shelf,(g,it)=>drawHomeItem(g,it,0,0,SL.room));
+  const st=[];R.furn.forEach((it,i)=>{if(it)st.push(['furn',i,it,SL.furn[i]])});if(R.corner)st.push(['corner',0,R.corner,SL.corner]);
+  st.sort((a,b)=>posOf(R,L,a[0],a[1])[1]-posOf(R,L,b[0],b[1])[1]).forEach(([key,i,it,base])=>put(it,key,i,base,(g,q)=>drawHomeItem(g,q,0,0,SL.room)));
+  put(R.ceil,'ceil',0,SL.ceil,(g,it)=>drawHomeItem(g,it,0,6,SL.room));
   p=op;pc=opc;bx=obx;by=oby}
 const _roomDecor0=roomDecor;
 roomDecor=function(sc,ox,oy){_roomDecor0(sc,ox,oy);campHomeDecor(sc,ox,oy)};
