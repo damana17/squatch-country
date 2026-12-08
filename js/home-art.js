@@ -26,7 +26,7 @@ function haHead(g,x,y,elk){
   const body=elk?['#6a4a2e','#4a3220']:['#a07446','#7a5430'],belly=elk?'#c8a878':'#e8d8b8',ant=elk?'#e4d3a6':'#ece0c4';
   HA.plaque(g,x,y+6,17,17);
   // antlers behind the head
-  HA.antler(g,x-4,y-3,-1,elk?1.05:.8,elk?5:3,ant);HA.antler(g,x+4,y-3,1,elk?1.05:.8,elk?5:3,ant);
+  HA.antler(g,x-4,y-3,-1,elk?.86:.7,elk?5:3,ant);HA.antler(g,x+4,y-3,1,elk?.86:.7,elk?5:3,ant);
   // neck: broad at the plaque, fur darker underneath
   g.fillStyle=HA.lg(g,x-9,y,x+9,y,[[0,body[1]],[.5,body[0]],[1,body[1]]]);g.beginPath();g.moveTo(x-10,y+15);g.quadraticCurveTo(x-11,y+2,x-5,y-3);g.lineTo(x+5,y-3);g.quadraticCurveTo(x+11,y+2,x+10,y+15);g.fill();
   if(elk){g.fillStyle='#2e2016';g.beginPath();g.moveTo(x-9,y+14);g.quadraticCurveTo(x,y+4,x+9,y+14);g.lineTo(x+7,y+17);g.lineTo(x-7,y+17);g.fill()}
