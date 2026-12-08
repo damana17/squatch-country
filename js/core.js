@@ -111,6 +111,10 @@ function gen(){
   for(let y=82;y<95;y++)for(let x=200;x<222;x++){const d=Math.hypot((x+.5-210)/5.5,(y+.5-88)/3.2);if(d<1)set(x,y,d<.5?DP:LK);else if(d<1.3)set(x,y,SH)}
   road([[3,171],[40,170],[80,169],[92,170],[110,169],[118,170],[150,170],[190,171],[227,171],[247,171]]);
   TOWN_MAPS.forEach((t,i)=>stampTown(t,TOWN_MAPS.slice(0,i)));
+  // The railroad runs unbroken from the west edge to Underwood: each town stamps its own stretch, so stitch the stretches together
+  // (water gets a bridge, trees and open ground get track, and the two one-row jogs are single connected tiles)
+  {const rail=(x0,x1,y)=>{for(let x=x0;x<=x1;x++){const t=at(x,y);if(t===RL||t===BR||t===BD)continue;set(x,y,WATER(t)?BR:RL)}};
+   rail(30,125,172);set(125,173,RL);rail(125,207,173);set(207,174,RL);set(207,175,RL);rail(207,243,175)}
   // Highway south from Cougar: one branch into Stevenson's main street, one into Carson,
   // then the Wind River Highway on north from Carson to Beaver Campground
   road([[70,106],[72,118],[85,130],[100,131],[113,131.5]]);

@@ -67,7 +67,10 @@ const lotTaken=id=>campState().b.some(b=>b.lot===id);
 function freeLot(k){const l=lotsFor(k).find(l=>!lotTaken(l[0]));return l?l[0]:null}
 function lotTrees(L){const[id,x,y,w,h]=L,t=[];for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(at(xx,yy)===TR)t.push([xx,yy]);const[dx,dy]=doorOf(x,y,w,h);if(at(dx,dy)===TR)t.push([dx,dy]);return t}
 // why a lot won't work right now, or '' if it will
-function lotFit(L){if(lotTaken(L[0]))return'Already built on.';const n=lotTrees(L).length;return n?`${n} tree${n>1?'s':''} on the lot. Chop ${n>1?'them':'it'} first.`:''}
+// the yard campClear mows around a building: those trees would vanish for free, so they have to be chopped first too
+function lotYardTrees(L){const[id,x,y,w,h]=L,t=[];for(let yy=y-2;yy<=y+h+1;yy++)for(let xx=x-1;xx<=x+w;xx++)if(!(xx>=x&&xx<x+w&&yy>=y&&yy<y+h)&&at(xx,yy)===TR)t.push([xx,yy]);return t}
+function lotFit(L){if(lotTaken(L[0]))return'Already built on.';const f=lotTrees(L).length,y=lotYardTrees(L).length,n=f+y;
+  return n?`${n} tree${n>1?'s':''} on and around the lot${y?` (${f} on the lot, ${y} in the yard)`:''}. Chop ${n>1?'them':'it'} first.`:''}
 
 /* --- putting it on the map --- */
 function applyCamp(){

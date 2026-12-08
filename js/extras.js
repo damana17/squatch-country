@@ -6,7 +6,15 @@ OBJ.push({t:'trailer',x:134.5,y:125.2,lab:'Knock on Cletus\'s trailer',fn:()=>cl
 function drawObjX(o,sx,sy){
   if(o.t==='firering'){bx=sx-6*p;by=sy-6*p;fl=false;fw=12;SHD(6,5.6,6,1.4);for(let i=0;i<9;i++){const a=i/9*6.283;E(i%2?'#7a7a80':'#5e5e66',6+Math.cos(a)*4.6,4+Math.sin(a)*2.2,1.5,1.1)}E('#2a2420',6,4,3,1.3,0,0);LN('#4a3020',.9,[[3.6,4.4],[8.4,3.6]]);LN('#3a2418',.9,[[4,3.4],[8,4.6]]);return true}
   if(o.t==='trailer'||o.t==='lab'){bx=sx-14*p;by=sy-13*p;fl=false;fw=28;SHD(14,12.6,14,1.6);const bc=o.t==='lab'?'#8a8a80':'#d8d0b8';RR(bc,0,2,28,10,2);RR(sh(bc,-.2),0,9,28,3,1);RR(o.t==='lab'?'#1a1a1a':'#7ab0c8',4,4,6,3,.5,0);RR(o.t==='lab'?'#1a1a1a':'#7ab0c8',18,4,6,3,.5,0);RR('#5a4a3a',12,4,4,8,.5);E('#2a2a2a',6,12.4,1.6,1.6);E('#2a2a2a',22,12.4,1.6,1.6);if(o.t==='lab'){LN('#5a5a5a',.8,[[27,10],[31,12]]);if(Math.sin(T*2)>0)E('rgba(220,230,200,.5)',25,-1+Math.sin(T)*1,2,1.4,0,0)}else{RR('#c8402a',-3,6,3,5,.5);E('#e8e8e0',-1.5,5.5,1.2,.6,0,0)}return true}
-  if(o.t==='kennel'){if(ST()&&act()<2)return true;bx=sx-8*p;by=sy-11*p;fl=false;fw=16;SHD(8,10.6,8,1.2);PG('#8a5a33',[[0,4],[8,0],[16,4],[16,10.6],[0,10.6]]);RR('#3a2412',5,5,6,5.6,2.4,0);if(!S.dog){E('#5a6a78',8,9,2,1.4);E('#5a6a78',9.6,7.6,1.2,1);E('#8a5a3a',10.4,8,.5,.4,0,0)}return true}
+  if(o.t==='kennel'){if(ST()&&act()<2)return true;bx=sx-9*p;by=sy-14*p;fl=false;fw=18;SHD(9,13.6,9,1.3);
+    // a proper doghouse: plank walls, a gabled shingle roof, an arched doorway, a name board, a bowl and a bone
+    RR('#a8743c',1.5,7,15,6.6,.5);for(const x of[4.5,7.5,10.5,13.5])LN('#7a4e26',.35,[[x,7.4],[x,13.4]],.7);LN('#5a3a1e',.5,[[1.5,13.4],[16.5,13.4]]);
+    PG('#c08a4a',[[2,7.2],[9,1.2],[16,7.2]]);for(const x of[5,7,9,11,13])LN('#8a5e2e',.3,[[x,6.8],[x,3+Math.abs(x-9)*.6]],.7);
+    PG('#8a3a2a',[[-.6,8.2],[9,-.8],[18.6,8.2],[17,8.6],[9,.9],[1,8.6]]);LN('#5a2418',.5,[[-.6,8.2],[9,-.8],[18.6,8.2]]);for(let i=0;i<6;i++)LN('#a8503a',.3,[[1+i*2.8,8.4-Math.abs(i-2.5)*.2],[2.4+i*2.8,8.4-Math.abs(i-2.5)*.2]],.6);
+    RR('#3a2412',6,8.4,6,5.2,2.8,0);RR('#2a1810',6.8,9.4,4.4,4.2,2.2,0);LN('#e8d8a8',.5,[[5.8,13.6],[5.8,10.4],[9,7.9],[12.2,10.4],[12.2,13.6]],.7);
+    RR('#f4ecd8',6.4,4.4,5.2,2.1,.4);LN('#5a3a1e',.4,[[7.2,5.4],[10.8,5.4]],.6);E('#5a3a1e',7,5.4,.6,.6,0,0);E('#5a3a1e',11,5.4,.6,.6,0,0);
+    E('#c8302a',14.6,13.2,1.9,.8);E('#e8e0d0',14.6,12.9,1.4,.5,0,0);E('#8a5a3a',14.4,12.9,.4,.3,0,0);LN('#f4ecd8',.6,[[1.2,13.4],[3.4,13.6]],.8);E('#f4ecd8',1.1,13.2,.5,.5,0,0);E('#f4ecd8',3.5,13.8,.5,.5,0,0);
+    if(!S.dog){E('#5a6a78',9,12,2.1,1.5);E('#5a6a78',10.6,10.7,1.3,1.1);E('#8a5a3a',11.5,11.1,.5,.4,0,0);E('#2a2a2a',10.9,10.5,.2,.2,0,0)}return true}
   return false;
 }
 function spoilDay(){if(act()===1||S.up.ice||cabinHas('cellar'))return'';let lost=0;for(const k of Object.keys(S.inv)){if(!(ITEMS[k]&&(ITEMS[k].fish||/^(Venison|Elk Meat|Bear Meat|Squirrel Meat|Turkey Meat|Duck Meat)$/.test(k))))continue;const n=Math.floor(S.inv[k]*.3);if(n>0){give(k,-n);lost+=n}}return lost?`\nNo ice chest: ${lost} raw fish and meat went bad overnight.`:''}
@@ -41,7 +49,9 @@ function label(x,y,t){ctx.font=`${Math.round(13*dpr)}px 'Tiny5','Pixelify Sans',
 let PROPS=[];
 const PROPSET=[['stump','logpile','bear','stump','logpile','sawblade'],['lamp','bench','planter','lamp','planter','anchor'],['barrel','wheel','spring','barrel','trough','spring'],['fence','hay','berrystand','fence','hay','flowers'],['bench','anchor','barrel','planter','bench','lamp'],['barrel','anchor','stump','barrel','logpile','trough'],['fence','flowers','hay','berrystand','fence','barrel']];
 function buildProps(){PROPS=[];const near=(x,y,set)=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(set.includes(at(x+dx,y+dy)))return true}return false};
-  TOWNS.forEach(([cx,cy],ti)=>{const c=[];for(let y=cy-11;y<=cy+11;y++)for(let x=cx-13;x<=cx+13;x++){const t=at(x,y);if(t!==G&&t!==F)continue;if(dist(x,y,cx,cy)>12)continue;if(near(x,y,[BD,RD,BR,LK,DP,RV,CR]))continue;if(OBJ.some(o=>dist(o.x,o.y,x+.5,y+.5)<2))continue;c.push([x,y,hash(x*3+ti,y*7)])}
+  // Trout Lake is laid out on purpose: lamps, benches and planters at the fronts of the cafe and lodge, a hay bale by the dairy, a barrel by the climber's cabin. No random fences or stalls.
+  const TL_PROPS=[['lamp',191.4,101],['lamp',198.6,101.1],['bench',192.9,100.9],['planter',196.9,100.9],['lamp',205.4,103],['planter',200.1,103],['flowers',202.6,103.1],['bench',184.2,103.8],['hay',191.2,111],['flowers',185.3,111],['barrel',205.4,100]];
+  TOWNS.forEach(([cx,cy],ti)=>{if(ti===3){for(const[k,x,y]of TL_PROPS){const t=at(Math.floor(x),Math.floor(y-.7));if(t===G||t===F||t===TL||t===PZ||t===SH)PROPS.push({x,y,k})}return}const c=[];for(let y=cy-11;y<=cy+11;y++)for(let x=cx-13;x<=cx+13;x++){const t=at(x,y);if(t!==G&&t!==F)continue;if(dist(x,y,cx,cy)>12)continue;if(near(x,y,[BD,RD,BR,LK,DP,RV,CR]))continue;if(OBJ.some(o=>dist(o.x,o.y,x+.5,y+.5)<2))continue;c.push([x,y,hash(x*3+ti,y*7)])}
     c.sort((a,b)=>a[2]-b[2]);const out=[];for(const q of c){if(out.length>=9)break;if(out.some(o=>dist(o[0],o[1],q[0],q[1])<2.5))continue;out.push(q)}
     out.forEach((q,i)=>PROPS.push({x:q[0]+.5,y:q[1]+.7,k:PROPSET[ti][i%6]}))});}
 function drawProp(o,sx,sy){fl=false;const k=o.k;if(sbProp(k,sx,sy)){if(k==='spring'){bx=sx-8*p;by=sy-5*p;fw=16;const a=pc.globalAlpha;for(let i=0;i<3;i++){pc.globalAlpha=a*(.25+.15*Math.sin(T*2+i));E('#ffffff',4+i*4,-2-((T*3+i*1.7)%4),2,1.4,0,0)}pc.globalAlpha=a}return}
