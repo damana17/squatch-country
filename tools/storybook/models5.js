@@ -55,6 +55,7 @@ function win(x,y,w,h,z,o={}){const t=hex(o.trim||'#f2ede0');CW.push([x,y,w,h,z+.
   const m=o.mull??2,rw=o.rows??1;for(let i=1;i<m;i++)box(x-w/2+w*i/m,y,z+.06,.045,h,.02,t,[0,11]);for(let i=1;i<rw;i++)box(x,y+h*i/rw,z+.06,w,.045,.02,t,[0,11]);
   if(o.arch){const r=w/2+.08,N=10;for(let i=0;i<N;i++){const a0=i/N*Math.PI,a1=(i+1)/N*Math.PI;T3([x,y+h,z+.01],[x+Math.cos(a0)*r,y+h+Math.sin(a0)*r,z+.01],[x+Math.cos(a1)*r,y+h+Math.sin(a1)*r,z+.01],t,[0,11]);T3([x,y+h,z+.04],[x+Math.cos(a0)*(r-.08),y+h+Math.sin(a0)*(r-.08),z+.04],[x+Math.cos(a1)*(r-.08),y+h+Math.sin(a1)*(r-.08),z+.04],hex(o.glass||'#4e6870'),[0,10.5])}CW.push([x,y+h,w*.8,w*.4,z+.07])}
   if(o.sill!==false)box(x,y-.13,z+.05,w+.26,.06,.14,t,[0,11.1]);
+  if(FAC&&z<.3&&!o.arch){if(o.shut===undefined&&FAC.shut&&w<=1.35){o=Object.assign({},o,{shut:FAC.shut});for(const s of[-1,1]){box(x+s*(w/2+.17),y+h*.78,z+.07,.14,.03,.02,hex('#14120e'),[0,19]);box(x+s*(w/2+.17),y+h*.22,z+.07,.14,.03,.02,hex('#14120e'),[0,19])}}if(o.box===undefined&&FAC.box&&y<1.6&&w<=1.4)o=Object.assign({},o,{box:FAC.box});if(FAC.lintel){box(x,y+h+.1,z+.06,w+.36,.15,.1,hex(FAC.lintel===1?'#cfc4a8':FAC.lintel),[0,11.2]);box(x,y+h+.2,z+.07,.2,.1,.1,hex(FAC.lintel===1?'#b8ac90':FAC.lintel),[0,11.3])}}
   if(o.shut)for(const s of[-1,1])box(x+s*(w/2+.17),y,z+.03,.22,h,.05,hex(o.shut),[4,11.3]);
   if(o.box){box(x,y-.36,z+.14,w+.1,.2,.2,hex(o.box===1?'#6a4426':o.box),[3,17]);for(let i=0;i<6;i++)ell(x-w/2+.08+i*(w-.16)/5,y-.12,z+.17,.09,.08,.08,hex(['#d84a3a','#e8c030','#f0ece0','#d86a9a','#e07a2a','#b04a8a'][i]),[0,14+i*.1],{n:8,k:6})}
   if(o.awn){const cs=o.awn.map(hex),n=Math.max(4,Math.round(w/.22));for(let i=0;i<n;i++){const xa=x-w/2-.1+(w+.2)*i/n,xb=x-w/2-.1+(w+.2)*(i+1)/n;Q([xa,y+h+.12,z+.02],[xb,y+h+.12,z+.02],[xb,y+h-.18,z+.5],[xa,y+h-.18,z+.5],cs[i%cs.length],[0,14.6])}}}
@@ -63,7 +64,8 @@ function door(x,w,h,z,col,o={}){const t=hex(o.trim||'#e8dcc0'),y0=o.y0||0;HOLES.
   if(o.double){for(const s of[-1,1])box(x+s*w/4,y0+.02,z+.04,w/2-.02,h-.02,.05,hex(col),[4,11.2])}else box(x,y0+.02,z+.04,w,h-.02,.05,hex(col),[4,11.2]);
   if(o.glass)box(x,y0+h*.52,z+.095,w*.62,h*.36,.02,hex('#8fb4bc'),[0,10.5]);if(o.port)ell(x,y0+h*.68,z+.1,w*.2,w*.2,.02,hex('#8fb4bc'),[0,10.5],{n:12,k:6});
   if(o.knob!==false)ell(x+w*.36,y0+h*.48,z+.11,.04,.04,.04,hex('#d8b050'),[0,19]);
-  if(o.step!==false)box(x,y0-.02,z+.25,w+.5,.1,.5,hex(o.stepc||'#8a8478'),[0,9])}
+  if(o.step!==false)box(x,y0-.02,z+.25,w+.5,.1,.5,hex(o.stepc||'#8a8478'),[0,9]);
+  if(FAC&&z<.3){if(FAC.lamp)for(const s of[-1,1]){const lx=x+s*(w/2+.55),ly=y0+h*.82;box(lx,ly+.26,z+.06,.1,.05,.1,hex('#2a2a2c'),[0,19]);box(lx,ly,z+.09,.17,.26,.15,hex('#2a2a2c'),[0,19]);box(lx,ly+.03,z+.1,.11,.19,.12,hex('#f6d890'),[0,14.9]);box(lx,ly+.27,z+.09,.22,.04,.19,hex('#2a2a2c'),[0,19]);CW.push([lx,ly+.03,.11,.19,z+.17])}if(FAC.mat)box(x,.0,z+.55,w+.1,.03,.4,hex('#5a4a38'),[3,17])}}
 // a board sign. txt is lettered in the game; the board is modeled. o: bg, ink, trim, font ('slab'|'script'|'block')
 function sign(txt,x,y,w,h,z,o={}){if(o.hole!==false)HOLES.push([x-w/2-.06,x+w/2+.06,y-.05,y+h+.05,z]);const bg=hex(o.bg||'#2a1a0e'),tr=hex(o.trim||'#e8c878');
   if(o.trim!==null)box(x,y-.05,z,w+.12,h+.1,.06,tr,[0,11.6]);box(x,y,z+.04,w,h,.06,bg,[0,11.5]);
@@ -98,7 +100,14 @@ function house(o){const HW=o.HW,D=o.D||3,EH=o.EH||2.4,RH=o.RH||EH+1.6;roofPal(o.
   if(o.chim)chimney(o.chim[0],o.chim[1]??-D*.6,EH,RH+.5,{stone:o.chimStone,col:o.chimCol});return{HW,D,EH,RH}}
 /* ---------- the buildings ---------- */
 const BLD=[];   // [art id, tiles wide, tiles deep, model]
-const bld=(id,w,h,fn)=>BLD.push([id,w,h,fn]);
+let FAC=null;
+// facade style per building: shutters (color), window boxes, lintels over windows, wall lanterns at the door, doormat
+const FACS={crs_aframe:{lamp:1,mat:1},crs_saloon:{lamp:1,lintel:'#4a2e1a'},crs_springs:{shut:'#2e5a3a',box:1,lamp:1,mat:1},crs_store:{lintel:'#5a3a22',lamp:1},crs_fs:{shut:'#2e5a3a',lamp:1,lintel:1,mat:1},crs_po:{shut:'#2a4a8a',lamp:1,mat:1},crs_farm:{shut:'#2e5a3a',box:1,lamp:1,mat:1},crs_wood:{shut:'#3a5a3a',box:1,lamp:1},crs_logger:{shut:'#5a2a1e',lamp:1},crs_moss:{shut:'#3a5a2a',box:1,lamp:1},crs_hatch:{shut:'#2e5a3a',lamp:1,lintel:1,mat:1},
+ stb_store:{lamp:1,lintel:'#4a3020'},stb_crane:{lamp:1},stb_canoe:{shut:'#a8342a',box:1,lamp:1},
+ hv_store:{lamp:1,lintel:1,mat:1},hv_motel:{shut:'#2e6a8a',box:1,lamp:1},
+ ck_hatch:{shut:'#5a2a1e',lamp:1,mat:1},ck_depot:{shut:'#3a2a1e',lamp:1,lintel:1},ck_stilts:{shut:'#3a5a3a',lamp:1},
+ uw_hatch:{shut:'#2e5a3a',lamp:1,mat:1},uw_farm:{shut:'#2a4a8a',box:1,lamp:1,mat:1},uw_barn:{lamp:1},uw_tower:{lamp:1}};
+const bld=(id,w,h,fn)=>BLD.push([id,w,h,function(){FAC=FACS[id]||null;try{return fn.apply(this,arguments)}finally{FAC=null}}]);
 const SHEET=id=>'b_'+id.split('_')[0];
 // Trout Lake detail kit: alpine gables, huckleberries, dairy farm, climbers. Tables, hay, berry bushes, rope, snow guards.
 const tlTable=(x,z,c='#5b4a9c')=>{tube([[x,0,z],[x,.55,z]],.04,hex('#3a2a1e'),[3,17],{n:6});ell(x,.6,z,.36,.04,.36,hex('#8a5a34'),[3,17],{n:12,k:5});tube([[x,.6,z],[x,1.25,z]],.025,hex('#3a2a1e'),[0,19],{n:5});for(let i=0;i<8;i++){const a=i/8*6.283,b=(i+1)/8*6.283;T3([x,1.4,z],[x+Math.cos(a)*.6,1.1,z+Math.sin(a)*.6],[x+Math.cos(b)*.6,1.1,z+Math.sin(b)*.6],hex(i%2?c:'#f0ece0'),[0,14.3])}};
