@@ -166,15 +166,16 @@ function makePaper(){const c=document.createElement('canvas');c.width=c.height=2
   for(let i=0;i<60;i++){g.strokeStyle=`rgba(120,100,80,${.04+r()*.05})`;g.lineWidth=.6;g.beginPath();const x=r()*256,y=r()*256;g.moveTo(x,y);g.quadraticCurveTo(x+r()*20-10,y+r()*20-10,x+r()*30-15,y+r()*30-15);g.stroke()}
   paperPat=ctx.createPattern(c,'repeat')}
 // Just a light vignette. The old stained-paper texture read as dirt on the screen.
-function paperOverlay(vw,vh){ctx.save();ctx.globalCompositeOperation='multiply';const gr=ctx.createRadialGradient(vw/2,vh/2,Math.min(vw,vh)*.55,vw/2,vh/2,Math.max(vw,vh)*.8);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(176,150,120,.2)');ctx.fillStyle=gr;ctx.fillRect(0,0,vw,vh);ctx.restore()}
+let paperOv=null;
+function paperOverlay(vw,vh){if(!paperOv||paperOv.width!==vw||paperOv.height!==vh){paperOv=document.createElement('canvas');paperOv.width=vw;paperOv.height=vh;const g=paperOv.getContext('2d'),gr=g.createRadialGradient(vw/2,vh/2,Math.min(vw,vh)*.55,vw/2,vh/2,Math.max(vw,vh)*.8);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(176,150,120,.2)');g.fillStyle=gr;g.fillRect(0,0,vw,vh)}ctx.save();ctx.globalCompositeOperation='multiply';ctx.drawImage(paperOv,0,0);ctx.restore()}
 const FPB=[],FPR=[];
 function buildCaches(){
   chunks.clear();chunkS=ts;
   if(!FPB.length){for(let b=0;b<2;b++)FPB[b]=fpBush(!b);FPR[0]=fpBoulder()}
 }
 function resize(){
-  dpr=Math.min(window.devicePixelRatio||1,2);
   const iw=innerWidth||360,ih=innerHeight||640; // a hidden tab can report no size at all
+  dpr=Math.max(1,Math.min(window.devicePixelRatio||1,2,Math.sqrt(2.2e6/(iw*ih)))); // pixel budget: big/hi-DPI desktop screens render fewer pixels
   cv.width=Math.floor(iw*dpr);cv.height=Math.floor(ih*dpr);dk.width=cv.width;dk.height=cv.height;
   const zoom=clamp(Math.min(iw,ih)/(11*16),1.5,3.4);
   ts=Math.max(16,Math.floor(16*zoom*dpr/4)*4);PX=Math.max(1,Math.round(ts/38));p=ts/16;buildCaches();if(!paperPat)makePaper();fpResize();
