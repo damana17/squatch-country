@@ -110,8 +110,7 @@ function sbLettered(g,n){const key='L|'+g+n;let q=SB.pic.get(key);if(q)return q;
 // map props from the props sheet, snowed over in winter: [pic, already snowy] for sbPut
 sbLoad('props');sbLoad('propshadow');
 function sbPropPic(n){if(!SB_META.props||!SB_META.props[n])return null;const sn=snowOn()&&SB_META.propssnow&&SB_META.propssnow[n],g=sn?'propssnow':'props';sbLoad(g);if(!SB.im[g])return null;const q=sbLettered(g,n);return q&&[q,sn?1:0]}
-function sbBldGlow(n,sx,sy){const gl=dark()>.3&&SB_META.moreglow&&SB_META.moreglow[n];if(!gl||!gl.length)return;const k=ts/108;ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=clamp((dark()-.3)*2.5,0,1);
-  for(const[x,y,w,h]of gl){const g2=ctx.createRadialGradient(sx+(x+w/2)*k,sy+(y+h*.4)*k,3*k,sx+(x+w/2)*k,sy+(y+h/2)*k,Math.max(w,h)*.7*k);g2.addColorStop(0,'rgba(255,226,150,.95)');g2.addColorStop(1,'rgba(230,140,50,.75)');ctx.fillStyle=g2;ctx.fillRect(sx+x*k,sy+y*k,w*k,h*k)}ctx.restore()}
+function sbBldGlow(n,sx,sy){const gl=dark()>.3&&SB_META.moreglow&&SB_META.moreglow[n];if(!gl||!gl.length)return;sbLit(gl,sx,sy,clamp((dark()-.3)*2.5,0,1))}
 const _drawBldgPainted=drawBldg;
 drawBldg=function(b,sx,sy){if(sbMap()){const q=sbBldPic(b);if(q){pc.drawImage(q.c,Math.round(sx-q.ax),Math.round(sy-q.ay));sbBldGlow(b.art,sx,sy);return}}_drawBldgPainted(b,sx,sy)};
 // its baked cast shadow, for the shared shadow layer (js/storybook.js sbShadows). False until it's loaded

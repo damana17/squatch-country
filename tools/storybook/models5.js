@@ -74,7 +74,12 @@ function porch(x0,x1,z0,z1,ph,o={}){const W_=x1-x0,dc=pal3(o.deck||'#8a6040'),n=
   if(o.rail){const rc=hex(o.rail===1?o.post||'#e8dcc0':o.rail);box((x0+x1)/2,.75,z1-.12,W_,.06,.06,rc,[0,11.4]);for(let x=x0+.2;x<x1-.1;x+=.16){if(o.gap&&Math.abs(x-o.gap)<.5)continue;box(x,.18,z1-.12,.03,.57,.03,rc,[0,11.4])}}
   if(o.roof!==false)slopeAny([x0-.12,ph,z1+.15],[x0-.12,ph+(o.pitch||.45),z0],[1,0,0],W_+.24,{mat:o.mat,col:o.col,rows:3,id:8.5});
   if(o.roof!==false)box((x0+x1)/2,ph-.1,z1+.1,W_+.24,.14,.08,hex(o.fascia||'#e8dcc0'),[0,11.8])}
-function chimney(x,z,y0,y1,o={}){const w=o.w||.55;if(o.stone){for(let k=0;k<Math.round((y1-y0)/.26);k++)box(x,y0+k*.26,z,w,.26,w*.85,mulc(pickc(Cc('stone'),R()),.95),[0,9+k*.05],{b:.03})}else{const c=pal3(o.col||'#8a3a2a');for(let k=0;k<Math.round((y1-y0)/.12);k++)box(x,y0+k*.12,z,w,.11,w*.85,pickc(c,R()),[0,9.3])}box(x,y1,z,w+.12,.1,w*.85+.12,hex('#4a4440'),[0,9]);if(o.pipe!==false)tube([[x,y1+.1,z],[x,y1+.3,z]],.08,hex('#2a2a2c'),[0,19],{n:8})}
+function chimney(x,z,y0,y1,o={}){const w=o.w||.55,d=w*.85,n=o.stone?Math.round((y1-y0)/.26):Math.round((y1-y0)/.12),st=(y1-y0)/n,sc=hex('#241e1a');
+  box(x,y0-.04,z,w+.16,.12,d+.16,hex('#3a3a3e'),[0,19]); // lead flashing where it meets the roof
+  const c=o.stone?null:pal3(o.col||'#8a3a2a');
+  for(let k=0;k<n;k++){const t=k/n,b=o.stone?mulc(pickc(Cc('stone'),R()),.95):pickc(c,R());box(x,y0+k*st,z,w,st-.01,d,mixc(b,sc,Math.max(0,t-.55)*.7),[0,o.stone?9+k*.05:9.3],o.stone?{b:.03}:undefined)}
+  box(x,y1-.02,z,w+.08,.07,d+.08,hex('#5a5450'),[0,9]);box(x,y1+.05,z,w+.2,.1,d+.2,hex('#4a4440'),[0,9]);box(x,y1+.15,z,w+.1,.05,d+.1,hex('#6a645e'),[0,9]); // corbelled cap
+  if(o.pipe!==false){tube([[x,y1+.2,z],[x,y1+.46,z]],.1,hex('#8a5a3a'),[0,17],{n:8});tube([[x,y1+.46,z],[x,y1+.5,z]],.125,hex('#6a4430'),[0,17],{n:8});ell(x,y1+.52,z,.1,.03,.1,hex('#14100e'),[0,19],{n:8,k:5})}}
 // small things for the yard
 const barrel=(x,z,s=1)=>{tube([[x,0,z],[x,.3*s,z],[x,.6*s,z]],[.2*s,.24*s,.2*s],hex('#7a4e2c'),[4,17],{n:12,capc:hex('#5a3a20')});for(const y of[.12,.48])tube([[x,y*s,z],[x,y*s+.04,z]],.235*s,hex('#3a3a3a'),[0,19],{n:12})};
 const bush=(x,z,s=1,c='#3f6a30')=>{for(let i=0;i<4;i++)ell(x+rr(-.15,.15)*s,.18*s+rr(0,.1)*s,z+rr(-.1,.1),.22*s,.2*s,.2*s,pickc(pal3(c),R()),[1,16],{n:9,k:7,lump:.5,fq:3,sd:i+x})};
@@ -126,17 +131,21 @@ const stvFinial=(x,y,z,h=.5,c='#e8b830')=>{tube([[x,y,z],[x,y+h,z]],.035,hex(c),
 // Cougar: the Lava Rock Tavern. Basalt walls, a roof built up like a cone with lava running down it
 bld('cg_tavern',6,4,()=>{const HW=4.0,D=4.4;roofPal(['#3a3634','#4a4440','#2c2826'],'#3a3634');
   wall(-HW,HW,0,3.3,0,'stone','#3a3632',{stones:['#2e2a28','#4a4440','#5e5650'],mortar:'#24201e',depth:D});
-  pyr(0,-D/2+.2,HW*2+.9,D+.9,3.25,3.9,'#433d3a',{top:.78,topc:'#e0641e',id:8.6,mat:5});
-  for(let i=0;i<7;i++){const t=i/6,t2=(i+1)/6;tube([[ .3-t*.9+Math.sin(t*5)*.2,6.65-t*2.9,-D/2+.2+(.95)*(D/2+.4)*t+.15],[ .3-t2*.9+Math.sin(t2*5)*.2,6.65-t2*2.9,-D/2+.2+(.95)*(D/2+.4)*t2+.15]],.14-t*.05,hex(i%2?'#f08a2a':'#ff6a1a'),[2,23],{n:6})}
-  for(let i=0;i<4;i++)ell(.1+i*.25,7.25+i*.42,-D/2+.2,.3+i*.12,.24+i*.08,.3,hex('#8a8486'),[5,24+i*.1],{n:10,k:8,lump:.4,fq:2});
+  // the roof is a volcano: a broad flared cone in stacked tiers (steeper toward the top), a snowy crater rim with a glowing lava lake, gullies and lava running down the face
+  const VW=HW*2+.9,VD=D+.9,vz=-D/2+.2,VY=[3.25,4.45,5.65,6.85,8.05,9.0],VS=[1,.72,.52,.4,.33,.3],VC=['#3d4a38','#4a5240','#6a6258','#8a8680','#e4eaee'];
+  for(let k=0;k<5;k++){const w0=VW*VS[k],d0=VD*VS[k],t=1-VS[k+1]/VS[k],h=(VY[k+1]-VY[k])/t;pyr(0,vz,w0,d0,VY[k],h,VC[k],{top:t,id:8.6+k*.05,mat:5,topc:k===4?'#2a2220':VC[k+1]})}
+  ell(0,VY[5]-.02,vz,VW*VS[5]*.46,.16,VD*VS[5]*.46,hex('#d8dee2'),[5,9],{n:16,k:4});ell(0,VY[5]+.04,vz,VW*VS[5]*.38,.1,VD*VS[5]*.38,hex('#2a2220'),[5,9],{n:16,k:4});ell(0,VY[5]+.1,vz,VW*VS[5]*.3,.05,VD*VS[5]*.3,hex('#ff7a1a'),[2,23.5],{n:16,k:4});
+  for(let i=0;i<5;i++)ell(Math.sin(i*1.9)*.25+i*.05,VY[5]+.45+i*.42,vz+i*.04,.46+i*.1,.38+i*.04,.44+i*.08,hex(['#5e585a','#7a7476','#928c8e','#a8a4a6','#bcb8ba'][i]),[5,24+i*.1],{n:12,k:9,lump:.5,fq:2,sd:i});
+  for(const[tx,tz]of[[-3.6,.25],[-2.9,.05],[-1.5,.15],[1.2,.1],[2.6,.2],[3.5,.05],[-.2,.3]]){const ty=3.35+(.5-tz)*.2;tube([[tx,ty,vz+VD/2*.93+tz*.1],[tx,ty+.45,vz+VD/2*.93+tz*.1]],[.16,.01],hex('#22402a'),[1,16],{n:6});tube([[tx,ty+.3,vz+VD/2*.93+tz*.1],[tx,ty+.85,vz+VD/2*.93+tz*.1]],[.12,.01],hex('#2c5232'),[1,16],{n:6})}
+  for(const xs of[-3.3,-2.0,-.8,.8,2.0,3.3]){const pts=[];for(let k=0;k<5;k++)pts.push([xs*VS[k]*(1-k*.07),VY[k]+.03,vz+VD/2*VS[k]+.04]);tube(pts,.07,hex('#2e2826'),[5,9.2],{n:5})}
+  for(const[xs,sd]of[[-2.6,1],[-.3,2],[1.5,3],[3.0,4]]){const pts=[];for(let k=0;k<5;k++)pts.push([xs*VS[k]*(1-k*.04)+Math.sin(k*1.7+sd)*.12,VY[k]+.05,vz+VD/2*VS[k]+.07]);tube(pts,[.13,.11,.09,.07,.05],hex('#ff6a1a'),[2,23],{n:6});tube(pts.map(p=>[p[0],p[1],p[2]+.03]),.035,hex('#ffc050'),[2,23.5],{n:5})}
   sign('LAVA ROCK TAVERN',0,2.35,5.6,.62,.05,{bg:'#8a2018',ink:'#f3dc8f',trim:'#f0b050'});
   win(-2.3,.95,1.5,1.05,0,{trim:'#5a3a24',glass:'#2c2228'});tube([[-2.8,1.15,.08],[-2.55,1.75,.08],[-2.3,1.2,.08],[-2.05,1.75,.08],[-1.8,1.15,.08]],.04,hex('#ff7a2a'),[2,23.5],{n:5});
   win(2.3,.95,1.5,1.05,0,{trim:'#5a3a24',glass:'#2c2834'});sign('COLD BEER',2.3,1.3,1.2,.3,.08,{bg:'#e8f0f4',ink:'#2a5aa8',trim:null,font:'block'});
   door(0,1.0,2.1,0,'#7a3a22',{port:1,trim:'#5a3a24'});barrel(-3.7,.45,.9);sqCarve(3.7,.4,.62,-.3);
-  for(const s of[-1,1]){for(let k=0;k<5;k++){const a=k/4,y=3.3+a*2.4,hw=(HW+.45)*(1-a*.78);tube([[s*(hw-.3),y,.9-a*.6],[s*(hw*.55),y+.5,.2-a*.4]],.09,hex('#2a2624'),[5,9.2],{n:6})}for(let i=0;i<3;i++)tube([[s*(1.3+i*.9),3.4+i*.15,.55],[s*(.8+i*.5),5.2+i*.1,-.6]],.045,hex('#ff8a2a'),[2,23],{n:5})}
   for(const s of[-1,1]){cgTorch(s*1.3,.8);box(s*(HW-.1),0,.05,.45,3.4,.5,hex('#2a2624'),[5,9.1]);for(let i=0;i<6;i++)ell(s*(HW-.1),.3+i*.55,.35,.26,.16,.1,hex(['#4a4440','#3a3632','#5e5650'][i%3]),[5,9.2],{n:8,k:6})}
   for(const x of[-2.3,2.3])box(x,.62,.14,1.62,.08,.12,hex('#3a2418'),[3,17]);cgWood(-3.2,.9,3,4,.5);cgBoulder(3.2,.9,.3);cgBoulder(3.6,1.0,.18,'#3a3632');cgBoulder(-3.9,1.1,.22);
-  box(0,0,.7,2.2,.12,.8,hex('#6a645e'),[5,9]);box(0,.12,.95,1.6,.12,.4,hex('#7a746e'),[5,9]);ell(0,4.1,-D/2+.1,.9,.5,.5,hex('#e0641e'),[2,23],{n:10,k:6});for(let i=0;i<5;i++)ell(-.8+i*.4,3.3+(i%2)*.1,.4,.1,.12,.08,hex('#ffb040'),[2,23.5],{n:6,k:5});CW.push([0,3.05,1.6,.5,.45])});
+  box(0,0,.7,2.2,.12,.8,hex('#6a645e'),[5,9]);box(0,.12,.95,1.6,.12,.4,hex('#7a746e'),[5,9]);ell(0,3.0,-D/2+3.6,.01,.01,.01,hex("#e0641e"),[2,23],{n:10,k:6});for(let i=0;i<5;i++)ell(-.8+i*.4,3.3+(i%2)*.1,.4,.1,.12,.08,hex('#ffb040'),[2,23.5],{n:6,k:5});CW.push([0,3.05,1.6,.5,.45])});
 
 // Cougar Motel: two rooms under one long log roof, the carved Bigfoot holding VACANCY
 bld('cg_motel',5,3,()=>{const HW=3.4,D=3.2;roofPal(['#2c4a34','#3e5a40','#22382a']);
