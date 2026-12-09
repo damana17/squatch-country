@@ -36,8 +36,8 @@ const CM_POT=(x,y,r,sc)=>rmOnce(x,y,sc,W_=>{rmShadow(W_/2,16,W_/2,1.4);RR('#6a4a
 const CM_ROCKER=(x,y,r,sc)=>rmOnce(x,y,sc,W_=>{rmShadow(W_/2,15.4,W_/2,1.2);LN('#4a2e1a',1.1,[[3,15],[8,13],[13,15]]);RR('#8a6238',3.6,5,8.8,2.6,.8,.25);RR('#7a5230',3.4,-4,2.4,12,.8,.25);RR('#7a5230',10.2,-3,2.4,11,.8,.25);for(let i=0;i<4;i++)LN('#9a7242',.5,[[6,-3+i*2.2],[11,-3+i*2.2]]);RR('#a85a3a',4.4,3.6,7.2,2.4,1,.15)});
 const CM_GBOOK=(x,y,r,sc)=>rmOnce(x,y,sc,W_=>{rmShadow(W_/2,16,W_/2+1,1.4);RR('#5a3a22',1,5,W_-2,11,.6,.3);RR('#b88a52',-.4,1.6,W_+.8,4,.8,.25);RR('#f4ecd8',W_/2-5,-3.6,10,5.8,.3,.2);LN('#8a6238',.4,[[W_/2,-3.6],[W_/2,2.2]]);for(let i=0;i<3;i++)LN('#3a3a3a',.3,[[W_/2-4,-2+i*1.6],[W_/2-1,-2+i*1.6]]);RR('#7a2a22',W_/2+6,-1,1,5,.2,.1);E('#f4f0e4',W_-6,-1,2.2,2.2,0,.15);E('#d8b050',W_-6,-1.2,1.6,1.6,0,0);LN('#6a4a2a',.6,[[3,-6],[3,2]]);E('#ffe6a0',3,-7,2.4,2.4,0,.2)});
 Object.assign(SCN,{
-  camp_lodge:{name:'Your lodge',kind:'hall',town:'Cougar',rows:["#################","#FFFFFF..ww.cccc#","#...............#","#.KKKKKK.....DD.#","#...............#","#bb.......TTTTT.#","#bb.............#","#...sss.....CC..#","#...............#","########EE#######"],floor:['#b08456','#a67b4e'],wall:'#8a5c38',
-    fin:{floor:'wide',floorCol:['#74583a','#664d32'],wall:'log',wallCol:'#4f3420',trim:'#1f3a3a',mat:'#7a2e1e',decor:[['rug',5,5,7,3,'#7a2e1e','#f0dca0'],['window',6,0,2,'#1f3a3a','trees'],['trophy',9,0,1,'#4a2e1a'],['lamp',12,0,1],['lamp',1,4,1]],dim:.16,glow:[[3,1.6,5,'255,217,122'],[12,3,3.4,'255,217,122'],[2,6,3.2,'255,217,122'],[8,5,4,'255,226,150']]},
+  camp_lodge:{name:'Your lodge',kind:'hall',town:'Cougar',rows:["#################","#FFFFFF.....cccc#","#...............#","#.KKKKKK.....DD.#","#...............#","#bb.......TTTTT.#","#bb.............#","#...sss.....CC..#","#.............ww#","########EE#######"],floor:['#b08456','#a67b4e'],wall:'#8a5c38',
+    fin:{floor:'wide',floorCol:['#74583a','#664d32'],wall:'log',wallCol:'#4f3420',trim:'#1f3a3a',mat:'#7a2e1e',decor:[['rug',5,5,7,3,'#7a2e1e','#f0dca0'],['lamp',11.5,0,1],['lamp',1,4,1]],dim:.16,glow:[[3,1.6,5,'255,217,122'],[12,3,3.4,'255,217,122'],[2,6,3.2,'255,217,122'],[8,5,4,'255,226,150']]},
     spots:{F:['Warm up by the fire','cmfire'],K:['Cook','cmcook'],b:['Sleep (the day ends)','cmsleep'],T:['Study the camp plan','cmplan'],D:['Decorate the house','cmdeco'],C:['Open the storage chest','cmstore'],w:['Change clothes','cmward'],c:['Look over the corkboard','cmcork'],s:['Sit a spell','cmsit']},
     npc:[],furn:{F:CM_FIRE,K:CM_KITCHEN,b:CM_BED,T:CM_TABLE,D:CM_DESK,C:CM_CHEST,w:CM_WARD,c:CM_CORK,s:CM_SOFA}},
   camp_shop:{name:'Workshop',kind:'hall',town:'Cougar',rows:["##############","#WWWWWW.SS.VV#","#............#","#............#","#LLLL........#","#............#","######EE######"],floor:['#8a7a62','#7e6e58'],wall:'#6a4a2a',
@@ -75,7 +75,7 @@ campUse=function(b){if(b.left>0)return _campUse(b);const sc={cabin:'camp_lodge',
 /* ---------- decorating: what you put up in the Decorate menu shows in the walk-in rooms ---------- */
 // slot positions in tiles: wall items hang on the back wall, furn stands on the floor (anchor = its feet), rug is centered
 const CAMP_SLOTS={
-  camp_lodge:{room:'living',k:30,wall:[[7.1,1.15],[11.1,1.15],[2.2,3.3],[16.2,3.0]],furn:[[9.5,8.6],[15,6.6],[2.2,8.6]],corner:[15.8,8.4],shelf:[13.7,3.05],rug:[8.5,5.6],ceil:[8.5,.15],sx:17.8,sy:22,tw:18,th:9.5},
+  camp_lodge:{room:'living',k:30,wall:[[7.9,1.15],[9.4,1.15],[10.9,1.15],[5.6,1.35],[16.2,3.0],[16.2,4.5],[.8,3.2],[16.2,6.0]],furn:[[9.5,8.6],[15,6.6],[2.2,8.6]],corner:[15.8,8.4],shelf:[13.7,3.05],rug:[8.5,5.6],ceil:[8.5,.15],sx:17.8,sy:22,tw:18,th:9.5},
   camp_guest:{room:'guest',k:30,wall:[[6.8,1.15],[10.6,1.15],[3.3,1.15],[10.9,3.2]],furn:[[9.6,4.8],[2.6,3.4],[10.2,3.0]],corner:[10.4,5.8],shelf:[8.6,2.6],rug:[6,3.6],ceil:[6,.15],sx:26.7,sy:32,tw:12,th:6.5}
 };
 function campHomeDecor(sc,ox,oy){
