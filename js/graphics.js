@@ -16,6 +16,11 @@ function SHD(x,y,rx,ry){const a=pc.globalAlpha;pc.globalAlpha=a*.3;pc.fillStyle=
 
 /* ---------- watercolor ground ---------- */
 // Each trail as one smooth, gently wandering path: soft dirt edges, a worn tread down the middle, a few pebbles and roots
+// a trail point is wet when it sits on water or a footbridge tile; the dirt stops at the bank and a footbridge carries it across
+const trailWet=(x,y)=>{const ix=Math.floor(x),iy=Math.floor(y);return ix>=0&&iy>=0&&ix<W&&iy<H&&(TBR.has(iy*W+ix)||WATER(at(ix,iy)))};
+function trailSplit(pts){const runs=[],br=[];let cur=[],last=null,wet=false;
+  for(const q of pts){if(trailWet(q[0],q[1])){if(cur.length){runs.push(cur);cur=[]}if(!wet){wet=true;br.push([last,null])}}else{if(wet){wet=false;br[br.length-1][1]=q}cur.push(q);last=q}}
+  if(cur.length)runs.push(cur);return{runs,br:br.filter(b=>b[0]&&b[1])}}
 function trailPts(pts){const out=[];for(let i=0;i<pts.length-1;i++){const[ax,ay]=pts[i],[bx_,by_]=pts[i+1],L=Math.hypot(bx_-ax,by_-ay)||1,nx=-(by_-ay)/L,ny=(bx_-ax)/L,n=Math.max(2,Math.ceil(L/1.5));
   for(let k=0;k<n;k++){const t=k/n,x=ax+(bx_-ax)*t,y=ay+(by_-ay)*t,w=(vnoise(x*.35,y*.35)-.5)*(pts.camp?.25:.9)*(i===0&&k===0?0:1);out.push([x+.5+nx*w,y+.5+ny*w])}}
   const e=pts[pts.length-1];out.push([e[0]+.5,e[1]+.5]);return out}
@@ -24,16 +29,31 @@ function trailPath(gc,pts,tx0,ty0,S_){gc.beginPath();const X=p_=>(p_[0]-tx0)*S_,
   for(let i=1;i<pts.length-1;i++){const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;gc.quadraticCurveTo(X(pts[i]),Y(pts[i]),(mx-tx0)*S_,(my-ty0)*S_)}
   const l=pts[pts.length-1];gc.lineTo(X(l),Y(l))}
 function drawTrails(gc,tx0,ty0,S_,snow){
-  if(!trailCache||trailCache.src!==TRAILS)trailCache={src:TRAILS,list:TRAILS.map(t=>{const r=trailPts(t);r.w=t.w||1;r.camp=t.camp;return r})};
+  if(!trailCache||trailCache.src!==TRAILS)trailCache={src:TRAILS,list:TRAILS.map(t=>{const r=trailPts(t);r.w=t.w||1;r.camp=t.camp;const sp=trailSplit(r);r.runs=sp.runs;r.br=sp.br;return r})};
   gc.lineCap='round';gc.lineJoin='round';
   const layers=snow?[[.8,'#9fb0c6',1],[.68,'#dfe6ee',1],[.22,'#c6d2e0',1]]:[[.8,'#33212c',1],[.735,'#c88c4c',1],[.63,'#e0a860',1],[.3,'#e8b46c',1]];
   // camp walks are raked gravel with a timber edge, not dirt
   const gravel=snow?layers:[[1,'#33212c',1],[.92,'#a8987c',1],[.78,'#ccbc9c',1],[.3,'#dacdb0',1]];
-  for(const pts of trailCache.list)for(const[w,col,a]of(pts.camp?gravel:layers)){gc.globalAlpha=a;gc.strokeStyle=col;gc.lineWidth=w*S_*pts.w;trailPath(gc,pts,tx0,ty0,S_);gc.stroke()}
+  for(const pts of trailCache.list)for(const[w,col,a]of(pts.camp?gravel:layers)){gc.globalAlpha=a;gc.strokeStyle=col;gc.lineWidth=w*S_*pts.w;for(const run of pts.runs){trailPath(gc,run,tx0,ty0,S_);gc.stroke()}}
   if(!snow)for(const pts of trailCache.list)if(pts.camp){for(let i=0;i<pts.length;i++)for(let k=0;k<3;k++){const[x,y]=pts[i],h=hash(Math.floor(x*7)+k*13,Math.floor(y*7)),h2=hash(i+k*31,11);gc.fillStyle=h<.5?'#7e7666':'#d8d0bc';gc.fillRect((x-tx0+(h-.5)*.55*pts.w)*S_,(y-ty0+(h2-.5)*.55*pts.w)*S_,S_*.05,S_*.05)}}
-  else for(let i=0;i<pts.length;i++){const[x,y]=pts[i],h=hash(Math.floor(x*3),Math.floor(y*3));if(h<.35){gc.globalAlpha=.7;gc.strokeStyle='#3c2c2c';gc.lineWidth=Math.max(.6,S_*.016);gc.beginPath();gc.ellipse((x-tx0+(h-.17)*.9)*S_,(y-ty0+(hash(i,7)-.5)*.4)*S_,S_*.045,S_*.028,0,h*9,h*9+4.4);gc.stroke()}
+  else for(let i=0;i<pts.length;i++){const[x,y]=pts[i];if(trailWet(x,y))continue;const h=hash(Math.floor(x*3),Math.floor(y*3));if(h<.35){gc.globalAlpha=.7;gc.strokeStyle='#3c2c2c';gc.lineWidth=Math.max(.6,S_*.016);gc.beginPath();gc.ellipse((x-tx0+(h-.17)*.9)*S_,(y-ty0+(hash(i,7)-.5)*.4)*S_,S_*.045,S_*.028,0,h*9,h*9+4.4);gc.stroke()}
     else if(h>.93){gc.globalAlpha=1;gc.globalAlpha=.6;gc.strokeStyle='#5a3424';gc.lineWidth=Math.max(.6,S_*.022);gc.beginPath();gc.moveTo((x-tx0-.3)*S_,(y-ty0)*S_);gc.quadraticCurveTo((x-tx0)*S_,(y-ty0-.12)*S_,(x-tx0+.3)*S_,(y-ty0+.05)*S_);gc.stroke()}}
   gc.globalAlpha=1}
+// A footbridge: a narrow plank deck with a rail and posts on each side, running along the trail from bank to bank
+function drawFootbridges(gc,tx0,ty0,S_,snow){if(!trailCache)return;
+  const C=snow?{ol:'#5a6a82',deck:'#e2e8ef',p1:'#cfd8e2',p2:'#f0f4f8',gap:'#8a98ab',rail:'#b4c0d0',post:'#8a98ab',sh:'rgba(40,60,90,.25)'}:{ol:'#2c1a0e',deck:'#a6764a',p1:'#96683e',p2:'#b48454',gap:'#4a2e18',rail:'#7a5230',post:'#4a2e1a',sh:'rgba(10,30,40,.3)'};
+  gc.globalAlpha=1;gc.lineCap='butt';
+  for(const t of trailCache.list)for(const[a,b]of t.br){const ax=(a[0]-tx0)*S_,ay=(a[1]-ty0)*S_,bx_=(b[0]-tx0)*S_,by_=(b[1]-ty0)*S_,L=Math.hypot(bx_-ax,by_-ay);if(L<S_*.3)continue;
+    const dx=(bx_-ax)/L,dy=(by_-ay)/L,nx=-dy,ny=dx,e=S_*.2,x0=ax-dx*e,y0=ay-dy*e,len=L+2*e,hw=S_*.3,P=(u,v)=>[x0+dx*u+nx*v,y0+dy*u+ny*v];
+    const ln=(u0,v0,u1,v1,col,w)=>{const A=P(u0,v0),B=P(u1,v1);gc.strokeStyle=col;gc.lineWidth=Math.max(.6,w);gc.beginPath();gc.moveTo(A[0],A[1]);gc.lineTo(B[0],B[1]);gc.stroke()};
+    gc.fillStyle=C.sh;gc.beginPath();for(const[u,v]of[[0,-hw],[len,-hw],[len,hw],[0,hw]]){const q=P(u,v);gc.lineTo(q[0]+S_*.07,q[1]+S_*.11)}gc.closePath();gc.fill();
+    ln(0,0,len,0,C.ol,hw*2+S_*.08);ln(0,0,len,0,C.deck,hw*2);
+    const n=Math.max(4,Math.round(len/(S_*.16))),pw=len/n;for(let i=0;i<n;i++){ln((i+.5)*pw,-hw,(i+.5)*pw,hw,i%2?C.p1:C.p2,pw*.9);ln(i*pw,-hw,i*pw,hw,C.gap,Math.max(.6,S_*.012))}
+    for(const s of[-1,1])ln(0,s*hw,len,s*hw,C.ol,Math.max(1,S_*.04));
+    for(const u of[S_*.05,len-S_*.05])ln(u,-hw-S_*.05,u,hw+S_*.05,C.ol,S_*.08);
+    for(const s of[-1,1]){const v=s*(hw+S_*.02);ln(S_*.05,v,len-S_*.05,v,C.ol,S_*.075);ln(S_*.05,v,len-S_*.05,v,C.rail,S_*.045);
+      const np=Math.max(2,Math.round(len/(S_*.55))+1);gc.fillStyle=C.post;gc.strokeStyle=C.ol;gc.lineWidth=Math.max(.6,S_*.015);for(let k=0;k<np;k++){const q=P(S_*.05+k*(len-S_*.1)/(np-1),v);gc.beginPath();gc.arc(q[0],q[1],S_*.05,0,6.283);gc.fill();gc.stroke()}}}
+  gc.lineCap='round'}
 function paintPaths(gc,lay,tx0,ty0,S_){
   const snow_=typeof snowOn==='function'&&snowOn();
   if(typeof paintCampGround==='function')paintCampGround(gc,tx0,ty0,S_,snow_);
@@ -115,17 +135,18 @@ function paintGround(c,tx0,ty0,tw,th,S_){
   // trails: one smooth winding dirt path per trail route, under the roads and bridges
   drawTrails(gc,tx0,ty0,S_,snow);
   // roads: one smooth gravel bed with a hard shoulder, traced from how much road is close by
-  if(lay.some((t,i)=>i%3===2&&(t===RD||t===BR))){const isR=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&(map[y*W+x]===RD||map[y*W+x]===BR);
+  if(lay.some((t,i)=>i%3===2&&(t===RD||t===BR))){const isR=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&(map[y*W+x]===RD||(map[y*W+x]===BR&&!TBR.has(y*W+x)));
     for(let by0=0;by0<th;by0+=B)for(let bx0=0;bx0<tw;bx0+=B){const n=Math.min(B,tw-bx0),m=Math.min(B,th-by0),ax=tx0+bx0,ay=ty0+by0,R_=[];for(let y=ay-2;y<ay+m+2;y++)for(let x=ax-2;x<ax+n+2;x++)if(isR(x,y))R_.push(x,y);if(!R_.length)continue;
       const set_=new Set();for(let i=0;i<R_.length;i+=2)set_.add(R_[i+1]*4096+R_[i]);
       const A=groundField(ax,ay,n,m,q,(x,y)=>{let g=0;const fx=Math.floor(x),fy=Math.floor(y);for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(set_.has((fy+dy)*4096+fx+dx)){const u=x-fx-dx-.5,v=y-fy-dy-.5;g+=Math.exp(-(u*u+v*v)*1.39)}let pv=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(at(fx+dx,fy+dy)===PZ)pv=1;return(g-.84)*.8+(pv?0:GWOB(x*.7,y*.7)*.42)}),ox=bx0*S_,oy=by0*S_,lay_=(d,c)=>{gc.fillStyle=c;gc.beginPath();groundTrace(gc,A.map(v=>v+d),n,m,q,ox,oy,S_);gc.fill()};
       gc.globalAlpha=1;lay_(.062,snow?'#6a7898':'#2e2030');lay_(.03,snow?'#dfe5ec':'#bfa884');lay_(-.05,snow?'#e9edf2':'#d4be98');
       // bridges: a plank deck across the water, boards running with the river, a rail on each side
-      let fx_=0,fy_=0,nb=0;for(let y=ay-5;y<ay+m+5;y++)for(let x=ax-5;x<ax+n+5;x++)if(at(x,y)===BR){nb++;fx_+=Math.abs(FLOWX[y*W+x]);fy_+=Math.abs(FLOWY[y*W+x])}
-      if(nb){const D=groundField(ax,ay,n,m,q,(x,y)=>{let g=0;const fx=Math.floor(x),fy=Math.floor(y);for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const t=at(fx+dx,fy+dy);if(t!==BR&&t!==RD)continue;const u=x-fx-dx-.5,v=y-fy-dy-.5;g+=Math.exp(-(u*u+v*v)*1.39)*(t===BR?1:-1)}return g}),mn=(d,e)=>A.map((v,i)=>Math.min(v+d,D[i]*.6+e)),tr=(F_,c_)=>{gc.fillStyle=c_;gc.beginPath();groundTrace(gc,F_,n,m,q,ox,oy,S_);gc.fill()};
+      let fx_=0,fy_=0,nb=0;for(let y=ay-5;y<ay+m+5;y++)for(let x=ax-5;x<ax+n+5;x++)if(at(x,y)===BR&&!TBR.has(y*W+x)){nb++;fx_+=Math.abs(FLOWX[y*W+x]);fy_+=Math.abs(FLOWY[y*W+x])}
+      if(nb){const D=groundField(ax,ay,n,m,q,(x,y)=>{let g=0;const fx=Math.floor(x),fy=Math.floor(y);for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const t=at(fx+dx,fy+dy);if((t!==BR&&t!==RD)||(t===BR&&TBR.has((fy+dy)*W+fx+dx)))continue;const u=x-fx-dx-.5,v=y-fy-dy-.5;g+=Math.exp(-(u*u+v*v)*1.39)*(t===BR?1:-1)}return g}),mn=(d,e)=>A.map((v,i)=>Math.min(v+d,D[i]*.6+e)),tr=(F_,c_)=>{gc.fillStyle=c_;gc.beginPath();groundTrace(gc,F_,n,m,q,ox,oy,S_);gc.fill()};
         tr(mn(.14,.1),'#2c1a0e');tr(mn(.08,.06),snow?'#e6ebf0':'#8a5c34');tr(mn(-.04,.03),'#3a2414');const dk=mn(-.1,0);gc.save();gc.beginPath();groundTrace(gc,dk,n,m,q,ox,oy,S_);gc.clip();gc.fillStyle=snow?'#dde3ea':'#a6764a';gc.fillRect(ox,oy,n*S_,m*S_);
         const hz=fx_>fy_;for(let k=0;k<(hz?m:n)*4;k++){const u=(hz?oy:ox)+k*S_/4,id=(hz?ay:ax)*4+k;gc.fillStyle=snow?(h3(id,7,1)<.4?'#eef2f6':'#d2dae4'):['#a6764a','#96683e','#b48454'][Math.floor(h3(id,3,2)*3)];hz?gc.fillRect(ox,u,n*S_,S_/4):gc.fillRect(u,oy,S_/4,m*S_);gc.fillStyle=snow?'#9aa8ba':'#5a3a20';const lw=Math.max(S_===chunkS?PX:1,S_*.03);hz?gc.fillRect(ox,u,n*S_,lw):gc.fillRect(u,oy,lw,m*S_)}
         gc.restore()}}}
+  drawFootbridges(gc,tx0,ty0,S_,snow);
   paintPaths(gc,lay,tx0,ty0,S_);
   for(let i=0;i<lay.length;i+=3){const x=lay[i],y=lay[i+1];if(x<tx0-1||y<ty0-1||x>tx0+tw||y>ty0+th)continue;const raw=map[y*W+x],t=lay[i+2],ox=(x-tx0)*S_,oy=(y-ty0)*S_,hh=k=>h3(x,y,k+20);
     const dab=(c,u,v,r,a)=>{gc.globalAlpha=a;gc.fillStyle=c;gc.beginPath();gc.arc(ox+u*S_,oy+v*S_,Math.max(S_===chunkS?PX*.6:0,r*S_),0,6.283);gc.fill()};

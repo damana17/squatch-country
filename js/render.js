@@ -21,21 +21,23 @@ function render(){
     if(bait){bx=bait.x*ts+ox-5*p;by=bait.y*ts+oy-6*p;fl=false;fw=10;RR('#f2a0c0',0,0,10,6,.8);E('#c9893a',3,3,1.3,1.3,0,0);E('#c9893a',7,3,1.3,1.3,0,0)}
   }
   const L=[],px=pl.x,py=pl.y;
+  // A walker beside a building (not behind it) is in front of its porch, stairs and eaves, even level with its upper rows
+  const sortY=(x,y)=>{let r=y;for(const b of BLDGS){const by=b.y+b.h;if(y>b.y+.4&&y<by&&x>b.x-3&&x<b.x+b.w+3&&(x<b.x-.1||x>b.x+b.w+.1)&&by+.02>r)r=by+.02}return r};
   for(let y=Math.max(0,y0-1);y<=Math.min(H-1,y1+6);y++)for(let x=Math.max(0,x0-2);x<=Math.min(W-1,x1+2);x++){const u_=UND[y*W+x];if(u_||map[y*W+x]===TR)L.push({y:y+(map[y*W+x]===TR?1:.8),tr:1,x,ty:y})}
   if(S){
     for(const o of OBJ)if(o.x>x0-8&&o.x<x1+8&&o.y>y0-3&&o.y<y1+(o.t==='bldg'?9:6))L.push({y:o.y,f:()=>drawObj(o,o.x*ts+ox,o.y*ts+oy)});
     for(const c_ of S.cams||[])if(c_.x>x0-2&&c_.x<x1+2&&c_.y>y0-2&&c_.y<y1+3)L.push({y:c_.y+.05,f:()=>{const sx=c_.x*ts+ox,sy=c_.y*ts+oy;bx=sx-3*p;by=sy-12*p;fl=false;fw=6;RR('#3a4a2a',0,0,6,7,1);RR('#5a6a3a',.6,.6,4.8,5.8,.8,0);E('#111',3,3,1.3,1.3,0,0);E('#6a8ab0',2.7,2.7,.4,.4,0,0);if(Math.floor(T*2)%3===0)E('#ff3030',5,.9,.35,.35,0,0);LN('#2a2a2a',.4,[[0,2],[-1,2.4]])}});
-    if(questsOn()){for(const n of npcs)if(n.x>x0-2&&n.x<x1+2&&n.y>y0-2&&n.y<y1+3)L.push({y:n.y,f:()=>drawNPC(n,n.x*ts+ox,n.y*ts+oy)});for(const m of qMarks)if(m.x>x0-2&&m.x<x1+2&&m.y>y0-2&&m.y<y1+3)L.push({y:m.y,f:()=>drawQMark(m,m.x*ts+ox,m.y*ts+oy)});for(const m of rqMarks)if(m.x>x0-2&&m.x<x1+2&&m.y>y0-2&&m.y<y1+3)L.push({y:m.y,f:()=>drawLost(m,m.x*ts+ox,m.y*ts+oy)});if(biscuit)L.push({y:biscuit.y,f:()=>drawBiscuit(biscuit.x*ts+ox,biscuit.y*ts+oy)})}
+    if(questsOn()){for(const n of npcs)if(n.x>x0-2&&n.x<x1+2&&n.y>y0-2&&n.y<y1+3)L.push({y:sortY(n.x,n.y),f:()=>drawNPC(n,n.x*ts+ox,n.y*ts+oy)});for(const m of qMarks)if(m.x>x0-2&&m.x<x1+2&&m.y>y0-2&&m.y<y1+3)L.push({y:m.y,f:()=>drawQMark(m,m.x*ts+ox,m.y*ts+oy)});for(const m of rqMarks)if(m.x>x0-2&&m.x<x1+2&&m.y>y0-2&&m.y<y1+3)L.push({y:m.y,f:()=>drawLost(m,m.x*ts+ox,m.y*ts+oy)});if(biscuit)L.push({y:biscuit.y,f:()=>drawBiscuit(biscuit.x*ts+ox,biscuit.y*ts+oy)})}
     for(const o of PROPS)if(o.x>x0-2&&o.x<x1+2&&o.y>y0-2&&o.y<y1+3)L.push({y:o.y,f:()=>drawProp(o,o.x*ts+ox,o.y*ts+oy)});
     for(const o of storyObjs())if(o.x>x0-3&&o.x<x1+3&&o.y>y0-3&&o.y<y1+4)L.push({y:o.y,f:()=>drawStoryObj(o,o.x*ts+ox,o.y*ts+oy)});
     for(const a of animals)if(a.x>x0-2&&a.x<x1+2&&a.y>y0-2&&a.y<y1+3)L.push({y:a.y,f:()=>{drawAnimal(a,a.x*ts+ox,a.y*ts+oy);drawAlert(a,a.x*ts+ox,a.y*ts+oy)}});
-    if(dogActive())L.push({y:dogP.y,f:()=>drawDog(dogP.x*ts+ox,dogP.y*ts+oy)});
+    if(dogActive())L.push({y:sortY(dogP.x,dogP.y),f:()=>drawDog(dogP.x*ts+ox,dogP.y*ts+oy)});
     if(rivalOn()&&S.rival&&S.rival.away<=0){const R_=S.rival;L.push({y:R_.y,f:()=>{drawRival(R_.x*ts+ox,R_.y*ts+oy);if(R_.down<=0)drawDrone(R_.x*ts+ox,R_.y*ts+oy)}})}
     if(FL&&FL.stage==='warn')for(const[fx,fy,sc]of[[24,19,1],[25.6,19.6,.6],[22.6,20,.55]])L.push({y:fy,f:()=>{const op=p;p=op*sc;drawSquatch({fx:1,sp:0,anim:0},fx*ts+ox,fy*ts+oy);p=op}});
     if(sq)L.push({y:sq.y,f:()=>drawSquatch(sq,sq.x*ts+ox,sq.y*ts+oy)});
     if(mode!=='truck'&&act()!==1)L.push({y:S.truck.y,f:()=>drawTruck(S.truck.x*ts+ox,S.truck.y*ts+oy,S.truck.h,S.dirt)});
     if(mode!=='canoe'&&!S.canoeOnTruck&&act()!==1)L.push({y:S.canoe.y-.5,f:()=>drawCanoe(S.canoe.x*ts+ox,S.canoe.y*ts+oy,1,0,false)});
-    L.push({y:py,f:()=>{const sx=px*ts+ox,sy=py*ts+oy;
+    L.push({y:sortY(px,py),f:()=>{const sx=px*ts+ox,sy=py*ts+oy;
       if(mode==='truck')drawTruck(sx,sy,S.truck.h,S.dirt);
       else if(mode==='canoe')drawCanoe(sx,sy,pl.dx,pl.dy,true);
       else if(mode==='sit'){drawPerson(sx,sy+5*p,'r',0,lookOpts());if(pl.burn)drawBurnStick(sx,sy,ox,oy);bx=sx-9*p;by=sy-5*p;fl=false;fw=18;RR('#6b4423',0,0,18,5,2.2);LN('#8a5a33',.5,[[1,1.2],[17,1.2]],.7);E('#c9a060',.9,2.5,.9,2.5);if(pl.sip>0){bx=sx-6*p;by=sy-17*p;fw=12;RR('#c9d0d8',8,pl.sip>1.8?-3:4,2.2,3.6,.6);RR('#2e5fa8',8,pl.sip>1.8?-2:5,2.2,1.2,.3,0)}}

@@ -43,18 +43,18 @@ function mCamp(kind){
     box(0,aby-.1,dz+.06,.5,.22,.08,hex('#d8c8a0'),[0,12]);
     cSign(-.02,'',0,3.1,2.7,.5,'#3a2414');
     box(2.9,.1,.0,.9,.34,.7,lg[1],[3,17]);cStack(-HW-.1,-.5,3,4,.5);
-    // cellar: slanted storm doors against the west end
-    if(AD.includes('C')){const x0=-HW-.12,x1=-HW-1.95,zc=-2.5,zh=.9,yh=1.0,yl=.32,stn=Cc('stone');
-      for(const sg of[-1,1])for(let q=0;q<7;q++){const xa=x0-(q+.5)*(x0-x1)/7,hh=yh+(yl-yh)*(q+.5)/7;box(xa,0,zc+sg*(zh+.08),(x0-x1)/7+.02,hh,.2,mulc(pickc(stn,R()),.9),[0,9+q*.04],{b:.03})}
-      box((x0+x1)/2-.1,0,zc,x0-x1+.1,.12,zh*2+.4,stn[2],[0,9]);box(x1-.12,0,zc,.2,yl+.02,zh*2,hex('#4a3a2a'),[4,17]); // sill and front plank
+    // cellar: slanted storm doors against the east end (the west side is the camp road), wood stack stays west
+    if(AD.includes('C')){const sg0=1,x0=sg0*(HW+.12),x1=sg0*(HW+1.95),zc=-2.5,zh=.9,yh=1.0,yl=.32,stn=Cc('stone'),QQ=(a,b,c,d,col,m)=>Q(d,c,b,a,col,m),ax=Math.abs(x0-x1);
+      for(const sg of[-1,1])for(let q=0;q<7;q++){const xa=x0-(q+.5)*(x0-x1)/7,hh=yh+(yl-yh)*(q+.5)/7;box(xa,0,zc+sg*(zh+.08),ax/7+.02,hh,.2,mulc(pickc(stn,R()),.9),[0,9+q*.04],{b:.03})}
+      box((x0+x1)/2+sg0*.1,0,zc,ax+.1,.12,zh*2+.4,stn[2],[0,9]);box(x1+sg0*.12,0,zc,.2,yl+.02,zh*2,hex('#4a3a2a'),[4,17]); // sill and front plank
       for(const z0 of[zc-zh+.02,zc+.04]){const z1=z0+zh-.06;
-        Q([x1,yl+.04,z1],[x0,yh+.04,z1],[x0,yh+.04,z0],[x1,yl+.04,z0],hex('#6a4a2c'),[4,17]);
-        for(let k=1;k<5;k++){const zz=z0+(z1-z0)*k/5;Q([x1,yl+.062,zz+.012],[x0,yh+.062,zz+.012],[x0,yh+.062,zz-.012],[x1,yl+.062,zz-.012],hex('#2e1e12'),[0,17])}
+        QQ([x1,yl+.04,z1],[x0,yh+.04,z1],[x0,yh+.04,z0],[x1,yl+.04,z0],hex('#6a4a2c'),[4,17]);
+        for(let k=1;k<5;k++){const zz=z0+(z1-z0)*k/5;QQ([x1,yl+.062,zz+.012],[x0,yh+.062,zz+.012],[x0,yh+.062,zz-.012],[x1,yl+.062,zz-.012],hex('#2e1e12'),[0,17])}
         for(const t of[.18,.78]){const xa=lerp(x1,x0,t),ya=lerp(yl,yh,t)+.07;box(xa,ya,(z0+z1)/2,.14,.03,z1-z0-.02,hex('#2a2a2c'),[0,19])}}
-      ell(x1+.28,yl+.2,zc,.05,.05,.05,hex('#d8b050'),[0,19],{n:6,k:5});box(x0-.2,yh+.02,zc,.06,.08,.12,hex('#2a2a2c'),[0,19]);
-      for(let q=0;q<3;q++)box(x1-.32-q*.26,0,zc,.28,.1+(2-q)*.0,zh*1.6,mulc(stn[1],.9+q*.04),[0,9]);}
+      ell(x1-sg0*.28,yl+.2,zc,.05,.05,.05,hex('#d8b050'),[0,19],{n:6,k:5});box(x0+sg0*.2,yh+.02,zc,.06,.08,.12,hex('#2a2a2c'),[0,19]);
+      for(let q=0;q<3;q++)box(x1+sg0*(.32+q*.26),0,zc,.28,.1,zh*1.6,mulc(stn[1],.9+q*.04),[0,9]);}
     // hot tub: a round cedar tub east of the porch, steaming
-    if(AD.includes('H')){const tx=HW+2.6,tz=-2.4,Rt=1.0,N=20,cedar=['#8a5a34','#7a4e2c','#96663c','#6e4628'];
+    if(AD.includes('H')){const tx=HW+(AD.includes('C')?4.6:2.6),tz=-2.4,Rt=1.0,N=20,cedar=['#8a5a34','#7a4e2c','#96663c','#6e4628'];
       for(let i=0;i<5;i++)box(tx,.0,tz+.08,2.9,.08,2.9,hex('#5a4028'),[4,17],{b:.0}); // low deck
       for(let i=0;i<N;i++){const a=i/N*6.2832,px=tx+Math.cos(a)*Rt,pz=tz+Math.sin(a)*Rt;tube([[px,.08,pz],[px,.5,pz],[px,.92,pz]],[.15,.17,.155],hex(cedar[i%4]),[4,17+i*.05],{n:6})}
       for(const hy of[.22,.68])for(let i=0;i<N;i++){const a0=i/N*6.2832,a1=(i+1)/N*6.2832,r=Rt+.12;tube([[tx+Math.cos(a0)*r,hy,tz+Math.sin(a0)*r],[tx+Math.cos(a1)*r,hy,tz+Math.sin(a1)*r]],.035,hex('#3a3a3e'),[0,19],{n:5})}
@@ -64,16 +64,18 @@ function mCamp(kind){
       box(tx-Rt-.5,0,tz+.5,.5,.4,.4,hex('#8a5a34'),[4,17]);box(tx-Rt-.5,.4,tz+.5,.54,.06,.44,hex('#a8743e'),[4,17]); // stool
       tube([[tx+1.3,.08,tz-.2],[tx+1.3,1.2,tz-.2]],.04,hex('#5a3a20'),[4,17],{n:5});box(tx+1.3,.95,tz-.2,.04,.3,.5,hex('#e8e0cc'),[0,11]); // towel post
       for(const[dx,dy,dz,r]of[[-.3,1.05,.1,.14],[.1,1.28,-.1,.18],[-.1,1.58,.05,.16],[.2,1.85,.0,.12]])ell(tx+dx,dy,tz+dz,r,r*.8,r,hex('#dbe6ea'),[0,10],{n:10,k:7,lump:.4,fq:2})}
-    // lookout tower: a small log cab on the roof ridge with a window and a hip roof
-    if(AD.includes('T')){const cx=1.5,cz=-2.8,by=RH-.35,hw=1.1,hd=1.0;box(cx,by,cz,2.2,1.9,2.0,lg[1],[3,17]);
-      for(let i=0;i<6;i++){const yy=by+.12+i*.3;box(cx,yy,cz+1.02,2.24,.14,.1,mulc(pickc(lg,R()*.7),.95),[3,17]);tube([[cx-hw-.1,yy+.1,cz+hd+.06],[cx-hw-.1,yy+.1,cz+hd-.1]],.1,pickc(lg,R()),[6,17],{n:8,capc:Cc('cut')});tube([[cx+hw+.1,yy+.1,cz+hd+.06],[cx+hw+.1,yy+.1,cz+hd-.1]],.1,pickc(lg,R()),[6,17],{n:8,capc:Cc('cut')})}
-      cWin(cz+1.03,cx,by+.55,1.3,.9,{glass:'#5a6f6a',box:1});
-      // small gabled shingle roof like the lodge's, teal rakes, board gable
-      const y0=by+1.9,ov=.45,H=1.15,zA=cz-hd-ov,zB=cz+hd+ov;for(const sg of[-1,1])slopeG(cx+sg*(hw+ov),y0-ov*(H/hw)+.05,zA,cx,y0+H+.05,zA,zB-zA,7,sg*7,8+sg*.1,[0,0,1]);
-      tube([[cx,y0+H+.1,zA],[cx,y0+H+.1,zB+.1]],.075,lg[2],[6,17],{n:8,capc:Cc('cut')});
-      for(let i=0;i<14;i++){const x=lerp(cx-hw,cx+hw,(i+.5)/14),t=1-Math.abs(x-cx)/(hw+.3),hh=t*H+.1;box(x,y0-.15,cz+hd+.02,hw*2/14-.012,hh+.15,.07,mulc(pickc(lg,R()*.6),.92),[4,17])}
-      for(const sg of[-1,1])tube([[cx+sg*(hw+ov+.04),y0-ov*(H/hw)+.0,zB+.02],[cx,y0+H+.08,zB+.02]],.07,T_,[0,11],{n:7});
-      const H2=H;tube([[cx,y0+H2,cz],[cx,y0+H2+.7,cz]],.035,hex('#3a2414'),[3,17],{n:5});T3([cx,y0+H2+.7,cz],[cx+.4,y0+H2+.57,cz],[cx,y0+H2+.45,cz],hex('#c8302a'),[0,14.8])}}
+    // lookout cupola: a small log cab straddling the ridge, window on the front, a four-sided hip roof with a flag
+    if(AD.includes('T')){const cx=0,cz=-2.775,hw=.95,hd=.95,by=RH-1.4,hh=2.3,y1=by+hh;
+      box(cx,by,cz,hw*2,hh,hd*2,lg[1],[3,17]);
+      for(let i=0;i<8;i++){const yy=by+.12+i*.29;box(cx,yy,cz+hd+.02,hw*2+.08,.15,.1,mulc(pickc(lg,R()*.7),.95),[3,17]);box(cx,yy,cz-hd-.02,hw*2+.08,.15,.1,mulc(pickc(lg,R()*.7),.9),[3,17]);for(const sg of[-1,1])for(const zz of[cz-hd,cz+hd])tube([[cx+sg*(hw+.02),yy+.1,zz+.06*Math.sign(zz-cz)],[cx+sg*(hw+.02),yy+.1,zz-.12*Math.sign(zz-cz)]],.1,pickc(lg,R()),[6,17],{n:8,capc:Cc('cut')})}
+      cWin(cz+hd+.04,cx,by+1.0,1.15,.85,{glass:'#5a6f6a',box:1});
+      for(const sg of[-1,1]){box(cx+sg*(hw+.06),by+1.0,cz,.06,.85,.7,hex('#5a6f6a'),[0,10.5]);box(cx+sg*(hw+.08),by+.96,cz,.05,.95,.08,T_,[0,11]);box(cx+sg*(hw+.08),by+1.45,cz,.05,.06,.8,T_,[0,11])}
+      // hip roof
+      const ov=.42,ey=y1-.1,ay=y1+1.35,rc=hex('#3c4548'),C4=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[cx+a*(hw+ov),ey,cz+b*(hd+ov)]),ap=[cx,ay,cz];
+      for(let k=0;k<4;k++){const A=C4[k],B=C4[(k+1)%4];T3(A,B,ap,mulc(rc,.9+.08*(k%2)),[7,12+k*.2]);
+        for(let r=1;r<5;r++){const t=r/5,a1=[A[0]+(ap[0]-A[0])*t,A[1]+(ap[1]-A[1])*t,A[2]+(ap[2]-A[2])*t],b1=[B[0]+(ap[0]-B[0])*t,B[1]+(ap[1]-B[1])*t,B[2]+(ap[2]-B[2])*t];tube([a1,b1],.022,hex('#232a2c'),[0,11],{n:4})}
+        tube([A,B],.07,T_,[0,11],{n:6});tube([A,ap],.05,T_,[0,11],{n:5})}
+      tube([[cx,ay,cz],[cx,ay+.85,cz]],.035,hex('#3a2414'),[3,17],{n:5});T3([cx,ay+.85,cz],[cx+.45,ay+.7,cz],[cx,ay+.52,cz],hex('#c8302a'),[0,14.8])}}
   if(kind==='chest'){const HW=1.1,Z0=-2.5,Z1=-.5,EH=2.1,RH=3.0;const sh=cShell({HW,Z0,Z1,EH,RH,sd:41,openFront:1});
     // pole shed: back wall of boards, posts, split rounds stacked deep
     for(let i=0;i<11;i++)box(lerp(-HW,HW,(i+.5)/11),.3,Z0+.1,HW*2/11-.015,EH-.3,.06,mulc(pickc(lg,R()*.6),.8),[4,17]);

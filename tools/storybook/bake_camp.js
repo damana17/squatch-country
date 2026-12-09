@@ -9,10 +9,11 @@ async function pack(name,list,ext,q){list.sort((a,b)=>b[1].c.height-a[1].c.heigh
  const c=document.createElement('canvas');c.width=MW;c.height=y+rh+2;const g=c.getContext('2d');for(const[n,s]of list)g.drawImage(s.c,meta[n][0],meta[n][1]);await new Promise(k=>c.toBlob(b=>fetch(`/${name}.${ext}`,{method:'POST',body:b}).then(k),'image/'+ext,q));await log(`${name} ${MW}x${c.height} ${list.length}`);return meta}
 (async()=>{const t0=performance.now(),only=new URLSearchParams(location.search).get('o'),GLOW={};
  for(const k of CAMP_KINDS){const n='c_'+k;if(only&&!n.match(only))continue;
+  CAM.cx=/C.*H/.test(k)?1.6:0;   // cellar and hot tub both stick out east: slide the frame so the tub isn't cut off
   const B=bakeRender(()=>{CW.length=0;mCamp(k)},'ink',n);const[ax,ay]=proj([0,0,0]);
   GLOW[n]=CW.map(([x,y,w,h])=>{const a=proj([x-w/2,y,CWZ]),b=proj([x+w/2,y+h,CWZ]);return[Math.round(Math.min(a[0],b[0])-ax),Math.round(Math.min(a[1],b[1])-ay),Math.round(Math.abs(b[0]-a[0])),Math.round(Math.abs(b[1]-a[1]))]});
   const c=inkVar(B,'obj','story');signText(c,n,'paint');put('camp',n,crop(B,c));
   SNOW=1;const c2=inkVar(B,'obj','story');SNOW=0;signText(c2,n,'paint');put('campsnow',n,crop(B,c2));
-  put('campshadow',n,shadow(B));await log(n)}
+  put('campshadow',n,shadow(B));CAM.cx=0;await log(n)}
  const META={};for(const g in GRP)META[g]=await pack(g,GRP[g],g==='campshadow'?'webp':'webp',g==='campshadow'?.8:.9);
  await fetch('/meta.json',{method:'POST',body:JSON.stringify(META)});await fetch('/glow.json',{method:'POST',body:JSON.stringify(GLOW)});await log('done '+Math.round((performance.now()-t0)/1000)+'s')})();
