@@ -45,7 +45,7 @@ Object.assign(SCN,{
     spots:{W:['Use the workbench','cmbench'],S:['Warm your hands at the stove','cmstove'],V:['Hammer on the anvil','cmanvil'],L:['Look over the lumber','cmlumber']},
     npc:[],furn:{W:CM_BENCH,S:CM_STOVE,V:CM_VISE,L:CM_LUMBER}},
   camp_guest:{name:'Guest cabin',kind:'hall',town:'Cougar',rows:["############","#ww.bb..kk.#","#...bb.....#","#..........#","#.r........#","#.....DD...#","#####EE#####"],floor:['#b08456','#a67b4e'],wall:'#8a5c38',
-    fin:{floor:'plank',floorCol:['#b08456','#a67b4e'],wall:'log',wallCol:'#8a5c38',trim:'#3a5a3a',mat:'#3a5a3a',decor:[['rug',3,2,5,3,'#3a5a3a','#d8c080'],['pic',1,0,2,'#a8c8d8','#4a6a3a','boat'],['window',6,0,2,'#3a5a3a','trees'],['trophy',10,0,1,'#8a6238']],dim:.1,glow:[[3,2,3],[9,2,3],[6,4,3.4,'255,226,150']]},
+    fin:{floor:'plank',floorCol:['#b08456','#a67b4e'],wall:'log',wallCol:'#8a5c38',trim:'#3a5a3a',mat:'#3a5a3a',decor:[['rug',3,2,5,3,'#3a5a3a','#d8c080']],dim:.1,glow:[[3,2,3],[9,2,3],[6,4,3.4,'255,226,150']]},
     spots:{w:['Look at the Bigfoot print','cmprint'],b:['Check the bed','cmbed'],k:['Read the guest book','cmgbook'],r:['Rock a while','cmsit'],D:['Decorate the guest cabin','cmdecog']},
     npc:[],furn:{w:CM_WARD,b:CM_BED,k:CM_GBOOK,r:CM_ROCKER,D:CM_DESK}},
   camp_garden:{name:'Greenhouse',kind:'hall',town:'Cougar',rows:["##############","#PPPPPP.PPPPP#","#............#","#............#","#.pppp.......#","#............#","######EE######"],floor:['#a89878','#988868'],wall:'#c8e0e0',
@@ -76,7 +76,7 @@ campUse=function(b){if(b.left>0)return _campUse(b);const sc={cabin:'camp_lodge',
 // slot positions in tiles: wall items hang on the back wall, furn stands on the floor (anchor = its feet), rug is centered
 const CAMP_SLOTS={
   camp_lodge:{room:'living',k:30,wall:[[7.9,1.15],[9.4,1.15],[10.9,1.15],[5.6,1.35],[16.2,3.0],[16.2,4.5],[.8,3.2],[16.2,6.0]],furn:[[9.5,8.6],[15,6.6],[2.2,8.6]],corner:[15.8,8.4],shelf:[13.7,3.05],rug:[8.5,5.6],ceil:[8.5,.15],sx:17.8,sy:22,tw:18,th:9.5},
-  camp_guest:{room:'guest',k:30,wall:[[6.8,1.15],[10.6,1.15],[3.3,1.15],[10.9,3.2]],furn:[[9.6,4.8],[2.6,3.4],[10.2,3.0]],corner:[10.4,5.8],shelf:[8.6,2.6],rug:[6,3.6],ceil:[6,.15],sx:26.7,sy:32,tw:12,th:6.5}
+  camp_guest:{room:'guest',k:30,wall:[[7.0,1.15],[10.5,1.15],[3.5,1.15],[11.2,3.0],[.8,3.0],[11.2,4.5],[.8,4.5],[11.2,5.8]],furn:[[9.6,4.8],[2.6,3.4],[10.2,3.0]],corner:[10.4,5.8],shelf:[8.6,2.6],rug:[6,3.6],ceil:[6,.15],sx:26.7,sy:32,tw:12,th:6.5}
 };
 function campHomeDecor(sc,ox,oy){
   const SL=CAMP_SLOTS[S&&S.scene];if(!SL||!S||!S.home||!S.home.rooms[SL.room]||!roomOpen(SL.room))return;
