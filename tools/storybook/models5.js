@@ -106,6 +106,9 @@ const FACS={crs_aframe:{lamp:1,mat:1},crs_saloon:{lamp:1,lintel:'#4a2e1a'},crs_s
  stb_store:{lamp:1,lintel:'#4a3020'},stb_crane:{lamp:1},stb_canoe:{shut:'#a8342a',box:1,lamp:1},
  hv_store:{lamp:1,lintel:1,mat:1},hv_motel:{shut:'#2e6a8a',box:1,lamp:1},
  ck_hatch:{shut:'#5a2a1e',lamp:1,mat:1},ck_depot:{shut:'#3a2a1e',lamp:1,lintel:1},ck_stilts:{shut:'#3a5a3a',lamp:1},
+ stv_gas:{lamp:1,mat:1},stv_grocery:{lintel:'#2a5a3a',lamp:1,mat:1},stv_diner:{lamp:1,mat:1},stv_sheriff:{lintel:'#efe8d6',lamp:1,mat:1},stv_hardware:{lintel:'#efe4cc',lamp:1,mat:1},
+ stv_inn:{shut:'#2f4262',box:1,lamp:1,mat:1},stv_museum:{lamp:1,mat:1},stv_lodge:{shut:'#2e3a2e',lamp:1,mat:1},stv_church:{shut:'#3a5a3a',lamp:1,mat:1},
+ stv_bungalow:{shut:'#5a3a2a',box:1,lamp:1,mat:1},stv_victorian:{shut:'#6a3a5a',box:1,lamp:1,mat:1},stv_cottage:{shut:'#3a5a3a',box:1,lamp:1,mat:1},stv_surfer:{shut:'#d8782a',lamp:1,mat:1},
  uw_hatch:{shut:'#2e5a3a',lamp:1,mat:1},uw_farm:{shut:'#2a4a8a',box:1,lamp:1,mat:1},uw_barn:{lamp:1},uw_tower:{lamp:1}};
 const bld=(id,w,h,fn)=>BLD.push([id,w,h,function(){FAC=FACS[id]||null;try{return fn.apply(this,arguments)}finally{FAC=null}}]);
 const SHEET=id=>'b_'+id.split('_')[0];
