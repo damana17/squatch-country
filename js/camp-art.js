@@ -31,15 +31,15 @@ function caSnow(u,pts,d){baSnow(u,pts,d)}
 function drawHouse(sx,sy,Wd,Bt){
   const u={W:Wd,B:Bt,night:dark()>.3,snow:typeof snowOn==='function'&&snowOn()};u.glow=u.night?'#ffd97a':'#a8cad8';
   const two=cabinHas('bunk'),st=24,base=Bt-6,top=base-st*(two?2:1),ridge=top-21,cx=Wd/2;
-  bx=sx-Wd/2*p;by=sy-Bt*p;fl=false;fw=Wd;SHD(Wd/2,Bt,Wd/2+(cabinHas('hottub')?18:6),2.8);
-  // deck and hot tub off the east end
-  if(cabinHas('hottub')){const x0=Wd+1,x1=Wd+31;
+  bx=sx-Wd/2*p;by=sy-Bt*p;fl=false;fw=Wd;const cel=cabinHas('cellar');SHD(Wd/2+(cel?4:0),Bt,Wd/2+(cabinHas('hottub')?(cel?26:18):cel?10:6),2.8);
+  // cellar storm doors on the east end (the west side is the camp road)
+  if(cel){const e=Wd;PG('#4a321c',[[e+15,Bt],[e+4,Bt-6],[e+2,Bt-6],[e+2,Bt]]);PG('#5a3e24',[[e+13,Bt],[e+4,Bt-5],[e+4,Bt]],0);LN(CA.iron,.4,[[e+6,Bt-2.6],[e+9,Bt-2.6]])}
+  // deck and hot tub off the east end, past the cellar if there is one
+  if(cabinHas('hottub')){const x0=Wd+(cel?17:1),x1=x0+30;
     RR('#6a4a2c',x0,Bt-10,x1-x0,4,.3);baLines('#4a321c',.3,[[x0,Bt-8,x1,Bt-8]],.6);baPosts('#4a321c',x0+2,x1-2,4,Bt-7,Bt,1.6);
     E('#4a321c',x0+15,Bt-13,11,5);caLogs(x0+4,Bt-16,22,4,false);E('#7ac8d8',x0+15,Bt-16.4,9.6,3.2,0,0);E('rgba(255,255,255,.35)',x0+12,Bt-17,3,.8,0,0);
     for(let i=0;i<3;i++){const t=(T*.4+i/3)%1;E(`rgba(240,240,240,${.4*(1-t)})`,x0+10+i*5+Math.sin(T+i)*1.4,Bt-18-t*9,1.6+t*1.6,1.1+t,0,0)}
     LN(CA.logD,.8,[[x1-1,Bt-10],[x1-1,Bt-19],[x0+24,Bt-19]]);LN(CA.logD,.8,[[x1-1,Bt-15],[x0+26,Bt-15]])}
-  // cellar storm doors on the west end
-  if(cabinHas('cellar')){PG('#4a321c',[[-15,Bt],[-4,Bt-6],[-2,Bt-6],[-2,Bt]]);PG('#5a3e24',[[-13,Bt],[-4,Bt-5],[-4,Bt]],0);LN(CA.iron,.4,[[-9,Bt-2.6],[-6,Bt-2.6]])}
   // stone footing, log walls, floor line between stories
   caRock(-2,base,Wd+4,6,3);caLogs(0,top,Wd,base-top);
   if(two){RR(CA.logD,-2,base-st-1.2,Wd+4,2.4,.4);RR(CA.logL,-2,base-st-1.2,Wd+4,.8,.3,0)}
@@ -50,10 +50,10 @@ function drawHouse(sx,sy,Wd,Bt){
   caSnow(u,[[-8,top+4],[cx-26,ridge],[cx+26,ridge],[Wd+8,top+4]],3);
   // big river-rock chimney up the outside of the west end, past the eave
   {const chx=-13,chw=11;caRock(chx+1,top+8,chw-2,base-top-2,7);caRock(chx,ridge-6,chw,top+12-ridge+6,9);RR('#5e5a52',chx-1,ridge-8,chw+2,3,.4);if(u.snow)RR('#f4f6fa',chx-1,ridge-9,chw+2,1.4,.6,0)}
-  // lookout cupola on the ridge
-  if(cabinHas('tower')){const x0=cx+12;caLogs(x0-8,ridge-12,16,12,false);RR('#3a2414',x0-7,ridge-10.5,14,7,.3);RR(u.glow,x0-6,ridge-9.8,12,5.6,.2,0);baLines('#3a2414',.6,[[x0-2,ridge-10,x0-2,ridge-4],[x0+2,ridge-10,x0+2,ridge-4]]);
-    caRoof([[x0-11,ridge-11],[x0,ridge-21],[x0+11,ridge-11]]);LN(CA.iron,.5,[[x0,ridge-21],[x0,ridge-26]]);PG(CA.iron,[[x0-3,ridge-25],[x0+3,ridge-25.6],[x0+4,ridge-24.4],[x0-2,ridge-24]],0);
-    caSnow(u,[[x0-11,ridge-11],[x0,ridge-21],[x0+11,ridge-11]],1.6)}
+  // lookout cupola: a small log cab straddling the middle of the ridge, window on the front, hip roof and a flag
+  if(cabinHas('tower')){const x0=cx,cb=ridge+1,ct=ridge-13,rf=[[x0-13,ct+1],[x0-4,ct-8],[x0+4,ct-8],[x0+13,ct+1]];caLogs(x0-10,ct,20,cb-ct,false);RR('#3a2414',x0-7,ct+2.5,14,7,.3);RR(u.glow,x0-6,ct+3.2,12,5.6,.2,0);baLines('#3a2414',.6,[[x0-2,ct+3,x0-2,ct+9],[x0+2,ct+3,x0+2,ct+9]]);
+    caRoof(rf);LN(CA.roofL,.6,[[x0-4,ct-8],[x0+4,ct-8]]);LN(CA.iron,.5,[[x0,ct-8],[x0,ct-14]]);PG(CA.iron,[[x0,ct-14],[x0+6,ct-13.4],[x0+7,ct-12.2],[x0,ct-12]],0);
+    caSnow(u,rf,1.6)}
   // upstairs windows
   if(two)for(const x of[4,16,Wd-26,Wd-14])caWin(u,x,top+6,10,10);
   // front-facing entry gable with an open log truss and the antler mount
