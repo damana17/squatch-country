@@ -70,17 +70,26 @@ function gardenDay(){
   return lines.length?'\nGarden: '+lines.join(' '):''}
 
 /* ---------- drawing the beds at camp ---------- */
-function drawGarden(o,sx,sy){
-  if(act()===1||!S)return;const G=gardenState(),u=16*p,n=G.beds.length,cols=n/2;
+// layer: 0 soil and back/side fence (flat, always underneath), 1-2 back row's two lines of plants, 3 middle rail,
+// 4-5 front row's plants, 6 front rail; none = all at once (first person). The town view sorts each layer
+// at its own base (gardenLayers) so a walker in the garden is in front of what's behind them only.
+function drawGarden(o,sx,sy,layer){
+  if(act()===1||!S)return;const G=gardenState(),u=16*p,n=G.beds.length,cols=n/2,all=layer===undefined;
   const gb=typeof GARDEN_BEDS!=='undefined'?GARDEN_BEDS:[54.2,67.2],bx0=sx+(gb[0]-o.x)*u,by0=sy+(gb[1]-o.y)*u,bw=1.05*u,bh=.8*u,gap=.12*u;
-  if(G.fence){pc.strokeStyle='#7a5a32';pc.lineWidth=Math.max(1,u*.06);const fx=bx0-.2*u,fy=by0-.35*u,fw=cols*(bw+gap)+.3*u,fh=2*(bh+gap)+.5*u;pc.strokeRect(fx,fy,fw,fh);pc.beginPath();pc.moveTo(fx,fy+fh*.5);pc.lineTo(fx+fw,fy+fh*.5);pc.stroke();pc.fillStyle='#5a3a22';for(let k=0;k<=cols*2;k++){pc.fillRect(fx+k*fw/(cols*2)-u*.04,fy-u*.15,u*.08,u*.2);pc.fillRect(fx+k*fw/(cols*2)-u*.04,fy+fh-u*.05,u*.08,u*.2)}}
-  G.beds.forEach((b,i)=>{const c_=i%cols,r_=Math.floor(i/cols),x=bx0+c_*(bw+gap),y=by0+r_*(bh+gap);
-    pc.fillStyle='#5a3e26';pc.fillRect(x,y,bw,bh);pc.fillStyle='#4a321e';for(let k=1;k<4;k++)pc.fillRect(x,y+k*bh/4-u*.02,bw,u*.04);
+  if(G.fence){pc.strokeStyle='#7a5a32';pc.lineWidth=Math.max(1,u*.06);const fx=bx0-.2*u,fy=by0-.35*u,fw=cols*(bw+gap)+.3*u,fh=2*(bh+gap)+.5*u,post=y=>{pc.fillStyle='#5a3a22';for(let k=0;k<=cols*2;k++)pc.fillRect(fx+k*fw/(cols*2)-u*.04,y,u*.08,u*.2)};
+    if(all||layer===0){pc.beginPath();pc.moveTo(fx,fy+fh);pc.lineTo(fx,fy);pc.lineTo(fx+fw,fy);pc.lineTo(fx+fw,fy+fh);pc.stroke();post(fy-u*.15)}
+    if(all||layer===3){pc.beginPath();pc.moveTo(fx,fy+fh*.5);pc.lineTo(fx+fw,fy+fh*.5);pc.stroke()}
+    if(all||layer===6){pc.beginPath();pc.moveTo(fx,fy+fh);pc.lineTo(fx+fw,fy+fh);pc.stroke();post(fy+fh-u*.05)}}
+  G.beds.forEach((b,i)=>{const c_=i%cols,r_=Math.floor(i/cols),x=bx0+c_*(bw+gap),y=by0+r_*(bh+gap),L0=1+r_*3;
+    if(all||layer===0){pc.fillStyle='#5a3e26';pc.fillRect(x,y,bw,bh);pc.fillStyle='#4a321e';for(let k=1;k<4;k++)pc.fillRect(x,y+k*bh/4-u*.02,bw,u*.04)}
     if(!b)return;const c=cropOf(b),f=Math.min(1,b.grown/c[2]),sick=b.health<60,leaf=sick?'#8a8a3a':c[8][0];
-    for(let k=0;k<6;k++){const px=x+(.12+(k%3)*.38)*bw,py=y+(.3+Math.floor(k/3)*.45)*bh;
+    for(let k=0;k<6;k++){if(!all&&layer!==L0+Math.floor(k/3))continue;const px=x+(.12+(k%3)*.38)*bw,py=y+(.3+Math.floor(k/3)*.45)*bh;
       if(c[0]==='Sweet Corn'||c[0]==='Sunflowers'){pc.fillStyle=leaf;pc.fillRect(px-u*.03,py-u*(.1+.55*f),u*.06,u*(.1+.55*f));if(b.ready){pc.fillStyle=c[8][1];pc.beginPath();pc.arc(px,py-u*.6,u*(c[0]==='Sunflowers'?.13:.07),0,6.283);pc.fill()}}
       else{pc.fillStyle=leaf;pc.beginPath();pc.ellipse(px,py-u*.05*f,u*(.05+.12*f),u*(.04+.09*f),0,0,6.283);pc.fill();
         if(b.ready&&c[0]!=='Lettuce'){pc.fillStyle=c[8][1];const big=c[0]==='Giant Pumpkin'&&k===0?.25:c[0]==='Squash'?.1:.05;if(c[0]==='Giant Pumpkin'&&k>0)continue;pc.beginPath();pc.arc(px+u*.04,py+u*.02,u*big,0,6.283);pc.fill()}}}
-    if(b.ready){pc.fillStyle='#f3dc8f';pc.beginPath();pc.arc(x+bw-u*.08,y+u*.08,u*.07,0,6.283);pc.fill()}});
+    if(b.ready&&(all||layer===L0)){pc.fillStyle='#f3dc8f';pc.beginPath();pc.arc(x+bw-u*.08,y+u*.08,u*.07,0,6.283);pc.fill()}});
 }
-OBJ.push({t:'garden',x:GARDEN.x,y:GARDEN.y,lab:'Your garden',fn:()=>gardenMenu(),draw:drawGarden});
+// sort depth (tile y) of each drawGarden layer: plants by where their stems meet the soil
+function gardenLayers(){const gb=typeof GARDEN_BEDS!=='undefined'?GARDEN_BEDS:[54.2,67.2],y=gb[1],r=.92,fy=y-.35,fh=2*r+.5;
+  return[fy,y+.24,y+.6,fy+fh/2,y+r+.24,y+r+.6,fy+fh]}
+OBJ.push({t:'garden',x:GARDEN.x,y:GARDEN.y,lab:'Your garden',fn:()=>gardenMenu(),draw:drawGarden,layers:gardenLayers});

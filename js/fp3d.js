@@ -85,7 +85,7 @@ function f3Solids(){
 function f3Shape(s){
   if(F3_SHAPES[s.key])return F3_SHAPES[s.key];
   const w=s.w*16,B=s.B;
-  if(s.k==='cabin'){const top=B-6-24*(cabinHas('bunk')?2:1),r=top-21,cx=w/2,x0=cx+12;return[0,w,[[-8,top+4],[cx-26,r],[cx+26,r],[w+8,top+4]],'#6a4529','#2f4a35','log',{parts:cabinHas('tower')?[{p:[[x0-8,r+2],[x0-8,r-11],[x0-11,r-11],[x0,r-21],[x0+11,r-11],[x0+8,r-11],[x0+8,r+2]],d0:12,d:30,c:'#6a4529',r:'#2f4a35'}]:[]}]}
+  if(s.k==='cabin'){const top=B-6-24*(cabinHas('bunk')?2:1),r=top-21,cx=w/2,x0=cx,ct=r-13;return[0,w,[[-8,top+4],[cx-26,r],[cx+26,r],[w+8,top+4]],'#6a4529','#2f4a35','log',{parts:cabinHas('tower')?[{p:[[x0-10,r+2],[x0-10,ct],[x0-13,ct+1],[x0-4,ct-8],[x0+4,ct-8],[x0+13,ct+1],[x0+10,ct],[x0+10,r+2]],d0:13,d:35,c:'#6a4529',r:'#2f4a35'}]:[]}]}
   if(s.k==='garage')return[0,w,[[-6,17],[w/2,-1],[w+6,17]],'#6a4529','#2f4a35','log',{}];
   if(s.k==='shop')return[0,w,[[-6,17],[w/2-12,0],[w/2+12,0],[w+6,17]],'#6a4529','#2f4a35','log',{}];
   if(s.k==='garden')return[1,w-1,[[-1,15],[w/2,3],[w+1,15]],'#cfe4e8','#dcecf0','plain',{nowin:1}];
